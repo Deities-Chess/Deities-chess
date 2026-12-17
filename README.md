@@ -6,12 +6,12 @@ Chess with the powers of the gods. Each player drafts two deities, each with a s
 
 ## Play
 
-Download `index.html` and open it in any modern browser (Chrome, Edge, Firefox or Safari). Everything is in that one file; no installation is needed.
+Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once GitHub Pages is switched on), or download `index.html` and open it in any modern browser (Chrome, Edge, Firefox or Safari). Everything is in that one file; no installation is needed.
 
 - **Play on this device:** two players, one screen.
 - **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version).
 - **Challenge the Ultimate Deity:** play the computer at 500 to 3500 Elo.
-- **Tutorial and puzzles:** one lesson per deity, and puzzles that can only be solved with a deity power.
+- **Tutorial and puzzles:** one lesson per deity, 10 puzzles that can only be solved with a deity power, and random puzzles built on the spot.
 
 ## The six deities
 
@@ -19,8 +19,8 @@ Download `index.html` and open it in any modern browser (Chrome, Edge, Firefox o
 |---|---|---|
 | The Assassin | Rook | Once: pass through one piece and carry on, or capture the first enemy behind it. |
 | The Horse Smith | Knight | Wakes when one of your knights is captured. The other knight's captures also remove a second enemy piece it attacks. Recharges once. |
-| The Martyr | Bishop | Once a bishop has captured, it is armed: the first non-king piece that captures it is removed too. |
-| The Royal Escort | King and rook | Once: the king rides with a friendly rook and lands beyond it. Can escape check. |
+| The Martyr | Bishop | A bishop that captures is armed: the first non-king piece that captures it is removed too. A quiet move by the armed bishop disarms it until it captures again. |
+| The Royal Escort | King and rook | Once: the king rides with a friendly rook and lands behind it or in front of it. Can escape check. |
 | Cupid | Queen | Once: convert the first enemy pawn in any of the queen's lines. |
 | The Joker | Secret pawn | Three uses: strike an enemy piece beside it, or step diagonally forward. |
 
