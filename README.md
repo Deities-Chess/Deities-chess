@@ -1,16 +1,37 @@
-## Hi there 👋
+# Deities Chess
 
-<!--
-**Deities-Chess/Deities-chess** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-Here are some ideas to get you started:
+**Version 1.1** · Made by Nathan Borkovec and Marvin Schunke
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Play
+
+Download `index.html` and open it in any modern browser (Chrome, Edge, Firefox or Safari). Everything is in that one file; no installation is needed.
+
+- **Play on this device:** two players, one screen.
+- **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version).
+- **Challenge the Ultimate Deity:** play the computer at 500 to 3500 Elo.
+- **Tutorial and puzzles:** one lesson per deity, and puzzles that can only be solved with a deity power.
+
+## The six deities
+
+| Deity | Piece | Power |
+|---|---|---|
+| The Assassin | Rook | Once: pass through one piece and carry on, or capture the first enemy behind it. |
+| The Horse Smith | Knight | Wakes when one of your knights is captured. The other knight's captures also remove a second enemy piece it attacks. Recharges once. |
+| The Martyr | Bishop | Once a bishop has captured, it is armed: the first non-king piece that captures it is removed too. |
+| The Royal Escort | King and rook | Once: the king rides with a friendly rook and lands beyond it. Can escape check. |
+| Cupid | Queen | Once: convert the first enemy pawn in any of the queen's lines. |
+| The Joker | Secret pawn | Three uses: strike an enemy piece beside it, or step diagonally forward. |
+
+Full rules are in the game under **How to play**.
+
+## Features
+
+Draft or Chaos mode, chess clock, premove, game review with deity-aware analysis, past games, seven themes, sound effects and animations.
+
+## License
+
+Copyright (C) 2026 Nathan Borkovec. Released under the GNU General Public License v3.0 or later; see [LICENSE](LICENSE).
+
+The computer opponent uses [Stockfish.js 10](https://github.com/nmrugg/stockfish.js) (GPL v3), and online play uses [PeerJS](https://peerjs.com) (MIT). Both are bundled unmodified in `index.html`.
