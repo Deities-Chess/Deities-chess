@@ -2,14 +2,14 @@
 
 Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-**Version 1.1** · Made by Nathan Borkovec and Marvin Schunke
+**Version 1.1.1** · Made by Nathan Borkovec and Marvin Schunke
 
 ## Play
 
 Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once GitHub Pages is switched on), or download `index.html` and open it in any modern browser (Chrome, Edge, Firefox or Safari). Everything is in that one file; no installation is needed.
 
 - **Play on this device:** two players, one screen.
-- **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version).
+- **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version. If a direct connection between your networks is not possible, the game switches to a relay automatically).
 - **Challenge the Ultimate Deity:** play the computer at 500 to 3500 Elo.
 - **Tutorial and puzzles:** one lesson per deity, 10 puzzles that can only be solved with a deity power, and random puzzles built on the spot.
 
