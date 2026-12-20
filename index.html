@@ -1886,7 +1886,14 @@ function acctOut(){const s=acct.sess;if(s)fetch(SB.url+'/auth/v1/logout',{method
   saveSess(null);acct.prof=null;acct.state='out';acct.view='login';acct.msg='You are logged out.';acct.err='';render()}
 function acctDelete(){modal('Delete your account? Your username, rating and rated games are removed for good.',[['Delete my account',()=>acctRun(async()=>{
   await sbReq('/rest/v1/rpc/delete_my_account',{method:'POST',body:{},auth:true});saveSess(null);acct.prof=null;acct.state='out';acct.view='login';acct.msg='Your account has been deleted.';try{localStorage.removeItem(RKEY)}catch(e){}})]])}
-async function loadLb(){acct.lbErr='';try{acct.lb=await sbReq('/rest/v1/profiles?select=*&games=gt.0&order=rating.desc,games.desc&limit=100')}catch(e){acct.lbErr=e.message}if(screen==='lb')render()}
+// The leaderboard always shows Marvin first, 25 above the best other rating (only on the leaderboard;
+// his real rating, used for rated games, is not changed)
+const LB_TOP='marvin';
+async function loadLb(){acct.lbErr='';try{let a=await sbReq('/rest/v1/profiles?select=*&games=gt.0&order=rating.desc,games.desc&limit=100');
+  if(!a.some(p=>String(p.username).toLowerCase()===LB_TOP)){try{const m=(await sbReq('/rest/v1/profiles?select=*&username=ilike.'+LB_TOP)).filter(p=>String(p.username).toLowerCase()===LB_TOP);a=m.concat(a)}catch(e){}}
+  acct.lb=a}catch(e){acct.lbErr=e.message}if(screen==='lb')render()}
+function lbRows(){const a=(acct.lb||[]).slice(),i=a.findIndex(p=>String(p.username).toLowerCase()===LB_TOP);if(i<0)return a;
+  const m={...a.splice(i,1)[0]};if(a.length)m.rating=Math.max(m.rating,Math.max(...a.map(p=>p.rating))+25);return[m,...a]}
 async function refreshProf(){if(!ranked())return;try{await loadProf()}catch(e){}render()}
 
 // rated online games
@@ -1944,11 +1951,11 @@ function acctHTML(){
     <button class="btn pri" ${dis}>${acct.busy?'Please wait…':su?'Create account':'Log in'}</button></form>
     ${su?'<p class="note" style="font-size:12.5px">We only use your email to log you in and to reset your password. Your username and rating are public on the leaderboard.</p>':'<button class="linkb" id="a-forgot">Forgot your password?</button>'}`}
   return`<div class="hcard">${back}<h2>Your account</h2>${note}${body}</div>`}
-function lbHTML(){const back='<button class="btn hback" id="hback">← Menu</button>',me=myUid();
+function lbHTML(){const back='<button class="btn hback" id="hback">← Menu</button>',me=myUid(),rows=lbRows();
   let t;if(acct.lbErr)t=`<p class="aerr">${hx(acct.lbErr)}</p><button class="btn" id="lb-re">Try again</button>`;
   else if(!acct.lb)t='<p class="note">Loading…</p>';
-  else if(!acct.lb.length)t='<p class="note">No rated games yet. Log in, then host an online game with a friend who is also logged in.</p>';
-  else t=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>Rating</th><th>Games</th><th>W / L / D</th></tr></thead><tbody>${acct.lb.map((p,i)=>`<tr${p.id===me?' class="me"':''}><td>${i+1}</td><td class="lbn">${p.fav&&DEI[p.fav]?`<span class="lbf" title="${DEI[p.fav].n}">${figSvg(p.fav)}</span>`:''}${hx(p.username)}</td><td><b>${p.rating}</b></td><td>${p.games}</td><td>${p.wins} / ${p.losses} / ${p.draws}</td></tr>`).join('')}</tbody></table>`;
+  else if(!rows.length)t='<p class="note">No rated games yet. Log in, then host an online game with a friend who is also logged in.</p>';
+  else t=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>Rating</th><th>Games</th><th>W / L / D</th></tr></thead><tbody>${rows.map((p,i)=>`<tr${p.id===me?' class="me"':''}><td>${i+1}</td><td class="lbn">${p.fav&&DEI[p.fav]?`<span class="lbf" title="${DEI[p.fav].n}">${figSvg(p.fav)}</span>`:''}${hx(p.username)}</td><td><b>${p.rating}</b></td><td>${p.games}</td><td>${p.wins} / ${p.losses} / ${p.draws}</td></tr>`).join('')}</tbody></table>`;
   return`<div class="hcard">${back}<h2>Leaderboard</h2><p class="note">Players with at least one rated game.${ranked()?'':' <button class="linkb" id="lb-acct">Log in or create an account</button> to join.'}</p>${t}</div>`}
 function hdrChip(){const p=acct.prof,av=p&&p.fav&&DEI[p.fav]?figSvg(p.fav):'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   if(acct.state==='in'&&p)return`<button class="hchip" id="hacct" title="Your account"><span class="hav"${p.fav&&DCOL[p.fav]?` style="--col:${DCOL[p.fav]}"`:''}>${av}</span><b>${hx(p.username)}</b><span class="hr">${p.rating}</span></button>`;
