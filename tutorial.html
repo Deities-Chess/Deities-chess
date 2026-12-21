@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tutorial · Deities Chess</title>
+    <meta
+      name="description"
+      content="Chess with the powers of the gods. Draft two deities, unlock a third when your king reaches the far rank, and bend the rules of the board."
+    />
+    <meta name="theme-color" content="#5a1220" />
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Marcellus+SC&family=Cormorant+SC:wght@600;700&family=Alegreya+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <link rel="stylesheet" href="css/base.css?v=1.2" />
+    <link rel="stylesheet" href="css/board.css?v=1.2" />
+    <link rel="stylesheet" href="css/draft.css?v=1.2" />
+    <link rel="stylesheet" href="css/dialogs.css?v=1.2" />
+    <link rel="stylesheet" href="css/layout.css?v=1.2" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=1.2" />
+    <link rel="stylesheet" href="css/modern.css?v=1.2" />
+    <link rel="stylesheet" href="css/animations.css?v=1.2" />
+    <link rel="stylesheet" href="css/pages.css?v=1.2" />
+    <script src="js/theme-init.js?v=1.2"></script>
+  </head>
+  <body data-page="tut">
+    <header class="band">
+      <div class="in">
+        <div class="brand">
+          <a class="blogo" id="blogo" href="index.html" aria-label="Deities Chess: main menu"
+            ><img src="assets/img/logo.svg" alt="" width="52" height="52"
+          /></a>
+          <h1 class="bname">Deities Chess</h1>
+          <span id="pchip"></span>
+        </div>
+        <div class="hbtns">
+          <a id="menub" class="hib" href="index.html" title="Main menu" aria-label="Main menu"
+            ><svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10" /></svg></a
+          ><a id="past" class="hib" href="past-games.html" title="Past games" aria-label="Past games"
+            ><svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></svg></a
+          ><button id="themes" class="hib" type="button" title="Themes" aria-label="Themes">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.9 0-1.4-1.3-1.7-1.3-3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"
+              />
+              <circle cx="7.5" cy="11" r="1.2" fill="currentColor" />
+              <circle cx="10" cy="7" r="1.2" fill="currentColor" />
+              <circle cx="15" cy="7.5" r="1.2" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="home" class="band home">
+      <div class="in" id="homein">
+        <div class="hcard wide">
+          <a class="btn hback" href="index.html">← Menu</a>
+          <h2>Learn</h2>
+          <nav class="seg ltabs" aria-label="Learn">
+            <a href="tutorial.html" aria-current="page">Tutorial</a><a href="puzzles.html">Puzzles</a>
+          </nav>
+          <p class="note">
+            One lesson for each deity, set up at the moment its power is strongest. Play the move to finish
+            the lesson. All the rules are on <a href="how-to-play.html">How to play</a>.
+          </p>
+          <div class="lgrid" id="lgrid"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      Deities Chess · version <span id="ver"></span> · both online players need the same version<br />The
+      Ultimate Deity runs on <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 10</a>, included
+      under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a>.<br />Made by
+      <span id="names">Nathan Borkovec and Marvin Schunke</span> · <a href="how-to-play.html">How to play</a>
+    </footer>
+    <div id="fx" aria-hidden="true"></div>
+    <div class="rvo" id="rvo" hidden></div>
+    <div class="ov" id="ov" hidden>
+      <div class="mo" role="dialog" aria-modal="true" aria-labelledby="mt">
+        <h3 id="mt"></h3>
+        <div id="mb" style="display: grid; gap: 8px"></div>
+        <button class="btn" id="mc">Cancel</button>
+      </div>
+    </div>
+
+    <script src="js/rules.js?v=1.2"></script>
+    <script src="js/figures.js?v=1.2"></script>
+    <script src="js/sound.js?v=1.2"></script>
+    <script src="js/animations.js?v=1.2"></script>
+    <script src="js/engine.js?v=1.2"></script>
+    <script src="js/state.js?v=1.2"></script>
+    <script src="js/actions.js?v=1.2"></script>
+    <script src="js/online.js?v=1.2"></script>
+    <script src="js/ultimate-deity.js?v=1.2"></script>
+    <script src="js/review.js?v=1.2"></script>
+    <script src="js/past-games.js?v=1.2"></script>
+    <script src="js/navigation.js?v=1.2"></script>
+    <script src="js/accounts.js?v=1.2"></script>
+    <script src="js/draft.js?v=1.2"></script>
+    <script src="js/lessons.js?v=1.2"></script>
+    <script src="js/puzzle-generator.js?v=1.2"></script>
+    <script src="js/render.js?v=1.2"></script>
+    <script src="js/themes.js?v=1.2"></script>
+    <script src="js/pages/learn.js?v=1.2"></script>
+    <script src="js/main.js?v=1.2"></script>
+  </body>
+</html>

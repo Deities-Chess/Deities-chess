@@ -1,0 +1,575 @@
+// Deities Chess · Drawing the game
+/* ---------- render ---------- */
+function statusLine(c) {
+  const pw = S.pw[c];
+  return {
+    assassin: pw.assassin ? "Spent" : '<span class="ok">Ready</span>',
+    horse: !pw.horse.act
+      ? "Asleep until a knight falls"
+      : pw.horse.ch > 0
+        ? `<span class="ok">${pw.horse.kid == null ? "Ready" : "Recharged"}</span>`
+        : !pw.horse.ret
+          ? (() => {
+              const k = S.board.find((x) => x && x.id === pw.horse.kid);
+              return k ? `Walk knight back to ${NAME(k.home)}` : "Spent (knight lost)";
+            })()
+          : "Spent",
+    martyr: pw.martyr
+      ? "Spent"
+      : S.board.some((p) => p && p.c === c && p.t === "b" && p.caps > 0)
+        ? '<span class="ok">Armed</span>'
+        : "Bishop must capture first",
+    escort: pw.escort ? "Spent" : '<span class="ok">Ready</span>',
+    cupid: pw.cupid
+      ? pw.cshield
+        ? "Pawn converted · shield used"
+        : 'Pawn converted · <span class="ok">shield ready</span>'
+      : '<span class="ok">Ready</span>',
+    joker: `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
+  };
+}
+function spent(c, d) {
+  const p = S.pw[c];
+  return d === "assassin"
+    ? p.assassin
+    : d === "horse"
+      ? p.horse.ch === 0 && (p.horse.ret || !S.board.some((x) => x && x.id === p.horse.kid))
+      : d === "martyr"
+        ? p.martyr
+        : d === "escort"
+          ? p.escort
+          : d === "cupid"
+            ? p.cupid
+            : d === "joker"
+              ? p.joker.left <= 0
+              : false;
+}
+const PV = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+function capHTML(c) {
+  const L = ((S.cap || {})[c] || [])
+    .slice()
+    .sort((a, b) => PV[a.t] - PV[b.t] || "pnbrq".indexOf(a.t) - "pnbrq".indexOf(b.t));
+  const mat = (x) => S.board.reduce((s, p) => s + (p && p.c === x ? PV[p.t] : 0), 0),
+    adv = mat(c) - mat(opp(c));
+  const ttl = L.length
+    ? `${CN[c]} has taken ${L.length} piece${L.length > 1 ? "s" : ""}`
+    : `${CN[c]} has taken nothing yet`;
+  return `<span class="caps" title="${ttl}" aria-label="${ttl}${adv > 0 ? `, ahead by ${adv}` : ""}">${L.map((x) => `<i class="pc ${opp(c)}${x.h ? " " + x.h : ""}" title="${PN[x.t]}${x.h === "c" ? " (seduced by Cupid)" : x.h === "m" ? " (taken down by the Martyr)" : ""}">${G(x.t)}</i>`).join("")}${adv > 0 ? `<b>+${adv}</b>` : ""}</span>`;
+}
+function railHTML(c) {
+  const me =
+    viewer() === c ? " · you" : S.bot && S.bot.c === c ? ` · the Ultimate Deity · ${botElo(S.bot)} Elo` : "";
+  return `<div class="rail${S.dei[c].length > 3 ? " many" : ""}" aria-label="${CN[c]}'s deities"><span class="rn">${CN[c]}${me}${capHTML(c)}</span>${clkHTML(c)}${S.dei[c].length ? S.dei[c].map((d) => `<div class="fig${spent(c, d) ? " spent" : ""}${d === "horse" && !S.pw[c].horse.act ? " sleep" : ""}" data-c="${c}" data-k="${d}" title="${DEI[d].n}${spent(c, d) ? " (spent)" : ""}">${figSvg(d)}<span>${SHORT[d]}</span><i class="pc ${c}">${G(FIGPC[d])}</i></div>`).join("") : '<span class="note">No deities</span>'}</div>`;
+}
+function boardHTML() {
+  const B = S.board,
+    rows = [...Array(8).keys()],
+    order = flip ? rows.slice().reverse() : rows;
+  const tg = {};
+  if (sel != null)
+    for (const m of cur)
+      if (m.from === sel) {
+        const k = tg[m.to] || (tg[m.to] = { sp: false, cap: false });
+        if (!["normal", "castle", "ep"].includes(m.type)) k.sp = true;
+        if (B[m.to] || m.type === "ep") k.cap = true;
+      }
+  const ck = S.phase !== "draft" && inCheck() ? kingSq(B, S.turn) : -1;
+  let h = "";
+  for (const r of order)
+    for (const f of flip ? rows.slice().reverse() : rows) {
+      const i = I(r, f),
+        p = B[i];
+      const cls = ["sq"];
+      if ((r + f) % 2) cls.push("d");
+      if ((pre && (i === pre.from || i === pre.to)) || i === psel) cls.push("pre");
+      if (S.lesson && S.lesson.hint && S.lesson.state === "play") {
+        const e = lessonDef().sol[S.lesson.step];
+        if (e && !e.opp) {
+          if (i === SQ(e.f)) cls.push("hint");
+          if (S.lesson.kind === "tut" && e.t && i === SQ(e.t)) cls.push("hint");
+        }
+      }
+      if (S.last && (i === S.last.from || i === S.last.to)) cls.push("last");
+      if (i === sel) cls.push("sel");
+      if (i === ck) cls.push("chk");
+      if (tg[i]) {
+        cls.push(tg[i].sp ? "sp" : tg[i].cap ? "cap" : "dot");
+        if (tg[i].sp && tg[i].cap) cls.push("cap");
+      }
+      let inner = "",
+        lab = NAME(i);
+      for (const col of ["w", "b"]) {
+        const hp = S.pw[col].horse;
+        if (has(S, col, "horse") && hp.ch === 0 && !hp.ret && hp.kid != null) {
+          const k = B.find((x) => x && x.id === hp.kid);
+          if (k && k.home === i && !p) {
+            inner += `<span class="home" title="${CN[col]}'s knight recharges here">${figSvg("horse")}</span>`;
+            lab += `, ${CN[col]} Horse Smith recharge square`;
+          }
+        }
+      }
+      if (p) {
+        inner = `<span class="pc ${p.c}">${G(p.t)}</span>`;
+        lab += ` ${CN[p.c]} ${PN[p.t]}`;
+        if (p.t === "b" && p.caps > 0 && has(S, p.c, "martyr") && !S.pw[p.c].martyr) {
+          inner += '<span class="bd m" title="Armed Martyr">M</span>';
+          lab += ", armed Martyr";
+        }
+        if (p.conv) {
+          inner += '<span class="bd c" title="Converted by Cupid">C</span>';
+          lab += ", converted";
+        }
+        const jk = S.pw[p.c].joker;
+        if (
+          p.t === "p" &&
+          jk.id === p.id &&
+          has(S, p.c, "joker") &&
+          (jk.rev || (viewer() ? p.c === viewer() : peek && S.turn === p.c && S.phase === "play"))
+        ) {
+          inner += '<span class="bd j" title="Joker">J</span>';
+        }
+      }
+      if (showWarn() && p) {
+        const au = thr.w.concat(thr.b).find((t) => t.from === i);
+        if (au) {
+          inner = `<span class="aura" style="--a:${DCOL[au.d]}"></span>` + inner;
+          lab += `, ${DEI[au.d].n} ready`;
+        }
+        const hit = thr[opp(p.c)].find((t) => t.tg.includes(i));
+        if (hit) {
+          inner += `<span class="thr" style="background:${DCOL[hit.d]}" title="Threatened by ${DEI[hit.d].n}">${svg(hit.d)}</span>`;
+          lab += `, threatened by ${DEI[hit.d].n}`;
+        }
+      }
+      h += `<button class="${cls.join(" ")}" data-i="${i}" aria-label="${lab}">${inner}</button>`;
+    }
+  const files = (flip ? "hgfedcba" : "abcdefgh").split(""),
+    ranks = flip ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+  const top = flip ? "w" : "b";
+  return `${railHTML(top)}<div class="bwrap"><div class="rk">${ranks.map((x) => `<span>${x}</span>`).join("")}</div><div class="board" id="board">${h}</div><span></span><div class="fl">${files.map((x) => `<span>${x}</span>`).join("")}</div></div>${railHTML(opp(top))}`;
+}
+function tcHTML(can) {
+  const cur = S.clock ? S.clock.tc : "off";
+  return `<div class="tcs"><span class="note">Clock (minutes | seconds added per move)</span><div class="seg" role="group" aria-label="Clock">${TCS.map(([v, l]) => `<button data-tc="${v}" aria-pressed="${cur === v}" ${can ? "" : "disabled"}>${l}</button>`).join("")}</div></div>`;
+}
+let setupOpen = null,
+  setupCtx = "",
+  modeTab = "local";
+try {
+  const t = localStorage.getItem("dc-tab");
+  if (["local", "online", "bot"].includes(t)) modeTab = t;
+} catch (e) {}
+function setupTabs(fresh0) {
+  const onl = onlineHTML(),
+    tabs = [["local", "This screen"], ...(onl ? [["online", "Online"]] : []), ["bot", "Stockfish"]];
+  const t = tabs.some((x) => x[0] === modeTab) ? modeTab : "local";
+  const body =
+    t === "online"
+      ? onl
+      : t === "bot"
+        ? botHTML()
+        : `<div class="pl"><p class="note" style="margin:0 0 8px">Two players take turns on this device.${fresh0 ? " Pick the first deity to begin." : ""}</p>${fresh0 ? "" : '<button class="btn" id="new">New game</button>'}</div>`;
+  return `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === t}">${l}</button>`).join("")}</div>${body}`;
+}
+function panelHTML() {
+  let head,
+    sub = "";
+  if (S.phase === "draft") {
+    head = "Draft";
+    sub = `${CN[ORDER[S.step]]} to choose`;
+  } else if (S.pending && viewer()) {
+    const me = S.pending.queue[0] === viewer();
+    head = me
+      ? "Choose your Joker"
+      : S.bot
+        ? "The Ultimate Deity is choosing a Joker"
+        : "Opponent is choosing a Joker";
+    sub = me ? "Tap one of your pawns. Your opponent never sees which." : "Waiting…";
+  } else if (S.pending) {
+    const c = S.pending.queue[0];
+    head = `${CN[c]}: choose your Joker`;
+    sub = `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
+  } else if (S.phase === "over") {
+    head = S.result;
+    sub = net ? "Start a new game to play again." : "Start a new game or undo to explore.";
+  } else if (S.bot && S.turn === S.bot.c) {
+    head = S.drawOffer
+      ? "The Ultimate Deity is considering your draw offer…"
+      : "The Ultimate Deity is thinking…";
+    sub =
+      (inCheck() ? "Check! · " : "") +
+      `${botElo(S.bot)} Elo` +
+      (sfFail ? " · engine unavailable, playing simple moves" : "");
+  } else if (S.bot && S.drawOffer) {
+    head = "The Ultimate Deity is considering your draw offer…";
+    sub = `${botElo(S.bot)} Elo`;
+  } else {
+    head = viewer() ? (S.turn === viewer() ? "Your move" : "Opponent to move") : `${CN[S.turn]} to move`;
+    sub = inCheck() ? "Check!" : "";
+  }
+  const pl = (c) => {
+    const st = statusLine(c);
+    return `<div class="pl ${S.turn === c && S.phase === "play" ? "on" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` (the Ultimate Deity, ${botElo(S.bot)} Elo)` : " (you)") : net ? (net.me === c ? " (you)" : " (opponent)") : ""}</h3>
+    ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${DEI[d].n}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
+    <div class="third">Third deity: ${S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
+  };
+  const canClaim =
+    S.phase === "play" &&
+    !S.pending &&
+    !S.drawOffer &&
+    !(S.bot && S.turn === S.bot.c) &&
+    S.third[S.turn] === "avail" &&
+    !inCheck() &&
+    (!net || (net.me === S.turn && canAct()));
+  const jk = !viewer() && S.phase === "play" && has(S, S.turn, "joker") && !S.pw[S.turn].joker.rev;
+  if (S.chaos && S.phase !== "draft") sub = "Chaos mode" + (sub ? " · " + sub : "");
+  let offer = "";
+  if (S.drawOffer && S.phase === "play") {
+    const o = S.drawOffer,
+      mineOffer = !!viewer() && viewer() === o;
+    offer = `<div class="offer" role="alert"><b>${mineOffer ? "You offered a draw. Waiting for an answer…" : `${CN[o]} offers a draw.`}</b>${mineOffer ? "" : `<div class="btns"><button class="btn" id="dyes">Accept draw</button><button class="btn" id="dno">Decline</button></div>`}</div>`;
+  }
+  let warn = "";
+  if (showWarn() && S.phase === "play" && !S.pending) {
+    const me = viewer() || S.turn,
+      them = opp(me),
+      li = (t) => `<li><span style="color:${DCOL[t.d]}">${svg(t.d)}</span><span>${t.txt}</span></li>`;
+    const a = thr[them].filter((t) => !t.quiet),
+      b = thr[me].filter((t) => !t.quiet);
+    if (a.length)
+      warn = `<div class="warn"${a.length ? "" : ' style="border-left-color:var(--lap)"'}>${a.length ? `<h3>Watch out, ${CN[me]}</h3><ul>${a.slice(0, 3).map(li).join("")}</ul>${a.length > 3 ? `<div class="note">and ${a.length - 3} more, marked on the board</div>` : ""}` : ""}</div>`;
+  }
+  const live = S.phase === "play" && !S.pending && (!net || canAct()) && !botBusy;
+  const ico = (id, lab, on, path) =>
+    `<button class="ib" id="${id}" title="${lab}" aria-label="${lab}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg></button>`;
+  const tools = `<div class="tools">${ico("flip", "Flip board", flip, '<path d="M7 4v14M7 4 3.5 7.5M7 4l3.5 3.5M17 20V6m0 14-3.5-3.5M17 20l3.5-3.5"/>')}
+    ${ico("snd", muted ? "Sound: off" : "Sound: on", !muted, muted ? '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6"/>' : '<path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>')}
+    ${ico("wrn", warnOn ? "Warnings: on" : "Warnings: off", warnOn, warnOn ? '<path d="M12 3 2 20h20zM12 10v4m0 3v.5"/>' : '<path d="M12 3 2 20h20zM12 10v4m0 3v.5M3 3l18 18"/>')}</div>`;
+  const acts = [
+    canClaim ? '<button class="btn pri" id="claim">Third deity</button>' : "",
+    jk ? '<button class="btn" id="peek">Hold to see my Joker</button>' : "",
+    S.phase === "over" && S.log.some((l) => l.fen)
+      ? '<button class="btn pri" id="review">Game review</button>'
+      : "",
+    S.phase === "over" && !net
+      ? `<button class="btn" id="again">${S.bot ? "Rematch" : "Play again"}</button>`
+      : "",
+    net || S.phase === "draft"
+      ? ""
+      : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
+    live
+      ? `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button><button class="btn dng" id="resign">Resign</button>`
+      : "",
+    net ? '<button class="btn" id="new">New game</button>' : "",
+  ].join("");
+  const fresh0 = S.phase === "draft" && S.step === 0 && !S.log.length;
+  const ctx = fresh0 ? "f" : S.phase === "over" ? "o" : "g";
+  if (ctx !== setupCtx) {
+    setupCtx = ctx;
+    setupOpen = null;
+  }
+  const open = setupOpen == null ? fresh0 || S.phase === "over" : setupOpen;
+  const setup = "";
+  const _old = net
+    ? ""
+    : `<details class="setup"${open ? " open" : ""}><summary><b>${S.bot ? `Playing Stockfish · ${botElo(S.bot)} Elo` : "New game"}</b><span class="note">${S.bot ? "change settings" : "one screen, online or vs Stockfish"}</span></summary>
+    <div class="setin">${S.bot ? botHTML() : setupTabs(fresh0)}</div></details>`;
+  const pcol = (c) => {
+    const st = statusLine(c);
+    return `<div class="pcol${S.turn === c && S.phase === "play" ? " cur" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` · Ultimate Deity ${botElo(S.bot)} Elo` : " · you") : net ? (net.me === c ? " · you" : "") : ""}</h3>
+    ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${SHORT[d]}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
+    ${S.third[c] === "avail" ? '<div class="third"><b>3rd deity available</b></div>' : ""}</div>`;
+  };
+  if (S.lesson)
+    return `<div class="status" role="status"><div class="st"><b>${S.lesson.state === "done" ? (S.lesson.kind === "tut" ? "Lesson complete" : "Puzzle solved") : head}</b><span>${S.lesson.state === "done" ? "" : sub}</span></div>${tools}</div>${lessonHTML(pcol)}`;
+  return `${net ? onlineHTML() : ""}<div class="status" role="status"><div class="st"><b>${head}</b>${sub ? `<span>${sub}</span>` : ""}${ratedHTML()}</div>${tools}</div>${fresh0 ? setup : ""}${offer}
+  ${acts ? `<div class="btns acts">${acts}</div>` : ""}${warn}
+  ${S.phase === "draft" ? "" : `<div class="pl dei2">${pcol("w")}${pcol("b")}</div>`}
+  ${S.phase === "draft" && !S.log.length ? "" : `<div class="log"><h3 style="margin-bottom:6px">Moves</h3>${S.log.length ? `<ol>${S.log.map((l) => `<li><span class="note">${l.n}${l.c === "w" ? "." : "…"}</span> ${l.text}${l.fx ? ` <span class="fx">${l.fx}</span>` : ""}</li>`).join("")}</ol>` : '<div class="note">No moves yet</div>'}</div>`}
+  ${fresh0 ? "" : setup}`;
+}
+const on0 = (id, fn) => {
+  const e = document.getElementById(id);
+  if (e) e.onclick = fn;
+};
+function render() {
+  const inGame = scr === "game";
+  document.body.dataset.screen = scr;
+  if ($("#home")) $("#home").hidden = inGame;
+  if ($("#gm")) $("#gm").hidden = !inGame;
+  {
+    const pc = $("#pchip");
+    if (pc) pc.innerHTML = hdrChip();
+  }
+  // pages without a board draw their own parts (js/pages/)
+  if (!inGame) {
+    if (typeof pageRender === "function") pageRender();
+    return;
+  }
+  {
+    const o = $("#onl");
+    if (o && o.innerHTML) o.innerHTML = "";
+  } // online.html: the lobby is replaced by the board
+  clkSync();
+  try {
+    saveGame();
+  } catch (e) {}
+  try {
+    saveCur();
+  } catch (e) {}
+  try {
+    ratedHook();
+  } catch (e) {}
+  try {
+    if (
+      S.bot &&
+      S.phase === "over" &&
+      !S.lesson &&
+      !S.undone &&
+      botElo(S.bot) >= 3500 &&
+      outcome(S) === opp(S.bot.c) &&
+      !ascOK()
+    )
+      ascUnlock("bot");
+  } catch (e) {}
+  {
+    const L = $("#left"),
+      h = S.phase === "draft" ? draftHTML() : boardHTML();
+    if (S.phase !== "draft" || h !== leftH || !L.querySelector(".draft2")) L.innerHTML = h;
+    leftH = S.phase === "draft" ? h : null;
+  }
+  $("#panel").innerHTML = panelHTML();
+  const lg = $(".log");
+  if (lg) lg.scrollTop = lg.scrollHeight;
+  const b = $("#board");
+  if (b)
+    b.onclick = (e) => {
+      const t = e.target.closest(".sq");
+      if (t) clickSq(+t.dataset.i);
+    };
+  wireDraft();
+  wireLesson();
+  on0("again", again);
+  const u = $("#undo");
+  if (u) u.onclick = undo;
+  wireOnline();
+  $("#flip").onclick = () => {
+    flip = !flip;
+    render();
+  };
+  if ($("#new"))
+    $("#new").onclick = () =>
+      modal(
+        net
+          ? "Start a new game for both players? The current game is lost."
+          : "Start a new game? The current game is lost.",
+        [
+          [
+            "Yes, new game",
+            () => {
+              botStop();
+              S = fresh();
+              flip = net ? net.me === "b" : false;
+              settle();
+              commit();
+            },
+          ],
+        ],
+      );
+  const c = $("#claim");
+  if (c) c.onclick = claim;
+  const on = (id, fn) => {
+    const e = document.getElementById(id);
+    if (e) e.onclick = fn;
+  };
+  on("chaos", chaos);
+  on("review", () => openReview());
+  on("resign", resign);
+  on("draw", offerDraw);
+  on("dyes", () => answerDraw(true));
+  on("dno", () => answerDraw(false));
+  on("wrn", () => {
+    warnOn = !warnOn;
+    try {
+      localStorage.setItem("dc-warn", warnOn ? "1" : "0");
+    } catch (e) {}
+    render();
+  });
+  $("#snd").onclick = () => {
+    muted = !muted;
+    try {
+      localStorage.setItem("dc-muted", muted ? "1" : "0");
+    } catch (e) {}
+    if (!muted) {
+      actx();
+      sfx("chime");
+    }
+    render();
+  };
+  if (S.fx && S.fx.n !== lastFx) {
+    lastFx = S.fx.n;
+    const f = S.fx;
+    if (f.k === "end") BG.burst();
+    requestAnimationFrame(() => playFx(f));
+  }
+  {
+    const d = $("details.setup");
+    if (d)
+      d.ontoggle = () => {
+        setupOpen = d.open;
+      };
+  }
+  document.querySelectorAll("[data-tab]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        modeTab = b.dataset.tab;
+        try {
+          localStorage.setItem("dc-tab", modeTab);
+        } catch (e) {}
+        render();
+      }),
+  );
+  wireBot();
+  maybeBot();
+  tryPremove();
+  {
+    const bd = $("#board");
+    if (bd)
+      bd.oncontextmenu = (e) => {
+        if (pre || psel != null) {
+          e.preventDefault();
+          cancelPre();
+        }
+      };
+  }
+  const pk = $("#peek");
+  if (pk) {
+    const on = (v) => () => {
+      peek = v;
+      $("#left").innerHTML = boardHTML();
+      $("#board").onclick = (e) => {
+        const t = e.target.closest(".sq");
+        if (t) clickSq(+t.dataset.i);
+      };
+    };
+    pk.onpointerdown = on(true);
+    pk.onpointerup = pk.onpointerleave = pk.onpointercancel = on(false);
+    pk.onkeydown = (e) => {
+      if (e.key === " " || e.key === "Enter") on(true)();
+    };
+    pk.onkeyup = on(false);
+  }
+}
+if ($("#rg"))
+  $("#rg").innerHTML = KEYS.map(
+    (d) =>
+      `<div><h3 style="display:flex;gap:8px;align-items:center"><span style="width:26px;color:var(--lap)">${svg(d)}</span>${DEI[d].n}</h3><p>${DEI[d].t}</p></div>`,
+  ).join("");
+
+const SKINS = [
+  {
+    k: "porphyry",
+    n: "Porphyry Throne",
+    t: "Oxblood, white marble and gold: the imperial court.",
+    band: "#5c1622",
+    on: "#f8ece4",
+    lt: "#efe5d7",
+    dk: "#9b6450",
+    pw: "#fffaf2",
+    pwo: "#2a1512",
+    pb: "#1d0f0d",
+    pbo: "#f3e2d2",
+    trim: "#e0a81c",
+    f: "Cinzel",
+  },
+  {
+    k: "olympus",
+    n: "Mount Olympus",
+    t: "White marble, gilded trim and Aegean blue.",
+    band: "#efe3c7",
+    on: "#3a2c08",
+    lt: "#fbf8f1",
+    dk: "#dcc79a",
+    pw: "#fffdf7",
+    pwo: "#8c6d1f",
+    pb: "#22314f",
+    pbo: "#f3e6c4",
+    trim: "#c9a227",
+    f: "Cinzel Decorative",
+  },
+  {
+    k: "imperial",
+    n: "Imperial Purple",
+    t: "Tyrian purple, ivory and gold, fit for an emperor.",
+    band: "#3a1452",
+    on: "#fff3d6",
+    lt: "#efe2c7",
+    dk: "#6f3f90",
+    pw: "#fff6df",
+    pwo: "#5a2a12",
+    pb: "#1d0b28",
+    pbo: "#e6bf55",
+    trim: "#d4a937",
+    f: "Cormorant SC",
+  },
+  {
+    k: "pharaoh",
+    n: "Pharaoh’s Gold",
+    t: "Lapis lazuli, sandstone and the gold of the Nile kings.",
+    band: "#1a3a8a",
+    on: "#f6d77a",
+    lt: "#efdcaa",
+    dk: "#b9853a",
+    pw: "#fff8e3",
+    pwo: "#5c3d0e",
+    pb: "#14286a",
+    pbo: "#f6d77a",
+    trim: "#d4a017",
+    f: "Marcellus SC",
+  },
+  {
+    k: "hades",
+    n: "Hades’ Underworld",
+    t: "Obsidian and ash lit by the fires below.",
+    band: "#2a0d0d",
+    on: "#ffe0cc",
+    lt: "#5e5558",
+    dk: "#2a2223",
+    pw: "#f6efe9",
+    pwo: "#2a0d0d",
+    pb: "#0f0909",
+    pbo: "#ff7a3d",
+    trim: "#ff6a2b",
+    f: "Cinzel",
+  },
+  {
+    k: "celestial",
+    n: "Celestial Heavens",
+    t: "Starlit night sky, moonlight and silver.",
+    band: "#121b4d",
+    on: "#ffffff",
+    lt: "#dfe5fb",
+    dk: "#5865b5",
+    pw: "#ffffff",
+    pwo: "#1b2a6b",
+    pb: "#0f1535",
+    pbo: "#c8d0f0",
+    trim: "#c8d0e8",
+    f: "Cinzel Decorative",
+  },
+  {
+    k: "jade",
+    n: "Jade Emperor",
+    t: "Red lacquer, carved jade and gold leaf.",
+    band: "#7d1515",
+    on: "#f6d58a",
+    lt: "#e6eedf",
+    dk: "#3f7d63",
+    pw: "#fffaf0",
+    pwo: "#4a3a12",
+    pb: "#10241b",
+    pbo: "#e9d9a8",
+    trim: "#c9a227",
+    f: "Marcellus SC",
+  },
+];

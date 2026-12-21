@@ -1,0 +1,163 @@
+// Deities Chess · Sound effects
+/* ---------- sound ---------- */
+let ac = null,
+  nb = null,
+  muted = false;
+try {
+  muted = localStorage.getItem("dc-muted") === "1";
+} catch (e) {}
+function actx() {
+  try {
+    if (!ac) {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return null;
+      ac = new A();
+    }
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+  } catch (e) {
+    ac = null;
+  }
+  return ac;
+}
+document.addEventListener("pointerdown", actx, { passive: true });
+document.addEventListener("keydown", actx);
+function tone(f, t, d, o = {}) {
+  const c = ac,
+    T = c.currentTime + t,
+    os = c.createOscillator(),
+    v = c.createGain();
+  os.type = o.type || "sine";
+  os.frequency.setValueAtTime(f, T);
+  if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, T + d);
+  v.gain.setValueAtTime(0.0001, T);
+  v.gain.linearRampToValueAtTime(o.g || 0.2, T + (o.a || 0.005));
+  v.gain.exponentialRampToValueAtTime(0.0001, T + d);
+  os.connect(v);
+  v.connect(c.destination);
+  os.start(T);
+  os.stop(T + d + 0.05);
+}
+function noise(t, d, o = {}) {
+  const c = ac,
+    T = c.currentTime + t;
+  if (!nb) {
+    nb = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const x = nb.getChannelData(0);
+    for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+  }
+  const s = c.createBufferSource();
+  s.buffer = nb;
+  s.loop = true;
+  const fl = c.createBiquadFilter();
+  fl.type = o.type || "bandpass";
+  fl.Q.value = o.q || 1;
+  fl.frequency.setValueAtTime(o.f || 1000, T);
+  if (o.to) fl.frequency.exponentialRampToValueAtTime(o.to, T + d);
+  const v = c.createGain();
+  v.gain.setValueAtTime(0.0001, T);
+  v.gain.linearRampToValueAtTime(o.g || 0.2, T + 0.01);
+  v.gain.exponentialRampToValueAtTime(0.0001, T + d);
+  s.connect(fl);
+  fl.connect(v);
+  v.connect(c.destination);
+  s.start(T);
+  s.stop(T + d + 0.05);
+}
+const SFX = {
+  move() {
+    noise(0, 0.09, { g: 0.5, f: 1800, q: 2 });
+    tone(190, 0, 0.08, { type: "triangle", g: 0.15 });
+  },
+  capture() {
+    noise(0, 0.16, { g: 0.7, f: 900, q: 1.5 });
+    tone(120, 0, 0.2, { type: "triangle", g: 0.3, to: 70 });
+  },
+  check() {
+    tone(880, 0, 0.18, { type: "square", g: 0.06 });
+    tone(1175, 0.12, 0.28, { type: "square", g: 0.06 });
+  },
+  over() {
+    [262, 330, 392, 523].forEach((f, i) => tone(f, i * 0.13, 1.5, { type: "triangle", g: 0.12 }));
+  },
+  chime() {
+    tone(660, 0, 0.35, { g: 0.12 });
+    tone(990, 0.09, 0.45, { g: 0.1 });
+  },
+  card() {
+    noise(0, 0.07, { g: 0.35, type: "highpass", f: 3200, to: 1400, q: 0.7 });
+    tone(1500, 0.005, 0.03, { type: "triangle", g: 0.035 });
+  },
+  pick() {
+    noise(0, 0.12, { g: 0.45, f: 1100, to: 2400, q: 1.2 });
+    tone(520, 0.02, 0.12, { type: "triangle", g: 0.08 });
+    tone(780, 0.06, 0.18, { type: "triangle", g: 0.06 });
+  },
+  mate() {
+    tone(880, 0, 0.18, { type: "square", g: 0.05 });
+    tone(1175, 0.1, 0.25, { type: "square", g: 0.05 });
+    tone(70, 0.5, 1.4, { type: "sine", g: 0.45, to: 38 });
+    noise(0.5, 0.6, { g: 0.5, f: 300, to: 80, q: 0.8 });
+    [523, 415, 349, 262].forEach((f, i) => tone(f, 1.25 + i * 0.11, 1.3, { type: "triangle", g: 0.1 }));
+  },
+  cupid() {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.7, { type: "triangle", g: 0.1 }));
+    tone(1568, 0.45, 0.9, { g: 0.06 });
+  },
+  guard() {
+    [784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.4, { type: "triangle", g: 0.1 }));
+  },
+  assassin() {
+    noise(0, 0.35, { g: 0.6, f: 500, to: 6000, q: 0.8 });
+    tone(2400, 0.2, 0.7, { g: 0.07, to: 2250 });
+    tone(3600, 0.2, 0.5, { g: 0.04 });
+  },
+  martyr() {
+    [220, 277, 330, 440].forEach((f, i) => tone(f, 0.05 * i, 2.1, { type: "sawtooth", g: 0.03, a: 0.45 }));
+    tone(880, 0, 2.3, { g: 0.08 });
+    tone(1320, 0.03, 1.9, { g: 0.04 });
+  },
+  joker() {
+    for (let i = 0; i < 14; i++) noise(i * 0.05, 0.06, { g: 0.35, f: 320, q: 1 });
+    [392, 523, 659, 784].forEach((f, i) =>
+      tone(f, 0.75 + i * 0.1, i === 3 ? 0.9 : 0.22, { type: "square", g: 0.07 }),
+    );
+  },
+  jokerSmall() {
+    [659, 784, 988].forEach((f, i) => tone(f, i * 0.06, 0.22, { type: "square", g: 0.06 }));
+  },
+  horse() {
+    noise(0, 0.08, { g: 0.5, f: 3000 });
+    tone(1200, 0, 0.8, { type: "triangle", g: 0.15, to: 1150 });
+    tone(2100, 0, 0.55, { g: 0.07 });
+  },
+  escort() {
+    tone(294, 0, 0.35, { type: "sawtooth", g: 0.06 });
+    tone(392, 0.25, 0.7, { type: "sawtooth", g: 0.06 });
+  },
+  hammer() {
+    noise(0.3, 0.12, { g: 0.6, f: 400, q: 0.7, to: 2500 });
+    tone(70, 0.33, 0.45, { type: "triangle", g: 0.45, to: 40 });
+    noise(0.33, 0.25, { g: 0.8, f: 180, q: 0.8 });
+    tone(1180, 0.34, 1.2, { type: "triangle", g: 0.16, to: 1130 });
+    tone(2480, 0.34, 0.8, { g: 0.07 });
+  },
+  recharge() {
+    tone(980, 0, 0.9, { type: "triangle", g: 0.12 });
+    [523, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.09, 0.5, { g: 0.08 }));
+  },
+  ascend() {
+    [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) =>
+      tone(f, i * 0.11, 1.2, { type: "triangle", g: 0.08 }),
+    );
+    noise(0, 1.6, { g: 0.12, f: 6000, q: 0.5, type: "highpass" });
+    tone(1568, 0.8, 1.6, { g: 0.05 });
+  },
+};
+function sfx(k) {
+  if (muted || !SFX[k]) return;
+  const c = actx();
+  if (!c) return;
+  try {
+    SFX[k]();
+  } catch (e) {}
+}

@@ -1,0 +1,298 @@
+/* Deities Chess · Cards, buttons and other modern touches */
+/* ---------- modern layer ---------- */
+:root {
+  --r: 16px;
+  --r-sm: 12px;
+  --ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --edge: color-mix(in srgb, var(--ink) 10%, transparent);
+  --glass: color-mix(in srgb, var(--card) 86%, transparent);
+  --sh: 0 1px 2px rgb(0 0 0/0.05), 0 12px 32px -20px rgb(0 0 0/0.4);
+  --sh-lg: 0 2px 6px rgb(0 0 0/0.08), 0 28px 60px -30px rgb(0 0 0/0.6);
+}
+body {
+  font-family: var(--ui);
+  font-size: 15px;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(
+      1100px 560px at -5% -10%,
+      color-mix(in srgb, var(--lap) 11%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      900px 520px at 105% 0%,
+      color-mix(in srgb, var(--gold) 10%, transparent),
+      transparent 70%
+    ),
+    var(--bg);
+  background-attachment: fixed;
+}
+header.band {
+  padding-block: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--trim) 75%, transparent);
+  box-shadow: 0 10px 30px -22px #000c;
+}
+h1 {
+  font-size: clamp(23px, 2.6vw, 29px);
+  letter-spacing: 0.015em;
+}
+header p {
+  font-size: 13.5px;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+#themes,
+#past,
+#menub {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  border-color: color-mix(in srgb, var(--onb) 32%, transparent);
+  background: color-mix(in srgb, var(--onb) 9%, transparent);
+  transition: background 0.15s;
+}
+#themes:hover,
+#past:hover,
+#menub:hover {
+  background: color-mix(in srgb, var(--onb) 20%, transparent);
+}
+main.band {
+  padding-top: clamp(18px, 2.4vw, 30px);
+}
+h3 {
+  font: 600 15px/1.25 var(--ui);
+  letter-spacing: -0.005em;
+}
+.pl,
+.log,
+.warn,
+.setup,
+.draft .hd,
+.dc,
+.rvc,
+.rvd,
+.pg,
+.pcol,
+.rvl ol {
+  border-color: var(--edge);
+}
+.pl,
+.log,
+.warn,
+.setup,
+.draft .hd,
+.dc,
+.pg,
+.rvc,
+.rvd,
+.rvl ol {
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  background: var(--glass);
+}
+.setin > .pl {
+  box-shadow: none;
+  background: none;
+}
+.status {
+  border-radius: calc(var(--r) + 2px);
+  border: 1px solid color-mix(in srgb, var(--trim) 55%, transparent);
+  box-shadow:
+    var(--sh-lg),
+    inset 0 1px 0 #ffffff26;
+  padding: 16px 18px;
+}
+.status b {
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+.status span {
+  font-size: 14px;
+}
+.btn {
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: 14.5px;
+  border-color: var(--edge);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0/0.06);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.12s;
+}
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgb(0 0 0/0.45);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0);
+}
+.btn.pri {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lap) 86%, #fff), var(--lap));
+  box-shadow:
+    0 8px 18px -10px var(--lap),
+    inset 0 1px 0 #ffffff33;
+}
+.btn.dng {
+  background: color-mix(in srgb, #c0192d 6%, var(--card));
+}
+.board {
+  border-width: 7px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1.5px var(--trim),
+    var(--sh-lg);
+}
+.rk,
+.fl {
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.rail .rn {
+  font: 600 12px/1.25 var(--ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.fig {
+  border-radius: 14px;
+  border-color: var(--edge);
+  box-shadow: var(--sh);
+  background: var(--glass);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.fig:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-lg);
+}
+.clk {
+  border-radius: 12px;
+  box-shadow: var(--sh);
+  font-size: 21px;
+}
+.log {
+  padding: 12px 14px;
+}
+.log h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.log li {
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.log li:nth-child(odd) {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.warn {
+  border-left-width: 4px;
+}
+.pcol h3 {
+  font-size: 14px;
+}
+.dc {
+  transition:
+    transform 0.16s,
+    box-shadow 0.16s,
+    border-color 0.16s;
+  padding: 16px;
+}
+.dc:not(:disabled):hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sh-lg);
+  border-color: color-mix(in srgb, var(--lap) 55%, transparent);
+}
+.dc h3 {
+  font: 600 17px/1.2 var(--tf);
+}
+.draft .hd {
+  padding: 16px 18px;
+}
+.draft h2 {
+  font-size: clamp(21px, 2.4vw, 26px);
+}
+.bot .seg button,
+.tcs .seg button {
+  border-radius: 10px;
+  border-color: var(--edge);
+  font-weight: 500;
+  transition: background 0.12s;
+}
+.tabs {
+  gap: 6px;
+  padding: 8px 10px 0;
+}
+.tabs button {
+  border-radius: 10px 10px 0 0;
+  font-size: 14px;
+}
+.setup > summary b {
+  font: 600 16px/1.2 var(--ui);
+}
+.ov,
+.rvo {
+  backdrop-filter: blur(5px);
+  background: #000000a0;
+}
+.mo {
+  border-radius: 18px;
+  border: 1px solid var(--edge);
+}
+.rv {
+  border-radius: 22px;
+  border-color: var(--edge);
+  box-shadow: var(--sh-lg);
+}
+.rv h2,
+.rvc .acc b {
+  font-family: var(--tf);
+}
+.rules {
+  background: transparent;
+  border-top: 1px solid var(--edge);
+}
+.howto {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 16px 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.howto > summary h2 {
+  font-size: clamp(19px, 2vw, 23px);
+}
+footer {
+  font-size: 13px;
+}
+.pg {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.pg:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-lg);
+}
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .fig,
+  .dc,
+  .pg {
+    transition: none;
+  }
+}

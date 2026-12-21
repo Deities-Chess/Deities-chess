@@ -1,0 +1,50 @@
+// Deities Chess · The board (play.html): a game on one screen, against the Ultimate Deity, or a lesson
+//   play.html             the game in progress (or a new one)
+//   play.html?new=local   a new game on this device
+//   play.html?new=bot     a new game against the Ultimate Deity, with the settings from ultimate-deity.html
+//   play.html?lesson=tut&i=2, ?lesson=puz&i=4, ?lesson=gen   a lesson, puzzle or random puzzle
+function pageBoot() {
+  const q = new URLSearchParams(location.search),
+    clean = () => {
+      try {
+        history.replaceState(null, "", PAGES.play);
+      } catch (e) {}
+    };
+  if (q.get("new") === "local") {
+    clean();
+    S = fresh();
+    flip = false;
+    lastFx = null;
+    settle();
+  } else if (q.get("new") === "bot") {
+    clean();
+    try {
+      const b = JSON.parse(localStorage.getItem("dc-bot") || "null");
+      if (b) Object.assign(botCfg, b);
+    } catch (e) {}
+    startBot();
+  } else if (q.get("lesson") === "gen") {
+    let L = null;
+    try {
+      L = JSON.parse(sessionStorage.getItem(GENKEY) || "null");
+    } catch (e) {}
+    if (L) startGen(L);
+    else return go("puz");
+  } else if (q.get("lesson")) {
+    startLesson(q.get("lesson") === "tut" ? "tut" : "puz", +q.get("i") || 0);
+  } else flip = !!(S.bot && S.bot.c === "w");
+  if (S.bot && !S.lesson) sfStart();
+  // leaving the page banks the clock and keeps the game for later
+  addEventListener("pagehide", () => {
+    if (S && !S.lesson) {
+      clkSpend(false);
+      saveCur();
+    }
+  });
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      clkKey = "";
+      render();
+    }
+  });
+}

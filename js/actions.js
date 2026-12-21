@@ -1,0 +1,517 @@
+// Deities Chess · Playing moves and the clock
+/* ---------- actions ---------- */
+/* ---------- clock ---------- */
+let clkKey = "",
+  clkT0 = 0;
+const clkRun = () =>
+  !!(S && S.clock && S.phase === "play" && !S.pending && !S.drawOffer && scr === "game" && !S.lesson);
+function clkSync() {
+  const k = `${S.moveNo}|${S.turn}|${S.phase}|${!!S.pending}|${!!S.drawOffer}|${S.clock ? S.clock[S.turn] : ""}`;
+  if (k !== clkKey) {
+    clkKey = k;
+    clkT0 = performance.now();
+  }
+}
+const clkLeft = (c) =>
+  S.clock ? S.clock[c] - (clkRun() && S.turn === c ? performance.now() - clkT0 : 0) : 0;
+// bank the time the side to move has used (call before anything that stops or passes its clock)
+function clkSpend(inc) {
+  if (!clkRun()) return;
+  const c = S.turn;
+  S.clock[c] = Math.max(0, Math.round(clkLeft(c))) + (inc ? S.clock.inc : 0);
+}
+const loneMat = (c) => {
+  const ps = S.board.filter((p) => p && p.c === c && p.t !== "k");
+  return !ps.length || (ps.length === 1 && "nb".includes(ps[0].t));
+};
+function clkFlag() {
+  if (!clkRun()) return false;
+  const c = S.turn;
+  if (clkLeft(c) > 0) return false;
+  snap();
+  S.clock[c] = 0;
+  S.phase = "over";
+  S.drawOffer = null;
+  S.result = loneMat(opp(c))
+    ? `${CN[c]} ran out of time, but ${CN[opp(c)]} cannot mate. The game is drawn.`
+    : `${CN[c]} ran out of time. ${CN[opp(c)]} wins.`;
+  addLog("runs out of time", "", S.moveNo, c);
+  S.fx = { n: rid(), k: "end" };
+  settle();
+  commit();
+  return true;
+}
+const fmtClk = (ms) => {
+  ms = Math.max(0, ms);
+  if (ms < 10000) return (Math.floor(ms / 100) / 10).toFixed(1);
+  const t = Math.ceil(ms / 1000);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
+function clkHTML(c) {
+  if (!S.clock) return "";
+  const l = clkLeft(c),
+    on = clkRun() && S.turn === c;
+  return `<span class="clk${on ? " run" : ""}${l < 20000 ? " low" : ""}${l <= 0 ? " out" : ""}" data-c="${c}" role="timer" aria-label="${CN[c]}'s clock">${fmtClk(l)}</span>`;
+}
+setInterval(() => {
+  if (!S || !S.clock) return;
+  document.querySelectorAll(".clk").forEach((e) => {
+    const c = e.dataset.c,
+      l = clkLeft(c);
+    e.textContent = fmtClk(l);
+    e.classList.toggle("low", l < 20000);
+    e.classList.toggle("out", l <= 0);
+  });
+  if (clkRun() && clkLeft(S.turn) <= 0) {
+    // online: the player whose clock it is calls it at once; the other side waits 2 s for a move that may be in transit
+    if (net && !canAct()) return;
+    if (net && net.me !== S.turn && clkLeft(S.turn) > -2000) return;
+    clkFlag();
+  }
+}, 100);
+function setTC(k) {
+  if (!TCS.some((t) => t[0] === k)) return;
+  clkPref = k;
+  try {
+    localStorage.setItem("dc-clock", k);
+  } catch (e) {}
+  if (
+    S.phase === "draft" &&
+    S.step === 0 &&
+    canAct() &&
+    (!net || net.me === "w") &&
+    !(S.bot && S.bot.c === "w")
+  ) {
+    S.clock = mkClock(k);
+    commit();
+  } else render();
+}
+function play(m, promo) {
+  if (S.lesson && lessonGate(m)) return;
+  if (net && clkFlag()) return;
+  if (!net && clkRun() && clkLeft(S.turn) <= 0) {
+    clkFlag();
+    return;
+  }
+  const fb = fenOf(S, S.turn),
+    st = pk(S);
+  clkSpend(true);
+  snap();
+  const d = describe(m, S.board);
+  const mover = S.turn,
+    no = S.moveNo,
+    wasHidden = !S.pw[mover].joker.rev;
+  S.drawOffer = null;
+  const { S: T, info } = apply(S, m, promo);
+  S = T;
+  S.last = { from: m.from, to: m.to };
+  let fx = d.fx || "";
+  if (m.promo) d.text += "=" + G(promo || "q");
+  if (info.recharged) fx = (fx ? fx + " · " : "") + "Horse Smith recharged";
+  if (info.martyr) fx = (fx ? fx + " · " : "") + `Martyr takes the ${PN[info.martyr.t].toLowerCase()} down`;
+  if (info.hsAct) fx = (fx ? fx + " · " : "") + `${CN[info.hsAct.c]}'s Horse Smith awakens`;
+  if (info.armed) fx = (fx ? fx + " · " : "") + "Martyr armed";
+  if (info.disarmed) fx = (fx ? fx + " · " : "") + "Martyr disarmed";
+  addLog(d.text, fx, no, mover);
+  {
+    const L = S.log[S.log.length - 1];
+    L.fen = fb;
+    L.st = st;
+    L.mv = { f: m.from, t: m.to, k: m.type, p: m.promo ? promo || "q" : "" };
+  }
+  settle();
+  const last = S.log[S.log.length - 1];
+  if (S.phase === "over") last.text += inCheck() ? "#" : "";
+  else if (inCheck()) last.text += "+";
+  if (S.lesson) lessonAfter();
+  if (S.third[mover] === "avail" && !S.log.some((l) => l.unlock === mover)) {
+    last.fx = (last.fx ? last.fx + " · " : "") + "third deity unlocked";
+    last.unlock = mover;
+  }
+  S.fx = {
+    n: rid(),
+    k: m.type,
+    c: mover,
+    from: m.from,
+    to: m.to,
+    extra: m.extra,
+    through: m.through,
+    rook: m.rook,
+    captured: info.victims.length > 0,
+    recharged: !!info.recharged,
+    victims: info.victims.map((v) => ({ sq: v.sq, t: v.t, c: v.c })),
+    martyr: info.martyr ? { sq: m.to, t: info.martyr.t, c: info.martyr.c, vc: opp(mover) } : null,
+    hsact: info.hsAct || null,
+    rf: m.rf,
+    rt: m.rt,
+    reveal: (m.type === "joker" || m.type === "jstep") && wasHidden,
+    armed: info.armed || null,
+    disarmed: info.disarmed || null,
+    check: S.phase === "play" && inCheck(),
+    over: S.phase === "over",
+  };
+  commit();
+}
+function pick(m) {
+  if (m.length === 1 && !m[0].promo) return play(m[0]);
+  if (m.length === 1 && m[0].promo)
+    return modal(
+      "Promote to",
+      ["q", "r", "b", "n"].map((t) => [`${G(t)} ${PN[t]}`, () => play(m[0], t)]),
+    );
+  modal(
+    "Choose how to play this",
+    m.map((x) => [choiceLabel(x), () => (x.promo ? pick([x]) : play(x))]),
+  );
+}
+// premove: while the opponent (computer or online) is thinking, you may queue one move; it is played the moment your turn comes, if it is legal then
+let pre = null,
+  psel = null;
+const canPre = () =>
+  !!viewer() && S.phase === "play" && !S.pending && S.turn !== viewer() && canAct() && !S.lesson;
+function preClick(i) {
+  const v = viewer(),
+    p = S.board[i],
+    own = !!p && p.c === v;
+  if (psel != null && i !== psel && !own) {
+    const q = S.board[psel];
+    if (q && q.c === v) {
+      pre = { from: psel, to: i, id: q.id, gid: S.gid, ply: S.log.length };
+      psel = null;
+      sfx("move");
+      render();
+      return;
+    }
+  }
+  pre = null;
+  psel = own && psel !== i ? i : null;
+  render();
+}
+function cancelPre() {
+  if (pre || psel != null) {
+    pre = null;
+    psel = null;
+    render();
+  }
+}
+// a queued premove is checked again from scratch when it fires, outside render, and can never break the game: any problem simply drops it
+let preT = null;
+function tryPremove() {
+  if (pre && (pre.gid !== S.gid || S.log.length < pre.ply || S.phase === "over" || S.lesson)) {
+    pre = null;
+    psel = null;
+  }
+  if (
+    !pre ||
+    preT ||
+    !viewer() ||
+    S.turn !== viewer() ||
+    S.phase !== "play" ||
+    S.pending ||
+    S.drawOffer ||
+    !canAct()
+  )
+    return;
+  preT = setTimeout(() => {
+    preT = null;
+    const P = pre;
+    pre = null;
+    psel = null;
+    try {
+      const v = viewer();
+      if (
+        !P ||
+        !v ||
+        S.turn !== v ||
+        S.phase !== "play" ||
+        S.pending ||
+        S.drawOffer ||
+        !canAct() ||
+        P.gid !== S.gid ||
+        S.log.length <= P.ply
+      )
+        return render();
+      const q = S.board[P.from];
+      if (!q || q.id !== P.id || q.c !== v) return render();
+      const ms = legal(S, v).filter((m) => m.from === P.from && m.to === P.to);
+      if (!ms.length) return render();
+      const m = ms.find((x) => ORDINARY.includes(x.type)) || ms[0];
+      const bak = S;
+      try {
+        play(m, "q");
+      } catch (e) {
+        S = bak;
+        settle();
+        render();
+      }
+    } catch (e) {
+      try {
+        render();
+      } catch (_) {}
+    }
+  }, 90);
+}
+function clickSq(i) {
+  if (!canAct() || (S.drawOffer && S.phase === "play")) return;
+  if (S.pending) {
+    const q = S.pending.queue,
+      v = viewer(),
+      c = v ? (q[0] === v ? v : null) : q[0];
+    pickJoker(c, i);
+    return;
+  }
+  if (canPre()) return preClick(i);
+  if (S.lesson && S.lesson.state !== "play") return;
+  if (S.phase !== "play" || (viewer() && S.turn !== viewer())) return;
+  if (sel != null) {
+    const ms = cur.filter((m) => m.from === sel && m.to === i);
+    if (ms.length) {
+      sel = null;
+      return pick(ms);
+    }
+  }
+  const p = S.board[i];
+  sel = p && p.c === S.turn && sel !== i ? i : null;
+  render();
+}
+function viewer() {
+  return net ? net.me : S.bot ? opp(S.bot.c) : S.lesson ? S.lesson.side : null;
+}
+function pickJoker(c, i) {
+  const q = S.pending && S.pending.queue,
+    p = S.board[i];
+  if (!q || !c || q[0] !== c || !p || p.c !== c || p.t !== "p" || p.conv) return false;
+  snap();
+  S.pw[c].joker.id = p.id;
+  q.shift();
+  S.fx = { n: rid(), k: "jpick", c };
+  if (!q.length) {
+    const cl = S.pending.claim;
+    S.pending = null;
+    if (cl) endTurn();
+    else {
+      S.phase = "play";
+      settle();
+    }
+  }
+  commit();
+  return true;
+}
+function actor() {
+  return viewer() || S.turn;
+}
+const botTurn = () =>
+  !!(
+    S.bot &&
+    ((S.phase === "draft" && ORDER[S.step] === S.bot.c) ||
+      (S.pending && S.pending.queue[0] === S.bot.c) ||
+      (S.phase === "play" && !S.pending && S.turn === S.bot.c))
+  );
+function resign() {
+  const c = actor();
+  if (S.phase !== "play" || S.pending || !canAct()) return;
+  modal(`${CN[c]}: resign this game?`, [
+    [
+      "Yes, resign",
+      () => {
+        if (S.phase !== "play") return;
+        clkSpend(false);
+        snap();
+        S.phase = "over";
+        S.drawOffer = null;
+        S.result = `${CN[c]} resigns. ${CN[opp(c)]} wins.`;
+        addLog("resigns", "", S.moveNo, c);
+        S.fx = { n: rid(), k: "end" };
+        settle();
+        commit();
+      },
+    ],
+  ]);
+}
+function offerDraw() {
+  const c = actor();
+  if (S.phase !== "play" || S.pending || !canAct() || S.drawOffer || S.turn !== c) return;
+  clkSpend(false);
+  snap();
+  S.drawOffer = c;
+  addLog("offers a draw", "", S.moveNo, c);
+  S.fx = { n: rid(), k: "offer" };
+  commit();
+}
+function answerDraw(yes) {
+  const o = S.drawOffer;
+  if (!o || !canAct() || (net && net.me === o) || (S.bot && o === S.bot.c)) return;
+  if (S.bot && !botAct) return;
+  snap();
+  const c = opp(o);
+  if (yes) {
+    S.phase = "over";
+    S.result = "Draw agreed.";
+    addLog("accepts the draw", "", S.moveNo, c);
+    S.fx = { n: rid(), k: "end" };
+  } else addLog("declines the draw", "", S.moveNo, c);
+  S.drawOffer = null;
+  settle();
+  commit();
+}
+function endTurn() {
+  if (S.turn === "b") S.moveNo++;
+  S.turn = opp(S.turn);
+  S.ep = null;
+  settle();
+}
+function chaos() {
+  if (!canAct() || (net && net.me !== "w") || S.phase !== "draft" || S.step !== 0) return;
+  snap();
+  S.dei = { w: [...KEYS], b: [...KEYS] };
+  S.chaos = true;
+  S.step = 4;
+  S.phase = "play";
+  S.pending = { queue: ["w", "b"] };
+  S.fx = { n: rid(), k: "chaos" };
+  settle();
+  commit();
+}
+function draftPick(d) {
+  if (!canAct() || (net && ORDER[S.step] !== net.me) || (S.bot && ORDER[S.step] === S.bot.c && !botAct))
+    return;
+  snap();
+  const c = ORDER[S.step];
+  S.dei[c].push(d);
+  S.step++;
+  S.fx = { n: rid(), k: S.step >= 4 ? "start" : "draft", c, d };
+  if (S.step >= 4) {
+    const q = ["w", "b"].filter((c) => has(S, c, "joker"));
+    S.phase = "play";
+    if (q.length) S.pending = { queue: q };
+    settle();
+  }
+  commit();
+}
+const jokerAlive = (c) => S.board.some((p) => p && p.c === c && p.id === S.pw[c].joker.id);
+function usedUp(c, d) {
+  const p = S.pw[c];
+  return d === "assassin"
+    ? p.assassin
+    : d === "horse"
+      ? p.horse.ch === 0 || p.horse.ret
+      : d === "martyr"
+        ? p.martyr
+        : d === "escort"
+          ? p.escort
+          : d === "cupid"
+            ? p.cupid
+            : d === "joker"
+              ? p.joker.left < 3 || !jokerAlive(c)
+              : false;
+}
+function recharge(c, d) {
+  const p = S.pw[c];
+  if (d === "assassin") p.assassin = false;
+  if (d === "horse") p.horse = { ch: 1, kid: null, ret: false, act: !!p.horse.act };
+  if (d === "martyr") p.martyr = false;
+  if (d === "escort") p.escort = false;
+  if (d === "cupid") {
+    p.cupid = false;
+    p.cshield = false;
+  }
+  if (d === "joker") {
+    p.joker.left = 3;
+    if (!jokerAlive(c)) {
+      p.joker.id = null;
+      p.joker.rev = false;
+      return true;
+    }
+  }
+  return false;
+}
+function claim() {
+  const c = S.turn,
+    opts = KEYS.filter((d) => eligible(c, d) && assoc(c, d)),
+    re = S.dei[c].filter((d) => usedUp(c, d) && assoc(c, d));
+  if (!opts.length && !re.length) return modal("No deity can be claimed or recharged right now", []);
+  modal(`${CN[c]}: third deity (uses your turn)`, [
+    ...opts.map((d) => [`Claim ${DEI[d].n} · ${DEI[d].p}`, () => doClaim(c, d, false)]),
+    ...re.map((d) => [`Recharge ${DEI[d].n}`, () => doClaim(c, d, true)]),
+  ]);
+}
+function doClaim(c, d, isRe) {
+  if (clkRun() && clkLeft(S.turn) <= 0) {
+    clkFlag();
+    return;
+  }
+  const fb = fenOf(S, S.turn),
+    st = pk(S);
+  clkSpend(true);
+  snap();
+  let pick;
+  if (isRe) {
+    pick = recharge(c, d);
+    addLog(`recharges ${DEI[d].n}`, "Third deity");
+  } else {
+    S.dei[c].push(d);
+    pick = d === "joker";
+    addLog(`claims ${DEI[d].n}`, "Third deity");
+  }
+  {
+    const L = S.log[S.log.length - 1];
+    L.fen = fb;
+    L.st = st;
+    L.mv = { k: "claim" };
+  }
+  S.third[c] = "claimed";
+  S.fx = { n: rid(), k: "claim", c, d, re: isRe };
+  S.drawOffer = null;
+  if (pick) {
+    S.pending = { queue: [c], claim: true };
+    sel = null;
+    commit();
+  } else {
+    endTurn();
+    commit();
+  }
+}
+function undo() {
+  if (net || !S.hist.length) return;
+  botStop();
+  const h = S.hist;
+  do {
+    S = JSON.parse(h.pop());
+    S.hist = h;
+  } while (S.bot && h.length && botTurn());
+  S.undone = true;
+  lastFx = S.fx ? S.fx.n : null;
+  settle();
+  render();
+}
+function modal(title, opts) {
+  $("#mt").textContent = title;
+  $(".mo").classList.remove("wide");
+  $("#mc").textContent = "Cancel";
+  const mb = $("#mb");
+  mb.innerHTML = "";
+  for (const [l, fn] of opts) {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = l;
+    b.onclick = () => {
+      $("#ov").hidden = true;
+      fn();
+    };
+    mb.appendChild(b);
+  }
+  $("#ov").hidden = false;
+  (mb.querySelector("button") || $("#mc")).focus();
+}
+$("#mc").onclick = () => {
+  $("#ov").hidden = true;
+};
+$("#ov").onclick = (e) => {
+  if (e.target.id === "ov") $("#ov").hidden = true;
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    $("#ov").hidden = true;
+    cancelPre();
+  }
+});

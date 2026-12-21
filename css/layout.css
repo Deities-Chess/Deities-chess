@@ -1,0 +1,480 @@
+/* Deities Chess · Top bar, main menu, Learn pages and small screens */
+/* ---------- slim top bar ---------- */
+header.band {
+  padding-block: 8px;
+}
+header .in {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.brand {
+  gap: 10px;
+  min-width: 0;
+}
+.blogo {
+  width: 36px !important;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+  flex: none;
+}
+.blogo:hover {
+  transform: scale(1.06);
+}
+.blogo {
+  transition: transform 0.15s;
+}
+.bname {
+  font: 800 19px/1 var(--tf) !important;
+  margin: 0;
+  white-space: nowrap;
+}
+#themes.hib,
+#past.hib,
+#menub.hib {
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.hib svg {
+  width: 20px;
+  height: 20px;
+}
+.hbtns {
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex: none;
+}
+.hchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  font: 600 13.5px/1 var(--ui);
+  color: var(--onb);
+  border: 1px solid color-mix(in srgb, var(--onb) 32%, transparent);
+  background: color-mix(in srgb, var(--onb) 9%, transparent);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.hchip:hover {
+  background: color-mix(in srgb, var(--onb) 20%, transparent);
+}
+.hchip b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.hchip .hr {
+  font-weight: 800;
+  color: var(--gold);
+}
+.hav {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--col, var(--onb)) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--col, var(--onb)) 60%, transparent);
+}
+.hav svg {
+  width: 18px;
+  height: 18px;
+}
+.hav .fg {
+  width: 26px;
+  height: 32px;
+  margin-top: 6px;
+}
+#pchip {
+  min-width: 0;
+  display: flex;
+}
+/* menu: header floats over the page, everything fits on one screen */
+body[data-screen="menu"] header.band {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+body[data-screen="menu"] header.band::after {
+  display: none;
+}
+body[data-screen="menu"] .bname {
+  display: none;
+}
+body[data-screen="menu"] .hchip,
+body[data-screen="menu"] .hib {
+  color: var(--ink) !important;
+  border-color: var(--edge) !important;
+  background: var(--glass) !important;
+  backdrop-filter: blur(6px);
+}
+body[data-screen="menu"] .hchip .hr {
+  color: var(--gold);
+}
+body[data-screen="menu"] .home.band {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding-block: 58px 14px;
+}
+.hero {
+  padding-top: 0;
+  gap: 4px;
+}
+.htitle {
+  font-size: clamp(36px, min(9vw, 8.5vh), 66px);
+}
+.mbtn {
+  padding: clamp(9px, 1.7vh, 14px) 18px;
+}
+@media (max-height: 800px) {
+  .crown {
+    transform: scale(0.85);
+    margin: -10px 0 8px;
+  }
+  .hdesc {
+    font-size: 14.5px;
+    margin: 2px 0 8px;
+  }
+}
+@media (max-height: 700px) {
+  .crown {
+    transform: scale(0.7);
+    margin: -24px 0 -2px;
+  }
+  .hdesc {
+    display: none;
+  }
+  .mbtn small {
+    font-size: 12px;
+  }
+  .menu {
+    gap: 8px;
+  }
+}
+@media (max-height: 600px) {
+  .crown {
+    display: none;
+  }
+  .mbtn small {
+    display: none;
+  }
+}
+/* learn tabs, favourite deity */
+.ltabs {
+  justify-self: start;
+  display: inline-flex;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  margin: 2px 0 4px;
+}
+.ltabs button {
+  min-height: 36px;
+  padding: 6px 18px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--mute) !important;
+  font-weight: 600;
+}
+.ltabs button[aria-pressed="true"] {
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 1px 3px #0002;
+}
+.favrow {
+  display: grid;
+  gap: 6px;
+}
+.favs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.favb {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 2px 5px;
+  border-radius: 12px;
+  border: 1.5px solid var(--edge);
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+.favb .fg {
+  width: 100%;
+  max-width: 44px;
+  height: auto;
+}
+.favb small {
+  font-size: 10.5px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.favb:hover {
+  transform: translateY(-2px);
+}
+.favb[aria-pressed="true"] {
+  border-color: var(--col);
+  box-shadow:
+    0 0 0 2px var(--col),
+    0 8px 18px -10px var(--col);
+  background: color-mix(in srgb, var(--col) 12%, var(--card));
+}
+.favb[aria-pressed="true"] small {
+  color: var(--ink);
+  font-weight: 700;
+}
+.lbn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lbf .fg,
+.rfav .fg {
+  width: 20px;
+  height: 25px;
+  vertical-align: middle;
+}
+.rfav {
+  display: inline-block;
+  margin-right: 3px;
+}
+/* match start: the Chaos label sits above the line-up instead of over it */
+.mstag {
+  position: absolute;
+  left: 50%;
+  top: 13%;
+  transform: translateX(-50%);
+  font: 800 clamp(20px, 5vw, 34px)/1 var(--tf);
+  color: #fff;
+  background: #7b3fc4;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px #0008;
+  white-space: nowrap;
+  animation: udtx 2.9s both;
+}
+@media (max-width: 640px) {
+  .msin {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msf span {
+    width: clamp(44px, 15vw, 62px);
+  }
+  .mss {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .msvs {
+    font-size: 34px;
+  }
+  .mst {
+    top: auto;
+    bottom: 8%;
+    font-size: clamp(20px, 6.5vw, 28px);
+  }
+  .msfx {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .mst,
+  .mstag {
+    position: static;
+    transform: none;
+    animation-name: msfade;
+  }
+}
+@keyframes msfade {
+  0%,
+  25% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  40%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* small screens */
+@media (max-width: 640px) {
+  header.band {
+    padding-inline: 10px;
+  }
+  .bname {
+    display: none;
+  }
+  main.band {
+    padding: 10px 8px 20px;
+  }
+  .game {
+    gap: 10px;
+  }
+  .bwrap {
+    grid-template-columns: 12px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 14px;
+    gap: 2px;
+  }
+  .board {
+    border-width: 4px;
+    border-radius: 10px;
+  }
+  .rk,
+  .fl {
+    font-size: 9.5px;
+  }
+  .status {
+    padding: 10px 12px;
+  }
+  .status b {
+    font-size: 17px;
+  }
+  .panel {
+    gap: 10px;
+  }
+  .acts .btn {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 13.5px;
+  }
+  .hcard {
+    padding: 14px;
+  }
+  .home.band {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .rail {
+    padding: 3px 0 3px 14px;
+    gap: 6px;
+    min-height: 0;
+  }
+  .rail .rn {
+    min-width: 3.6em;
+    font-size: 10.5px;
+  }
+  .fig,
+  .rail.many .fig {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    width: auto;
+    padding: 2px 9px 2px 3px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+  .fig svg {
+    width: 26px;
+    height: 33px;
+  }
+  .fig i.pc {
+    position: static;
+    font-size: 13px;
+    order: 3;
+    margin-left: 2px;
+  }
+  .fig.sleep::after {
+    left: 2px;
+    top: 1px;
+    font-size: 8px;
+  }
+  .rail.many {
+    gap: 4px;
+  }
+  .rail.many .fig {
+    padding: 2px 3px;
+  }
+  .rail.many .fig svg {
+    width: 22px;
+    height: 28px;
+  }
+  .rail.many .fig span {
+    display: none;
+  }
+  .rail.many .fig i.pc {
+    display: none;
+  }
+  body .msfx {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  body .msfx .mst,
+  body .msfx .mstag {
+    position: static;
+    transform: none;
+    animation-name: msfade;
+  }
+  body .msf {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 94vw;
+    gap: 4px;
+  }
+  body .msf span {
+    width: clamp(34px, 12.5vw, 62px);
+    min-width: 0;
+  }
+  body .msf i {
+    font-size: 9.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: clip;
+  }
+}
+@media (max-width: 380px) {
+  .hchip {
+    font-size: 12.5px;
+    padding-right: 9px;
+  }
+  .hchip .hr {
+    display: none;
+  }
+  #themes.hib,
+  #past.hib,
+  #menub.hib {
+    width: 34px;
+    height: 34px;
+  }
+}

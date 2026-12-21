@@ -1,4 +1,4 @@
-<p align="center"><img src="logo.png" width="160" alt="Deities Chess logo"></p>
+<p align="center"><img src="assets/img/logo.png" width="160" alt="Deities Chess logo"></p>
 
 # Deities Chess
 
@@ -8,7 +8,7 @@ Chess with the powers of the gods. Each player drafts two deities, each with a s
 
 ## Play
 
-Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once GitHub Pages is switched on), or download `index.html` and open it in any modern browser (Chrome, Edge, Firefox or Safari). Everything is in that one file; no installation is needed.
+Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once GitHub Pages is switched on), or download the whole folder and open `index.html` in any modern browser (Chrome, Edge, Firefox or Safari). No installation is needed.
 
 - **Play on this device:** two players, one screen.
 - **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version. If a direct connection between your networks is not possible, the game switches to a relay automatically).
@@ -32,8 +32,35 @@ Full rules are in the game under **How to play**.
 
 Draft or Chaos mode, chess clock, premove, game review with deity-aware analysis, past games, seven themes, sound effects and animations.
 
+## Files
+
+Each screen is its own page. All pages share the same styles and scripts; each page also has a small script of its own.
+
+| Page | What it is |
+|---|---|
+| `index.html` | Main menu |
+| `play.html` | The board: a game on one screen, against the Ultimate Deity, or a lesson or puzzle |
+| `online.html` | Play online: host or join, then the game |
+| `ultimate-deity.html` | Settings for a game against the computer |
+| `tutorial.html`, `puzzles.html` | Learn: lessons, puzzles and random puzzles |
+| `login.html`, `account.html` | Log in or create an account; your profile, username and favourite deity |
+| `leaderboard.html` | Ratings of all players with a rated game |
+| `past-games.html` | Finished games on this device, with game review |
+| `how-to-play.html` | The deity powers and table rules |
+
+| Folder | What is in it |
+|---|---|
+| `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes. `main.js` starts each page |
+| `js/pages/` | One small script for each page |
+| `js/vendor/` | PeerJS and Stockfish.js |
+| `assets/img/` | Logo, browser icons and the Ultimate Deity emblem |
+| `supabase/` | Database setup for accounts and ratings |
+
+The game in progress on one screen or against the Ultimate Deity is kept in the browser (`localStorage`), so you can leave the board and continue it from the menu.
+
 ## License
 
 Copyright (C) 2026 Nathan Borkovec. Released under the GNU General Public License v3.0 or later; see [LICENSE](LICENSE).
 
-The computer opponent uses [Stockfish.js 10](https://github.com/nmrugg/stockfish.js) (GPL v3), and online play uses [PeerJS](https://peerjs.com) (MIT). Both are bundled unmodified in `index.html`.
+The computer opponent uses [Stockfish.js 10](https://github.com/nmrugg/stockfish.js) (GPL v3), and online play uses [PeerJS](https://peerjs.com) (MIT). Both are included in `js/vendor/`: PeerJS unmodified, and Stockfish.js with its original code wrapped in one function so that it can also start from a downloaded copy.
