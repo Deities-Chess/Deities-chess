@@ -1,7 +1,7 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "1.2";
+const APPV = "1.5";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",

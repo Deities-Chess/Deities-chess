@@ -1,5 +1,5 @@
 // Deities Chess · Draft cards
-/* ---------- draft: cards in a crescent ---------- */
+/* ---------- draft: a hand of big, flippable deity cards ---------- */
 function dWhy(d) {
   const c = ORDER[S.step],
     own = ["w", "b"].filter((x) => S.dei[x].includes(d));
@@ -12,13 +12,6 @@ function dWhy(d) {
   return d === "escort"
     ? `${CN[c]} holds Cupid or the Assassin, and the Royal Escort can't be held with either`
     : `${CN[c]} holds the Royal Escort, which can't be held with ${DEI[d].n}`;
-}
-function dInfo(d) {
-  if (!d)
-    return `<div class="dinfo idle"><p>${touchUI() ? "Tap a card to read its power, tap it again to choose it." : "Hover over a card to read its power. Click to choose it."}</p></div>`;
-  const D = DEI[d],
-    w = dWhy(d);
-  return `<div class="dinfo" style="--col:${DCOL[d]}"><div class="dih"><span class="dif">${figSvg(d)}</span><div><h3>${D.n}</h3><em>${D.s}</em><span class="note">${D.p}</span></div></div><p>${D.t}</p>${w ? `<p class="dwhy">${w}</p>` : ""}${dTap === d && !w ? '<span class="dtap">Tap the card again to choose it.</span>' : ""}</div>`;
 }
 function draftHTML() {
   const c = ORDER[S.step],
@@ -37,19 +30,82 @@ function draftHTML() {
     dealKey = key;
     dealT0 = performance.now();
     dTap = null;
+    dHover = null;
   }
   const el = key === dealKey ? performance.now() - dealT0 : 0,
-    deal = el < 1000;
+    deal = el < 1000,
+    touch = touchUI();
+  const netCls = net ? netChipCls() : "";
+  const netLine =
+    net && netCls !== "on" && net.status
+      ? `<div class="dnetwait ${netCls}"><i></i>${hx(net.status)}${net.me === "w" && net.code ? ` · code <b>${hx(net.code)}</b>` : ""}</div>`
+      : "";
+  const dots = [0, 1, 2, 3]
+    .map((s) => `<i class="${s < S.step ? "done" : s === S.step ? "now" : ""}"></i>`)
+    .join("");
+  const pick = (col) => {
+    const cur = ORDER[S.step] === col,
+      names = S.dei[col].map((d) => `<span class="dn" style="color:${DCOL[d]}">${SHORT[d]}</span>`).join("");
+    return `<span class="dpick${cur ? " cur" : ""}"><span class="sw ${col}"></span><b>${CN[col]}</b><span class="dnames${names ? "" : " none"}">${names || "none yet"}</span></span>`;
+  };
   const cards = KEYS.map((d, i) => {
-    const a = -40 + (80 * i) / (n - 1),
+    const D = DEI[d],
       own = ["w", "b"].filter((x) => S.dei[x].includes(d)),
-      ok = eligible(c, d) && can;
-    return `<button class="dcc${own.length ? " taken" : ""}${ok ? "" : " off"}${deal ? " deal" : ""}${dHover === d ? " hov" : ""}${dTap === d ? " tap" : ""}" data-d="${d}" style="--a:${a}deg;--i:${i};--col:${DCOL[d]}${deal ? `;animation-delay:${Math.round(120 + i * 70 - el)}ms` : ""}" aria-disabled="${!ok}" aria-label="${DEI[d].n}${own.length ? ", taken by " + own.map((x) => CN[x]).join(" and ") : ok ? "" : ", not available"}"><span class="dcard"><span class="dfig">${figSvg(d)}</span><b>${SHORT[d]}</b>${own.map((x) => `<i class="own ${x}">${CN[x]}</i>`).join("")}</span></button>`;
+      elOk = eligible(c, d),
+      ok = elOk && can,
+      w = dWhy(d);
+    const wait = elOk && !can ? (net && !canAct() ? "Waiting for connection…" : `Waiting for ${CN[c]}…`) : "";
+    const foot = ok ? (touch ? "Tap again to choose" : "Click to choose") : wait;
+    // fan geometry: the angle each card sits at on the arc
+    const a = -33 + (66 * i) / (n - 1);
+    const cls =
+      "dcc" +
+      (own.length ? " taken" : "") +
+      (ok ? "" : " off") +
+      (D.t.length > 280 ? " tight" : "") +
+      (deal ? " deal" : "") +
+      (dHover === d ? " hov" : "") +
+      (dTap === d ? " tap" : "");
+    const style = `--i:${i};--col:${DCOL[d]};--a:${a.toFixed(2)}deg${deal ? `;animation-delay:${Math.round(120 + i * 70 - el)}ms` : ""}`;
+    const nm = d === "escort" ? "The Escort" : D.n;
+    return `<button class="${cls}" data-d="${d}" style="${style}" aria-disabled="${!ok}" aria-label="${D.n}. ${D.s}. ${D.p}. ${D.t}${w ? ` ${w}.` : ""}${ok ? ` ${touch ? "Tap again to choose." : "Choose this deity."}` : ""}">
+      ${own.map((x) => `<i class="own ${x}" aria-hidden="true">${CN[x]}</i>`).join("")}
+      <span class="dflip">
+        <span class="dface dfront" aria-hidden="true">
+          <span class="dsig">${svg(d)}</span>
+          <span class="dwatermark">${figSvg(d)}</span>
+          <span class="dart">${figSvg(d)}</span>
+          <span class="dname"><b>${nm}</b><small>${D.s}</small></span>
+          <span class="dorn"><i></i></span>
+        </span>
+        <span class="dface dback" aria-hidden="true">
+          <span class="dbin">
+            <span class="dbhead"><span class="dbsig">${svg(d)}</span><span class="dbttl"><b>${D.n}</b><em>${D.s}</em></span></span>
+            <span class="dbpill">${D.p}</span>
+            <span class="dbtext">${D.t}</span>
+            ${w ? `<span class="dwhy${own.length ? " taken" : ""}">${w}</span>` : ""}
+            ${foot ? `<span class="dbfoot">${foot}</span>` : ""}
+          </span>
+        </span>
+      </span>
+    </button>`;
   }).join("");
-  return `<div class="draft2"><div class="dhd"><h2>${ttl}</h2><div class="note">Pick ${S.step + 1} of 4 · order White, Black, White, Black</div>
-    <div class="dpicks">${["w", "b"].map((x) => `<span><span class="sw ${x}"></span>${CN[x]}: ${S.dei[x].length ? S.dei[x].map((d) => `<em style="color:${DCOL[d]}">${SHORT[d]}</em>`).join(", ") : "none yet"}</span>`).join("")}</div></div>
-    <div class="arc" role="group" aria-label="Deity cards">${cards}</div><div id="dinfo" aria-live="polite">${dInfo(dHover)}</div>
-    ${S.step === 0 ? `<div class="chaos"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><span class="note">Skip the draft: both players get all six deities.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div>` : ""}</div>`;
+  const hint = touch
+    ? "Tap a card to read its power, then tap it again to choose."
+    : "Hover a card to read its power. Click to choose.";
+  return `<div class="draft2">
+    <div class="dhd">
+      <button class="dsnd" id="dsnd" type="button" title="${muted ? "Sound: off" : "Sound: on"}" aria-label="${muted ? "Turn sound on" : "Mute sound"}" aria-pressed="${!muted}">${muted ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'}</button>
+      <div class="eyebrow">Draft · pick ${S.step + 1} of 4<span class="dsteps" aria-hidden="true">${dots}</span></div>
+      <h2>${ttl}</h2>
+      <div class="dsub">Order White, Black, White, Black</div>
+      <div class="dpicks">${pick("w")}${pick("b")}</div>
+      ${netLine}
+    </div>
+    <div class="arc" role="group" aria-label="Deity cards">${cards}</div>
+    ${S.step === 0 ? `<div class="draftopts"><div class="chaos"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><span class="note">Skip the draft: both players get all six deities.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div></div>` : ""}
+    <div class="dhint" aria-live="polite">${hint}</div>
+  </div>`;
 }
 function wireDraft() {
   const mark = () =>
@@ -61,14 +117,12 @@ function wireDraft() {
     if (dHover === d) return;
     dHover = d;
     if (d) sfx("card");
-    const e = $("#dinfo");
-    if (e) e.innerHTML = dInfo(d);
     mark();
   };
   let ptype = "mouse";
   document.querySelectorAll(".dcc").forEach((x) => {
     const d = x.dataset.d;
-    // mouse: hovering shows the power, a click chooses. The hit area is taller than the card and never moves, so the lifted card stays under the cursor
+    // mouse: hovering flips the card to its power, moving away flips it back, a click chooses
     x.onpointerenter = (e) => {
       if (e.pointerType === "mouse") show(d);
     };
@@ -87,7 +141,7 @@ function wireDraft() {
     x.onclick = (e) => {
       const touch = ptype === "touch" || ptype === "pen" || (e.detail > 0 && touchUI() && ptype !== "mouse");
       ptype = "mouse";
-      // touch: the first tap shows the power, a second tap on the same card chooses it
+      // touch: the first tap flips the card to its power, a second tap on the same card chooses it
       if (touch && dTap !== d) {
         dTap = d;
         dHover = null;

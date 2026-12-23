@@ -274,6 +274,192 @@ function clickSq(i) {
   sel = p && p.c === S.turn && sel !== i ? i : null;
   render();
 }
+/* ---------- drag & drop: lift a piece, see its destinations, release to play ---------- */
+let drag = null,
+  suppressDragClick = false;
+const dragEligible = (i) => {
+  if (scr !== "game" || !S || S.phase !== "play" || S.pending || S.drawOffer || !canAct()) return false;
+  if (S.lesson && S.lesson.state !== "play") return false;
+  const p = S.board[i];
+  if (!p) return false;
+  return canPre() ? p.c === viewer() : p.c === S.turn && S.turn === actor();
+};
+const dragTargetOK = (i) => {
+  if (!drag || i < 0 || i === drag.from) return false;
+  if (drag.pre) return !!(canPre() && viewer() && (!S.board[i] || S.board[i].c !== viewer()));
+  return cur.some((m) => m.from === drag.from && m.to === i);
+};
+function dragSetHover(sq) {
+  if (!drag) return;
+  const ok = sq && dragTargetOK(+sq.dataset.i);
+  if (drag.hoverEl === sq) return;
+  if (drag.hoverEl) drag.hoverEl.classList.remove("dragover");
+  drag.hoverEl = ok ? sq : null;
+  drag.hover = ok ? +sq.dataset.i : -1;
+  if (ok) sq.classList.add("dragover");
+}
+function dragEnd(removeGhost, restoreSource) {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  window.removeEventListener("pointermove", dragMove, true);
+  window.removeEventListener("pointerup", dragUp, true);
+  window.removeEventListener("pointercancel", dragCancel, true);
+  document.body.classList.remove("dragging");
+  if (d.hoverEl) d.hoverEl.classList.remove("dragover");
+  if (d.ghost && removeGhost !== false) d.ghost.remove();
+  if (restoreSource !== false) {
+    const s = document.querySelector(`#board .sq[data-i="${d.from}"]`);
+    if (s) s.classList.remove("drag-from");
+  }
+}
+function dragSnap(d) {
+  const g = d.ghost;
+  if (!g) {
+    const s = document.querySelector(`#board .sq[data-i="${d.from}"]`);
+    if (s) s.classList.remove("drag-from");
+    return;
+  }
+  g.classList.add("snap");
+  g.style.transform = "translate3d(0,0,0) scale(1)";
+  setTimeout(() => {
+    g.remove();
+    if (!drag || drag.from !== d.from) {
+      const s = document.querySelector(`#board .sq[data-i="${d.from}"]`);
+      if (s) s.classList.remove("drag-from");
+    }
+  }, 160);
+}
+function dragStart(e) {
+  if (!e.isPrimary || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const t = e.target && e.target.closest && e.target.closest("#board .sq");
+  if (!t) return;
+  const i = +t.dataset.i;
+  if (!dragEligible(i)) return;
+  if (drag) dragEnd(true, true);
+  const oldBoard = t.closest("#board");
+  const preMode = canPre();
+  const was = preMode ? psel === i : sel === i;
+  if (!was) clickSq(i);
+  if ((preMode ? psel : sel) !== i) return;
+  if (oldBoard && oldBoard !== document.getElementById("board")) oldBoard.onclick = null;
+  const sq = document.querySelector(`#board .sq[data-i="${i}"]`),
+    pc = sq && sq.querySelector(".pc");
+  if (!pc) return;
+  e.preventDefault();
+  const b = document.getElementById("board");
+  if (b && b.setPointerCapture)
+    try {
+      b.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  drag = {
+    id: e.pointerId,
+    from: i,
+    was,
+    pre: preMode,
+    sx: e.clientX,
+    sy: e.clientY,
+    moved: false,
+    ghost: null,
+    hover: -1,
+    hoverEl: null,
+    rect: sq.getBoundingClientRect(),
+    pc,
+  };
+  suppressDragClick = true;
+  window.addEventListener("pointermove", dragMove, true);
+  window.addEventListener("pointerup", dragUp, true);
+  window.addEventListener("pointercancel", dragCancel, true);
+}
+function dragMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  let dx = e.clientX - drag.sx,
+    dy = e.clientY - drag.sy;
+  if (!drag.moved) {
+    if (dx * dx + dy * dy < 9) return;
+    drag.moved = true;
+    const src = drag.pc,
+      cs = getComputedStyle(src),
+      g = document.createElement("span");
+    g.className = src.className + " dragpc";
+    g.textContent = src.textContent;
+    g.style.left = drag.rect.left + "px";
+    g.style.top = drag.rect.top + "px";
+    g.style.width = drag.rect.width + "px";
+    g.style.height = drag.rect.height + "px";
+    g.style.fontSize = cs.fontSize;
+    document.body.appendChild(g);
+    drag.ghost = g;
+    const sq = document.querySelector(`#board .sq[data-i="${drag.from}"]`);
+    if (sq) sq.classList.add("drag-from");
+    document.body.classList.add("dragging");
+  }
+  if (e.cancelable) e.preventDefault();
+  drag.ghost.style.transform = `translate3d(${dx}px,${dy}px,0) scale(1.16)`;
+  const el = document.elementFromPoint(e.clientX, e.clientY),
+    sq = el && el.closest ? el.closest("#board .sq") : null;
+  dragSetHover(sq);
+}
+function dragUp(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved) dragMove(e);
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  if (!d.moved) {
+    const off = d.was && sel === d.from;
+    dragEnd(true, true);
+    if (off) {
+      const b = document.getElementById("board");
+      clickSq(d.from);
+      if (b && b !== document.getElementById("board")) b.onclick = null;
+    }
+    setTimeout(() => {
+      suppressDragClick = false;
+    }, 0);
+    return;
+  }
+  const el = document.elementFromPoint(e.clientX, e.clientY),
+    sq = el && el.closest ? el.closest("#board .sq") : null,
+    h = sq ? +sq.dataset.i : -1,
+    ok = !!sq && dragTargetOK(h);
+  setTimeout(() => {
+    suppressDragClick = false;
+  }, 0);
+  if (ok) {
+    const b = document.getElementById("board");
+    dragEnd(true, true);
+    clickSq(h);
+    if (b && b !== document.getElementById("board")) b.onclick = null;
+  } else {
+    dragEnd(false, false);
+    dragSnap(d);
+  }
+}
+function dragCancel(e) {
+  if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+  dragEnd(true, true);
+  suppressDragClick = false;
+}
+document.addEventListener("pointerdown", dragStart, { capture: true, passive: false });
+document.addEventListener(
+  "click",
+  (e) => {
+    if (!suppressDragClick) return;
+    const t = e.target && e.target.closest && e.target.closest("#board");
+    if (t) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressDragClick = false;
+    }
+  },
+  true,
+);
+window.addEventListener("blur", () => {
+  if (drag) dragCancel();
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && drag) dragCancel();
+});
 function viewer() {
   return net ? net.me : S.bot ? opp(S.bot.c) : S.lesson ? S.lesson.side : null;
 }

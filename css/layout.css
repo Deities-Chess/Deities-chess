@@ -105,6 +105,195 @@ header .in {
   min-width: 0;
   display: flex;
 }
+#netbar {
+  display: flex;
+  min-width: 0;
+}
+#netbar:empty {
+  display: none;
+}
+.netchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 11px 0 5px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--onb) 34%, transparent);
+  background: color-mix(in srgb, var(--onb) 11%, transparent);
+  color: var(--onb);
+  font: 700 12px/1 var(--ui);
+  letter-spacing: 0.13em;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.netchip:hover {
+  background: color-mix(in srgb, var(--onb) 20%, transparent);
+}
+.netchip .nice {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #1f9d55 35%, transparent);
+  color: #d4ffe4;
+}
+.netchip .nice svg {
+  width: 16px;
+  height: 16px;
+}
+.netchip .nice::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #46e07f;
+  border: 1.5px solid #48131e;
+}
+.netchip.wait .nice {
+  background: color-mix(in srgb, #e0a81c 32%, transparent);
+  color: #ffe9b0;
+}
+.netchip.wait .nice::after {
+  background: #ffc94a;
+  animation: netpulse 1.2s ease-in-out infinite;
+}
+.netchip.bad .nice {
+  background: color-mix(in srgb, #c0192d 45%, transparent);
+  color: #ffd6d6;
+}
+.netchip.bad .nice::after {
+  background: #ff6b6b;
+}
+@keyframes netpulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .netchip.wait .nice::after,
+  .dnetwait i {
+    animation: none;
+  }
+}
+.netpop {
+  position: fixed;
+  z-index: 80;
+  top: 60px;
+  right: max(4vw, 16px);
+  width: min(340px, calc(100vw - 24px));
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  border-radius: 16px;
+  box-shadow: 0 22px 50px -12px #000c;
+  padding: 14px 16px;
+  animation: netpopin 0.16s ease-out;
+}
+@keyframes netpopin {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.netpop[hidden] {
+  display: none;
+}
+.nphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.npstat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.npstat i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #46e07f;
+  box-shadow: 0 0 0 3px #46e07f2e;
+}
+.npstat.wait i {
+  background: #ffc94a;
+  box-shadow: 0 0 0 3px #ffc94a2e;
+}
+.npstat.bad i {
+  background: #ff6b6b;
+  box-shadow: 0 0 0 3px #ff6b6b2e;
+}
+.npx {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  font: 400 20px/1 system-ui;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.npx:hover {
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.npcode {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.npcode span {
+  font-size: 12px;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.npcode b {
+  font: 800 25px/1 var(--tf);
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+.netpop .note {
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin: 5px 0 0;
+}
+.netpop .btns {
+  margin-top: 12px;
+}
+.netpop .btn {
+  min-height: 40px;
+}
+@media (max-width: 520px) {
+  body.is-online #pchip {
+    display: none;
+  }
+  #netbar .netchip {
+    height: 34px;
+    padding-right: 9px;
+    font-size: 11.5px;
+  }
+}
 /* menu: header floats over the page, everything fits on one screen */
 body[data-screen="menu"] header.band {
   position: absolute;

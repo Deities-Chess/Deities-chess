@@ -4,7 +4,7 @@
 
 Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-**Version 1.2** · Made by Nathan Borkovec and Marvin Schunke
+**Version 1.5** · Made by Nathan Borkovec and Marvin Schunke
 
 ## Play
 
@@ -30,7 +30,7 @@ Full rules are in the game under **How to play**.
 
 ## Features
 
-Draft or Chaos mode, chess clock, premove, game review with deity-aware analysis, past games, seven themes, sound effects and animations.
+Draft or Chaos mode with flippable deity cards, drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis, past games, sound effects and animations. Fourteen themes: seven classic and six deity themes, all with animated backgrounds, plus a secret one.
 
 ## Files
 
@@ -51,7 +51,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | Folder | What is in it |
 |---|---|
 | `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
-| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes. `main.js` starts each page |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the classic ones). `main.js` starts each page |
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
 | `assets/img/` | Logo, browser icons and the Ultimate Deity emblem |

@@ -73,6 +73,46 @@
     0 1px 0 var(--pbo),
     0 3px 4px #0005;
 }
+#board {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#board .sq:has(> .pc) {
+  cursor: grab;
+  touch-action: none;
+}
+.sq.drag-from > .pc {
+  visibility: hidden;
+}
+.sq.dragover {
+  box-shadow:
+    inset 0 0 0 4px var(--gold),
+    inset 0 0 28px color-mix(in srgb, var(--gold) 46%, transparent);
+  z-index: 2;
+}
+.dragpc {
+  position: fixed;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  filter: drop-shadow(0 12px 9px #0009);
+  transition: none;
+}
+.dragpc.snap {
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.8, 0.3, 1),
+    filter 0.15s;
+  filter: drop-shadow(0 2px 2px #0004);
+}
+body.dragging,
+body.dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
 .bd {
   position: absolute;
   top: 3%;

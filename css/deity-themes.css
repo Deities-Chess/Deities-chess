@@ -445,6 +445,17 @@
 :root[data-skin="escort"] .htitle {
   text-shadow: 0 0 20px #f0cf6344;
 }
+/* Porphyry Throne: live imperial background accents */
+:root[data-fx="porphyry"] {
+  --sheen: #ffe2a038;
+}
+:root[data-fx="porphyry"] .htitle {
+  text-shadow: 0 2px 24px #e0a81c38;
+}
+:root[data-fx="porphyry"] .board {
+  --g1: #e0a81c66;
+  animation: thGlow 7.5s ease-in-out infinite;
+}
 /* theme picker */
 .skh {
   grid-column: 1/-1;

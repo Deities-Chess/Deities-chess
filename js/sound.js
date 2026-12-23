@@ -69,8 +69,12 @@ const SFX = {
     tone(190, 0, 0.08, { type: "triangle", g: 0.15 });
   },
   capture() {
-    noise(0, 0.16, { g: 0.7, f: 900, q: 1.5 });
-    tone(120, 0, 0.2, { type: "triangle", g: 0.3, to: 70 });
+    // a crisp contact click, woody knock and chesty thud layered into one satisfying "thock"
+    noise(0, 0.03, { g: 0.42, type: "highpass", f: 2500, q: 0.8 });
+    noise(0, 0.085, { g: 0.32, type: "bandpass", f: 1400, to: 420, q: 1.05 });
+    tone(440, 0, 0.075, { type: "triangle", g: 0.2, to: 185, a: 0.002 });
+    tone(610, 0.004, 0.06, { type: "sine", g: 0.09, to: 430, a: 0.002 });
+    tone(148, 0, 0.24, { type: "sine", g: 0.34, to: 54, a: 0.003 });
   },
   check() {
     tone(880, 0, 0.18, { type: "square", g: 0.06 });
@@ -84,8 +88,8 @@ const SFX = {
     tone(990, 0.09, 0.45, { g: 0.1 });
   },
   card() {
-    noise(0, 0.07, { g: 0.35, type: "highpass", f: 3200, to: 1400, q: 0.7 });
-    tone(1500, 0.005, 0.03, { type: "triangle", g: 0.035 });
+    noise(0, 0.11, { g: 0.17, f: 1900, to: 640, q: 0.55 });
+    noise(0.014, 0.06, { g: 0.065, type: "highpass", f: 2700, q: 0.6 });
   },
   pick() {
     noise(0, 0.12, { g: 0.45, f: 1100, to: 2400, q: 1.2 });

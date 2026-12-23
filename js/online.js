@@ -522,6 +522,128 @@ function onlineHTML() {
     ${net.me === "w" ? '<button class="btn" id="copy">Copy code</button>' : ""}${net.me === "b" && !canAct() ? '<button class="btn" id="rejoin">Rejoin</button>' : ""}<button class="btn" id="leave">Leave</button></div>
     <div class="note" id="nst">${e(net.status)}</div>${rateLine() ? `<div class="note rline">${rateLine()}</div>` : ""}</div>`;
 }
+function netChipCls() {
+  if (!net) return "";
+  if (net.ok && live().length) return "on";
+  if (/left|mismatch|older|two players|disconnected|failed/i.test(net.status || "")) return "bad";
+  return "wait";
+}
+function netChipHTML() {
+  if (!net) return "";
+  const cls = netChipCls(),
+    st = net.status || (cls === "on" ? "Connected" : "Connecting…");
+  return `<button class="netchip ${cls}" id="netchip" type="button" title="Online game ${net.code} · ${hx(st)}" aria-label="Online game ${net.code}: ${hx(st)}. Show game details."><span class="nice" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 11.5a11 11 0 0 1 15 0M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="netcode">${hx(net.code)}</span></button>`;
+}
+function netPopHTML() {
+  if (!net) return "";
+  const cls = netChipCls(),
+    st = net.status || (cls === "on" ? "Connected" : "Connecting…");
+  return `<div class="nphead"><span class="npstat ${cls}"><i></i>${hx(st)}</span><button class="npx" id="netpopx" type="button" aria-label="Close">×</button></div>
+    <div class="npcode"><span>Game code</span><b>${hx(net.code)}</b></div>
+    <p class="note" style="margin:0">You play ${CN[net.me]}${net.me === "w" ? " · share the code with your opponent." : ""}${isRated() ? " · <b>Rated game</b>." : ""}</p>
+    ${rateLine() ? `<p class="note">${rateLine()}</p>` : ""}
+    <div class="btns"><button class="btn pri" id="copynet">Copy code</button>${net.me === "b" && !canAct() ? '<button class="btn" id="rejoinnet">Rejoin</button>' : ""}<button class="btn" id="leavenet">Leave</button></div>`;
+}
+async function copyCode(t) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(t);
+    ok = true;
+  } catch (e) {}
+  if (!ok)
+    try {
+      const a = document.createElement("textarea");
+      a.value = t;
+      a.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(a);
+      a.select();
+      ok = document.execCommand("copy");
+      a.remove();
+    } catch (e) {}
+  return ok;
+}
+function openNetPop() {
+  const pop = $("#netpop");
+  if (!net || !pop) return;
+  pop.innerHTML = netPopHTML();
+  pop.hidden = false;
+  const close = () => {
+    pop.hidden = true;
+  };
+  const x = $("#netpopx");
+  if (x) x.onclick = close;
+  const cp = $("#copynet");
+  if (cp)
+    cp.onclick = async () => {
+      const ok = await copyCode(net.code);
+      cp.textContent = ok ? "Copied!" : "Copy failed";
+      setTimeout(() => {
+        if (cp.isConnected) cp.textContent = "Copy code";
+      }, 1600);
+    };
+  const rj = $("#rejoinnet");
+  if (rj)
+    rj.onclick = () => {
+      close();
+      join(net.code);
+    };
+  const lv = $("#leavenet");
+  if (lv)
+    lv.onclick = () => {
+      close();
+      modal("Leave the online game?", [
+        [
+          "Leave",
+          () => {
+            leave();
+            go("menu");
+          },
+        ],
+      ]);
+    };
+  const rl = $("#r-login");
+  if (rl)
+    rl.onclick = () => {
+      close();
+      modal("Leave this online game to log in?", [
+        [
+          "Leave",
+          () => {
+            leave();
+            go("login");
+          },
+        ],
+      ]);
+    };
+  const rb = $("#r-acct");
+  if (rb)
+    rb.onclick = () => {
+      close();
+      go(acct.sess ? "acct" : "login");
+    };
+  const fb = pop.querySelector("button");
+  if (fb) fb.focus();
+}
+function wireNetBar() {
+  const chip = $("#netchip");
+  if (chip)
+    chip.onclick = (e) => {
+      e.stopPropagation();
+      const pop = $("#netpop");
+      if (pop && !pop.hidden) pop.hidden = true;
+      else openNetPop();
+    };
+}
+document.addEventListener("pointerdown", (e) => {
+  const pop = document.getElementById("netpop");
+  if (pop && !pop.hidden && !e.target.closest("#netpop") && !e.target.closest("#netchip")) pop.hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const pop = document.getElementById("netpop");
+    if (pop && !pop.hidden) pop.hidden = true;
+  }
+});
 function wireOnline() {
   const h = $("#host");
   if (h)

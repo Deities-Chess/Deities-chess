@@ -282,7 +282,7 @@ function panelHTML() {
   };
   if (S.lesson)
     return `<div class="status" role="status"><div class="st"><b>${S.lesson.state === "done" ? (S.lesson.kind === "tut" ? "Lesson complete" : "Puzzle solved") : head}</b><span>${S.lesson.state === "done" ? "" : sub}</span></div>${tools}</div>${lessonHTML(pcol)}`;
-  return `${net ? onlineHTML() : ""}<div class="status" role="status"><div class="st"><b>${head}</b>${sub ? `<span>${sub}</span>` : ""}${ratedHTML()}</div>${tools}</div>${fresh0 ? setup : ""}${offer}
+  return `<div class="status" role="status"><div class="st"><b>${head}</b>${sub ? `<span>${sub}</span>` : ""}${ratedHTML()}</div>${tools}</div>${fresh0 ? setup : ""}${offer}
   ${acts ? `<div class="btns acts">${acts}</div>` : ""}${warn}
   ${S.phase === "draft" ? "" : `<div class="pl dei2">${pcol("w")}${pcol("b")}</div>`}
   ${S.phase === "draft" && !S.log.length ? "" : `<div class="log"><h3 style="margin-bottom:6px">Moves</h3>${S.log.length ? `<ol>${S.log.map((l) => `<li><span class="note">${l.n}${l.c === "w" ? "." : "…"}</span> ${l.text}${l.fx ? ` <span class="fx">${l.fx}</span>` : ""}</li>`).join("")}</ol>` : '<div class="note">No moves yet</div>'}</div>`}
@@ -295,8 +295,18 @@ const on0 = (id, fn) => {
 function render() {
   const inGame = scr === "game";
   document.body.dataset.screen = scr;
+  document.body.classList.toggle("is-online", !!net);
   if ($("#home")) $("#home").hidden = inGame;
   if ($("#gm")) $("#gm").hidden = !inGame;
+  {
+    const nb = $("#netbar");
+    if (nb) {
+      nb.innerHTML = net ? netChipHTML() : "";
+      wireNetBar();
+    }
+    const np = $("#netpop");
+    if (np) np.hidden = true;
+  }
   {
     const pc = $("#pchip");
     if (pc) pc.innerHTML = hdrChip();
@@ -338,6 +348,10 @@ function render() {
     if (S.phase !== "draft" || h !== leftH || !L.querySelector(".draft2")) L.innerHTML = h;
     leftH = S.phase === "draft" ? h : null;
   }
+  {
+    const g = $(".game");
+    if (g) g.classList.toggle("drafting", S.phase === "draft");
+  }
   $("#panel").innerHTML = panelHTML();
   const lg = $(".log");
   if (lg) lg.scrollTop = lg.scrollHeight;
@@ -353,10 +367,10 @@ function render() {
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();
-  $("#flip").onclick = () => {
+  on0("flip", () => {
     flip = !flip;
     render();
-  };
+  });
   if ($("#new"))
     $("#new").onclick = () =>
       modal(
@@ -395,7 +409,7 @@ function render() {
     } catch (e) {}
     render();
   });
-  $("#snd").onclick = () => {
+  const snd = () => {
     muted = !muted;
     try {
       localStorage.setItem("dc-muted", muted ? "1" : "0");
@@ -406,6 +420,8 @@ function render() {
     }
     render();
   };
+  on("snd", snd);
+  on("dsnd", snd);
   if (S.fx && S.fx.n !== lastFx) {
     lastFx = S.fx.n;
     const f = S.fx;
@@ -470,7 +486,7 @@ const SKINS = [
   {
     k: "porphyry",
     n: "Porphyry Throne",
-    t: "Oxblood, white marble and gold: the imperial court.",
+    t: "Oxblood, white marble and gold: the imperial court, alive with gilded light.",
     band: "#5c1622",
     on: "#f8ece4",
     lt: "#efe5d7",
