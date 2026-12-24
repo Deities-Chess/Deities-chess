@@ -57,7 +57,7 @@ function saveAnalysis(R) {
   const all = loadGames(),
     g = all.find((x) => x.id === R.g.id);
   if (!g) return;
-  g.rv = { v: 2, n: R.fens.length, ev: R.ev, best: R.best, bx: R.bx, sf: R.sf, gap: R.gap };
+  g.rv = { v: 3, n: R.fens.length, ev: R.ev, best: R.best, bx: R.bx, sf: R.sf, gap: R.gap };
   storeGames(all);
 }
 const outcome = (g) =>
@@ -173,7 +173,7 @@ function openReview(rec, fromPast) {
       live,
     };
     RV.aware = RV.sts.every((x) => !!x);
-    if (rec.rv && rec.rv.n === RV.fens.length && (rec.rv.v === 2 || !RV.aware)) {
+    if (rec.rv && rec.rv.n === RV.fens.length && (rec.rv.v === 3 || !RV.aware)) {
       RV.ev = rec.rv.ev;
       RV.best = rec.rv.best;
       RV.bx = rec.rv.bx || [];
@@ -356,12 +356,14 @@ function drawReview() {
     return `<li class="${i === R.cur ? "on" : ""}" data-i="${i}"><span class="note">${e.n}${e.c === "w" ? "." : "…"}</span><span class="mt">${e.text}</span>${x ? `<i style="background:${CLS[x.k][2]}" title="${CLS[x.k][0]}">${CLS[x.k][1]}</i>` : '<i class="wait">…</i>'}</li>`;
   }).join("");
   const busy = R.done < n && !R.fail;
+  const val = valerieCard(R, C);
   o.innerHTML = `<div class="rv" role="dialog" aria-modal="true" aria-labelledby="rvt">
-   <div class="rvh"><div><h2 id="rvt">Game review</h2><div class="note">${R.res} · checked by the Ultimate Deity at full strength${R.aware ? ", deity powers included" : ""}</div></div><button class="btn" id="rvx">${R.fromPast ? "Back to past games" : "Close"}</button></div>
+   <div class="rvh"><div><h2 id="rvt">Game review with Princess Valerie</h2><div class="note">${R.res} · checked by the Ultimate Deity at full strength${R.aware ? ", deity powers included" : ""}</div></div><button class="btn" id="rvx">${R.fromPast ? "Back to past games" : "Close"}</button></div>
    ${R.fail ? '<div class="warn"><h3>The Ultimate Deity could not start in this browser</h3><p class="note">Open Deities Chess in Chrome, Edge, Firefox or Safari to review the game.</p></div>' : ""}
    ${busy ? `<div class="rvp"><div style="width:${((R.done / n) * 100).toFixed(1)}%"></div></div><div class="note" role="status">Analysing position ${R.done + 1} of ${n}… you can browse while it works.</div>` : ""}
    <div class="rvs">${side("w")}${side("b")}</div>
    ${graph}
+   ${val.h}
    <div class="rvm"><div class="rvbw"><div class="rvbx"><div class="board rvb">${h}</div><svg class="rva" viewBox="0 0 8 8"><defs>${marks}</defs>${arr}</svg></div>
      <div class="btns rvn"><button class="btn" id="rv0" aria-label="First move">⏮</button><button class="btn" id="rvp" aria-label="Previous move">◀</button><button class="btn" id="rvn" aria-label="Next move">▶</button><button class="btn" id="rve" aria-label="Last move">⏭</button><button class="btn" id="rvf">Flip</button></div></div>
      <div class="rvl"><div class="rvd">${det}</div><ol>${list}</ol></div></div>
@@ -369,6 +371,7 @@ function drawReview() {
   const nl = o.querySelector(".rvl ol");
   if (nl) nl.scrollTop = keep;
   $("#rvx").onclick = closeReview;
+  valerieWire(val);
   $("#rv0").onclick = () => revGo(-1);
   $("#rvp").onclick = () => revGo(R.cur - 1);
   $("#rvn").onclick = () => revGo(R.cur + 1);
@@ -385,6 +388,8 @@ function drawReview() {
   };
 }
 function closeReview() {
+  voxStop();
+  valLast = null;
   if (RV && RV.fromPast) {
     RV.fromPast = false;
     drawPast();

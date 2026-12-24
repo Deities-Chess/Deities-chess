@@ -176,7 +176,7 @@ async function revNode(X, s) {
       [
         "setoption name Skill Level value 20",
         "position fen " + fenOf(X, o),
-        `go depth 9 movetime 700 searchmoves ${ord
+        `go depth 11 movetime 1100 searchmoves ${ord
           .map((m) => uciOf(m))
           .concat(ord.filter((m) => m.promo).flatMap((m) => "rbn".split("").map((x) => uciOf(m, x))))
           .join(" ")}`,
@@ -211,9 +211,9 @@ async function revPos(R, i, fen) {
     const ln = await sfRun(
       [
         "setoption name Skill Level value 20",
-        `setoption name MultiPV value ${T ? 2 : 1}`,
+        `setoption name MultiPV value ${T ? 3 : 1}`,
         "position fen " + fen,
-        "go depth 12 movetime 5000" + sm,
+        "go depth 14 movetime 4500" + sm,
       ],
       "bestmove",
     );
@@ -249,7 +249,7 @@ async function revPos(R, i, fen) {
       const { info } = apply(T, m1, bm[4]);
       if (info.martyr || info.hsAct) {
         bestV = -Infinity;
-        for (const k of ["1", "2"]) {
+        for (const k of ["1", "2", "3"]) {
           const x = pv[k],
             m = x && find(x.u);
           if (!m) continue;
@@ -270,7 +270,7 @@ async function revPos(R, i, fen) {
       return { m, X, q: quick(X, s) + pot(X, s) - pot(X, o) - 0.8 * deityRisk(X, s, true) };
     })
     .sort((a, b) => b.q - a.q)
-    .slice(0, 3);
+    .slice(0, 4);
   for (const c of sp) {
     const v = await revNode(c.X, s);
     if (v > bestV + (bestM && !bestM.m ? 15 : 0)) {
@@ -318,6 +318,7 @@ function revCls(R, i) {
       Math.abs(ra) < MATE &&
       s * (ra - rb) <= -150 &&
       drop < 3;
+  const tie = !isBest && ORDINARY.includes(e.mv.k) && drop <= 0 && !(bx && R.gap && R.gap[i] >= 50);
   const k =
     e.mv.k === "claim"
       ? "claim"
@@ -325,7 +326,7 @@ function revCls(R, i) {
         ? "divine"
         : sac
           ? "sac"
-          : isBest
+          : isBest || tie
             ? "best"
             : drop < 2
               ? "exc"

@@ -589,6 +589,7 @@ function slideFx(f) {
   if (!b) return;
   const dist = Math.hypot(a.x - b.x, a.y - b.y) / a.s,
     dur = Math.round(Math.min(420, 190 + dist * 45));
+  if (f.k === "escort") return; // escortFx carries the king past its rook itself
   slideOne(f.from, f.to, dur);
   if (f.rf != null && f.rt != null) slideOne(f.rf, f.rt, dur);
   if (f.k === "horse") return; // the hammer animation shatters its victims
@@ -1037,22 +1038,302 @@ function ascendFx(f) {
   });
   setTimeout(() => pulseFig(f.c, d), D * 0.92);
 }
+/* the Royal Escort: the rook bows and raises its banner, the king rides past it on a trail of blue and gold */
+const ESCORT_SHIELD = `<svg viewBox="0 0 64 76" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="esg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6ae0"/><stop offset="1" stop-color="#1b3a96"/></linearGradient></defs><path d="M6 8h52v26c0 20-14 32-26 38C20 66 6 54 6 34z" fill="url(#esg)" stroke="#e0a81c" stroke-width="4"/><path d="M14 14h36v20c0 14-10 24-18 28-8-4-18-14-18-28z" fill="none" stroke="#ffe08a" stroke-width="1.5" opacity=".6"/><path d="M19 42V28l6.5 6.5L32 22l6.5 12.5L45 28v14z" fill="#ffd65a" stroke="#8a5a0a" stroke-width="1.2" stroke-linejoin="round"/><circle cx="32" cy="20" r="2.6" fill="#ffd65a"/><circle cx="19" cy="26" r="2.2" fill="#ffd65a"/><circle cx="45" cy="26" r="2.2" fill="#ffd65a"/><path d="M19 46h26" stroke="#ffd65a" stroke-width="3"/></svg>`;
 function escortFx(f) {
   sfx("escort");
-  banner("Royal Escort", "#2d56c8");
+  banner("Royal Escort", "linear-gradient(90deg,#1b3a96,#2d56c8,#1b3a96)");
   pulseFig(f.c, "escort");
   const a = box(f.from),
     b = box(f.to),
     r = box(f.rook);
-  if (r) glow(r, "radial-gradient(circle,#86a3ffcc,#86a3ff00 70%)", 1000);
-  if (a) ring(a, "#86a3ff", { dur: 700 });
-  if (b) ring(b, "#2d56c8", { delay: 200, dur: 1000, w: 5 });
+  if (!a || !b) return;
+  const king = document.querySelector(`#board [data-i="${f.to}"] .pc`);
+  if (RM || !r || !king || !king.animate) {
+    if (r) glow(r, "radial-gradient(circle,#86a3ffcc,#86a3ff00 70%)", 1000);
+    ring(a, "#86a3ff", { dur: 700 });
+    ring(b, "#2d56c8", { delay: 200, dur: 1000, w: 5 });
+    return;
+  }
+  const D = 1150, // the ride
+    T0 = 420; // the rook answers first
+  // 1. a beam of blue light from the king to its rook
+  const len = Math.hypot(r.x - a.x, r.y - a.y),
+    ang = (Math.atan2(r.y - a.y, r.x - a.x) * 180) / Math.PI;
+  const beam = spawn((a.x + r.x) / 2, (a.y + r.y) / 2, "", {
+    width: len + "px",
+    height: a.s * 0.16 + "px",
+    borderRadius: "999px",
+    background: "linear-gradient(90deg,#86a3ff00,#86a3ffcc 30%,#fff6 50%,#86a3ffcc 70%,#86a3ff00)",
+    boxShadow: "0 0 18px #4f7dff",
+  });
+  run(
+    beam,
+    [
+      { transform: `${C} rotate(${ang}deg) scaleX(0)`, opacity: 0 },
+      { transform: `${C} rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: 0.45 },
+      { transform: `${C} rotate(${ang}deg) scaleX(1)`, opacity: 0 },
+    ],
+    { duration: T0 + 300 },
+  );
+  // 2. the rook bows and its heraldic shield rises above it
+  const rook = document.querySelector(`#board [data-i="${f.rook}"] .pc`);
+  if (rook && rook.animate)
+    rook.animate(
+      [
+        { transform: "scale(1) rotate(0)" },
+        { transform: "scale(1.12) rotate(-8deg)", offset: 0.3 },
+        { transform: "scale(.94) rotate(4deg)", offset: 0.6 },
+        { transform: "scale(1) rotate(0)" },
+      ],
+      { duration: 900, delay: 120 },
+    );
+  glow(r, "radial-gradient(circle,#b7c8ffee,#4f7dff55 45%,#4f7dff00 70%)", 1100, 80);
+  const sh = spawn(r.x, r.y, ESCORT_SHIELD, {
+    width: r.s * 0.7 + "px",
+    height: r.s * 0.83 + "px",
+    filter: "drop-shadow(0 4px 10px #0008)",
+  });
+  run(
+    sh,
+    [
+      { transform: `${C} translateY(0) scale(.2)`, opacity: 0 },
+      { transform: `${C} translateY(-${r.s * 0.75}px) scale(1.1)`, opacity: 1, offset: 0.3 },
+      { transform: `${C} translateY(-${r.s * 0.7}px) scale(1)`, opacity: 1, offset: 0.7 },
+      { transform: `${C} translateY(-${r.s * 0.95}px) scale(.9)`, opacity: 0 },
+    ],
+    { duration: T0 + D, delay: 100 },
+  );
+  // 3. the king rides: lifted, past the rook, landing on its square
+  const ox = a.x - b.x,
+    oy = a.y - b.y,
+    mx = r.x - b.x,
+    my = r.y - b.y;
+  king.style.position = "relative";
+  king.style.zIndex = "7";
+  const an = king.animate(
+    [
+      { transform: `translate(${ox}px,${oy}px) scale(1)`, filter: "drop-shadow(0 0 0 #4f7dff00)" },
+      {
+        transform: `translate(${ox}px,${oy - a.s * 0.18}px) scale(1.18)`,
+        filter: "drop-shadow(0 0 10px #4f7dff)",
+        offset: 0.22,
+      },
+      {
+        transform: `translate(${mx}px,${my - a.s * 0.42}px) scale(1.26)`,
+        filter: "drop-shadow(0 0 16px #86a3ff)",
+        offset: 0.6,
+      },
+      {
+        transform: `translate(0,${-a.s * 0.12}px) scale(1.1)`,
+        filter: "drop-shadow(0 0 12px #ffd65a)",
+        offset: 0.88,
+      },
+      { transform: "translate(0,0) scale(1)", filter: "drop-shadow(0 0 0 #ffd65a00)" },
+    ],
+    { duration: D, delay: T0, fill: "backwards", easing: "cubic-bezier(.45,.05,.4,1)" },
+  );
+  an.onfinish = an.oncancel = () => {
+    king.style.zIndex = "";
+    king.style.position = "";
+  };
+  // a trail of blue and gold sparks along the ride
+  const pt = (t) => {
+    const k = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
+    return t < 0.5
+      ? { x: a.x + (r.x - a.x) * k, y: a.y + (r.y - a.y) * k - a.s * 0.4 * Math.sin(k * Math.PI * 0.5) }
+      : { x: r.x + (b.x - r.x) * k, y: r.y + (b.y - r.y) * k - a.s * 0.4 * Math.cos(k * Math.PI * 0.5) };
+  };
+  for (let i = 0; i < 14; i++) {
+    const t = 0.12 + (i / 13) * 0.8,
+      p = pt(t),
+      col = i % 3 === 2 ? "#ffd65a" : i % 2 ? "#86a3ff" : "#dfe7ff";
+    const d = spawn(p.x + rnd(-4, 4), p.y + rnd(-4, 4), "", {
+      width: a.s * 0.12 + "px",
+      height: a.s * 0.12 + "px",
+      borderRadius: "50%",
+      background: col,
+      boxShadow: `0 0 10px ${col}`,
+    });
+    run(
+      d,
+      [
+        { transform: `${C} scale(1)`, opacity: 0.95 },
+        { transform: `translate(-50%,calc(-50% + ${a.s * 0.25}px)) scale(.2)`, opacity: 0 },
+      ],
+      { duration: 650, delay: T0 + D * t },
+    );
+  }
+  // 4. landing: a crown of light and gold
+  const L = T0 + D * 0.9;
+  glow(b, "radial-gradient(circle,#fff8dc,#ffd65a99 35%,#2d56c800 70%)", 700, L);
+  ring(b, "#ffd65a", { delay: L, dur: 800, w: 4, to: 2.6 });
+  ring(b, "#2d56c8", { delay: L + 120, dur: 900, w: 5, to: 3.2 });
+  burst(b, 20, ["#ffd65a", "#86a3ff", "#ffffff", "#2d56c8"], {
+    size: 0.08,
+    dist: 1.6,
+    delay: L,
+    stagger: 6,
+    up: true,
+    rise: 0.4,
+  });
+  const crown = spawn(b.x, b.y, "♔", {
+    font: `${b.s * 0.55}px/1 serif`,
+    color: "#ffd65a",
+    textShadow: "0 0 12px #ffd65a, 0 2px 0 #8a5a0a",
+  });
+  run(
+    crown,
+    [
+      { transform: `${C} translateY(-${b.s * 0.2}px) scale(.4)`, opacity: 0 },
+      { transform: `${C} translateY(-${b.s * 0.7}px) scale(1.05)`, opacity: 1, offset: 0.35 },
+      { transform: `${C} translateY(-${b.s * 0.95}px) scale(1)`, opacity: 0 },
+    ],
+    { duration: 1000, delay: L },
+  );
+}
+/* Valerie's Sacrifice: a knight given up on purpose wakes the Horse Smith. Princess Valerie's spirit rises from
+   the fallen knight in a pillar of light, rose petals fall, and her light flies to the knight that is left. */
+function valerieSacFx(h) {
+  sfx("recharge");
+  setTimeout(() => sfx("ascend"), 250);
+  banner("Valerie's Sacrifice", "linear-gradient(90deg,#8a1c4a,#d63a76,#e0a81c)");
+  pulseFig(h.c, "horse");
+  if (typeof say === "function") say("For the crown! Rise, Horse Smith!", "val");
+  const a = box(h.from),
+    b = h.to != null ? box(h.to) : null;
+  if (!a) return awakenFx(h);
+  if (RM) {
+    glow(a, "radial-gradient(circle,#ffd6e6cc,#d63a7655 45%,#d63a7600 70%)", 900);
+    if (b) ring(b, "#e0a81c", { delay: 300, dur: 900 });
+    return;
+  }
+  const BB = bbox();
+  // pillar of light over the knight's square
+  const pil = spawn(a.x, a.y - a.s * 1.4, "", {
+    width: a.s * 0.9 + "px",
+    height: a.s * 3.2 + "px",
+    borderRadius: "999px",
+    background: "linear-gradient(0deg,#ffe8f200,#ffd6e6cc 35%,#fff8e7ee 60%,#ffe8f200)",
+    filter: "blur(2px)",
+  });
+  run(
+    pil,
+    [
+      { transform: `${C} scaleY(.1)`, opacity: 0 },
+      { transform: `${C} scaleY(1)`, opacity: 1, offset: 0.25 },
+      { transform: `${C} scaleY(1)`, opacity: 0.9, offset: 0.7 },
+      { transform: `${C} scaleY(1.1) scaleX(.4)`, opacity: 0 },
+    ],
+    { duration: 2300, easing: "ease-out" },
+  );
+  glow(a, "radial-gradient(circle,#fff,#ffd6e6 30%,#d63a7600 70%)", 1100, 100);
+  // Valerie's spirit rises
+  const vs = Math.max(72, a.s * 1.8),
+    v = spawn(a.x, a.y, VALERIE_SVG("ghost"), {
+      width: vs + "px",
+      height: vs * 1.17 + "px",
+      filter: "drop-shadow(0 0 14px #ffd6e6) drop-shadow(0 0 4px #fff)",
+    });
+  run(
+    v,
+    [
+      { transform: `${C} translateY(0) scale(.3)`, opacity: 0 },
+      { transform: `${C} translateY(-${a.s * 0.9}px) scale(1)`, opacity: 1, offset: 0.3 },
+      { transform: `${C} translateY(-${a.s * 1.1}px) scale(1)`, opacity: 1, offset: 0.65 },
+      { transform: `${C} translateY(-${a.s * 1.8}px) scale(.85)`, opacity: 0 },
+    ],
+    { duration: 2600, easing: "ease-in-out" },
+  );
+  // her name under the spirit
+  const nm = spawn(a.x, a.y + a.s * 0.15, "", {
+    font: `700 ${Math.max(12, a.s * 0.2)}px/1 var(--tf)`,
+    color: "#fff",
+    whiteSpace: "nowrap",
+    textShadow: "0 0 8px #d63a76, 0 2px 4px #000",
+  });
+  nm.textContent = "Princess Valerie";
+  run(
+    nm,
+    [
+      { transform: `${C} translateY(6px)`, opacity: 0 },
+      { transform: C, opacity: 1, offset: 0.25 },
+      { transform: C, opacity: 1, offset: 0.75 },
+      { transform: `${C} translateY(-6px)`, opacity: 0 },
+    ],
+    { duration: 2200, delay: 300 },
+  );
+  // rose petals drifting down across the board
+  const P = BB || { x: a.x - a.s * 3, y: a.y - a.s * 3, w: a.s * 6, h: a.s * 6 };
+  for (let i = 0; i < 26; i++) {
+    const x = rnd(P.x, P.x + P.w),
+      y0 = P.y + rnd(-a.s * 0.3, P.h * 0.4),
+      sz = a.s * rnd(0.12, 0.22),
+      col = ["#d63a76", "#f4a6b8", "#ff6f96", "#ffd1dc"][i % 4];
+    const pe = spawn(x, y0, "", {
+      width: sz + "px",
+      height: sz * 0.7 + "px",
+      background: col,
+      borderRadius: "70% 0 70% 0",
+      opacity: 0.9,
+    });
+    run(
+      pe,
+      [
+        { transform: `${C} translate(0,0) rotate(0deg)`, opacity: 0 },
+        {
+          transform: `${C} translate(${rnd(-20, 20)}px,${a.s * 0.6}px) rotate(${rnd(-160, 160)}deg)`,
+          opacity: 0.95,
+          offset: 0.2,
+        },
+        {
+          transform: `${C} translate(${rnd(-50, 50)}px,${a.s * rnd(1.6, 2.6)}px) rotate(${rnd(-420, 420)}deg)`,
+          opacity: 0,
+        },
+      ],
+      { duration: rnd(1800, 2600), delay: 300 + i * 45, easing: "ease-in" },
+    );
+  }
+  // her light flies to the knight that is left, which wakes
+  if (b) {
+    for (let i = 0; i < 10; i++) {
+      const d = spawn(a.x, a.y - a.s * 0.9, "", {
+        width: a.s * 0.13 + "px",
+        height: a.s * 0.13 + "px",
+        borderRadius: "50%",
+        background: i % 2 ? "#ffd65a" : "#ffd6e6",
+        boxShadow: "0 0 12px #ffd65a",
+      });
+      run(
+        d,
+        [
+          { transform: `${C} translate(0,0) scale(1)`, opacity: 0 },
+          {
+            transform: `${C} translate(${rnd(-14, 14)}px,${rnd(-14, 14)}px) scale(1.2)`,
+            opacity: 1,
+            offset: 0.2,
+          },
+          { transform: `${C} translate(${b.x - a.x}px,${b.y - a.y + a.s * 0.9}px) scale(.4)`, opacity: 0.9 },
+        ],
+        { duration: 800, delay: 1500 + i * 60, easing: "cubic-bezier(.5,0,.6,1)" },
+      );
+    }
+    const t = 2250;
+    glow(b, "radial-gradient(circle,#fffbe6,#ffd27a99 40%,#ff8a2a00 70%)", 800, t);
+    ring(b, "#e0a81c", { delay: t, dur: 900, w: 4, to: 2.8 });
+    ring(b, "#d63a76", { delay: t + 150, dur: 900, w: 3, to: 2.2 });
+    burst(b, 18, ["#ffc24a", "#ff8a2a", "#fff2b3", "#ffd6e6"], { size: 0.08, up: true, rise: 0.8, delay: t });
+    setTimeout(() => sfx("chime"), t);
+  }
 }
 function playFx(f) {
   try {
     slideFx(f);
     if (f.hsact)
-      setTimeout(() => awakenFx(f.hsact), f.martyr ? 1700 : f.k === "normal" || f.k === "ep" ? 450 : 1100);
+      setTimeout(
+        () => (f.vsac ? valerieSacFx(f.hsact) : awakenFx(f.hsact)),
+        f.martyr ? 1700 : f.k === "normal" || f.k === "ep" ? 450 : 1100,
+      );
     switch (f.k) {
       case "draft":
         sfx("pick");

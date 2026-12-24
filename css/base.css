@@ -237,7 +237,8 @@ header .in {
 }
 #themes,
 #past,
-#menub {
+#menub,
+#musb {
   background: #ffffff1f;
   color: var(--onb);
   border: 1px solid currentColor;

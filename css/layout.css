@@ -34,7 +34,8 @@ header .in {
 }
 #themes.hib,
 #past.hib,
-#menub.hib {
+#menub.hib,
+#musb.hib {
   width: 38px;
   height: 38px;
   min-height: 0;
@@ -662,7 +663,8 @@ body[data-screen="menu"] .home.band {
   }
   #themes.hib,
   #past.hib,
-  #menub.hib {
+  #menub.hib,
+  #musb.hib {
     width: 34px;
     height: 34px;
   }

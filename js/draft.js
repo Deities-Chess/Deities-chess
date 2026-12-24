@@ -1,5 +1,10 @@
 // Deities Chess · Draft cards
 /* ---------- draft: a hand of big, flippable deity cards ---------- */
+// Explanations: when on, a card flips over to show its power; when off, it only rises out of the fan (the old draft)
+let dExplain = true;
+try {
+  dExplain = localStorage.getItem("dc-explain") !== "0";
+} catch (e) {}
 function dWhy(d) {
   const c = ORDER[S.step],
     own = ["w", "b"].filter((x) => S.dei[x].includes(d));
@@ -56,6 +61,7 @@ function draftHTML() {
       w = dWhy(d);
     const wait = elOk && !can ? (net && !canAct() ? "Waiting for connection…" : `Waiting for ${CN[c]}…`) : "";
     const foot = ok ? (touch ? "Tap again to choose" : "Click to choose") : wait;
+    const why = !dExplain && w ? `<span class="dwhy2">${own.length ? "Taken" : "Not allowed"}</span>` : "";
     // fan geometry: the angle each card sits at on the arc
     const a = -33 + (66 * i) / (n - 1);
     const cls =
@@ -76,6 +82,7 @@ function draftHTML() {
           <span class="dwatermark">${figSvg(d)}</span>
           <span class="dart">${figSvg(d)}</span>
           <span class="dname"><b>${nm}</b><small>${D.s}</small></span>
+          ${why}
           <span class="dorn"><i></i></span>
         </span>
         <span class="dface dback" aria-hidden="true">
@@ -90,12 +97,17 @@ function draftHTML() {
       </span>
     </button>`;
   }).join("");
-  const hint = touch
-    ? "Tap a card to read its power, then tap it again to choose."
-    : "Hover a card to read its power. Click to choose.";
-  return `<div class="draft2">
+  const hint = !dExplain
+    ? touch
+      ? "Tap a card to choose it. Turn explanations on to read each power first."
+      : "Click a card to choose it. Turn explanations on to read each power first."
+    : touch
+      ? "Tap a card to read its power, then tap it again to choose."
+      : "Hover a card to read its power. Click to choose.";
+  return `<div class="draft2${dExplain ? "" : " noexp"}">
     <div class="dhd">
       <button class="dsnd" id="dsnd" type="button" title="${muted ? "Sound: off" : "Sound: on"}" aria-label="${muted ? "Turn sound on" : "Mute sound"}" aria-pressed="${!muted}">${muted ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'}</button>
+      <button class="dexp" id="dexp" type="button" aria-pressed="${dExplain}" title="Explanations: ${dExplain ? "on, cards flip to show their power" : "off, cards only rise"}">${dExplain ? "Explanations on" : "Explanations off"}</button>
       <div class="eyebrow">Draft · pick ${S.step + 1} of 4<span class="dsteps" aria-hidden="true">${dots}</span></div>
       <h2>${ttl}</h2>
       <div class="dsub">Order White, Black, White, Black</div>
@@ -108,6 +120,18 @@ function draftHTML() {
   </div>`;
 }
 function wireDraft() {
+  const xb = document.getElementById("dexp");
+  if (xb)
+    xb.onclick = () => {
+      dExplain = !dExplain;
+      try {
+        localStorage.setItem("dc-explain", dExplain ? "1" : "0");
+      } catch (e) {}
+      dTap = null;
+      dHover = null;
+      sfx("card");
+      render();
+    };
   const mark = () =>
     document.querySelectorAll(".dcc").forEach((x) => {
       x.classList.toggle("hov", x.dataset.d === dHover);
@@ -142,7 +166,7 @@ function wireDraft() {
       const touch = ptype === "touch" || ptype === "pen" || (e.detail > 0 && touchUI() && ptype !== "mouse");
       ptype = "mouse";
       // touch: the first tap flips the card to its power, a second tap on the same card chooses it
-      if (touch && dTap !== d) {
+      if (touch && dTap !== d && (dExplain || x.getAttribute("aria-disabled") === "true")) {
         dTap = d;
         dHover = null;
         show(d);

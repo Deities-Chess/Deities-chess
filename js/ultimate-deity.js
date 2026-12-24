@@ -24,7 +24,7 @@ function eloCfg(e) {
     lv,
     f,
     mt: e > 3250 ? Math.round(2050 + (e - 3250) * 12) : 250 + lv * 90,
-    ev: e > 3250 ? 300 : 90 + lv * 9,
+    ev: e > 3250 ? 360 : 110 + lv * 12,
     blunder: e < 1350 ? Math.min(0.5, 0.5 * Math.pow((1350 - e) / 850, 1.2)) : 0,
   };
 }
@@ -418,7 +418,7 @@ async function botThink() {
     bestPr = "q";
   const others = [];
   if (normal.length) {
-    const mpv = lv >= 4 ? 3 : 1;
+    const mpv = lv >= 8 ? 5 : lv >= 4 ? 4 : 1;
     const ln = await sfRun(
       [
         `setoption name Skill Level value ${lv}`,
@@ -506,6 +506,32 @@ async function botThink() {
       if (gen0 !== botGen) return null;
       const bm2 = (ln2.find((l) => l.startsWith("bestmove")) || "").split(" ")[1] || "";
       addC(rest.find((m) => uciOf(m, bm2[4]) === bm2) || rest[0], bm2[4], "alt");
+    }
+  }
+  // safety net: when the moves found so far all leave a piece to a deity strike, ask Stockfish for its best
+  // move among the ones that do not, so the deity-aware scoring below has a safe choice to compare with
+  if (lv >= 3 && normal.length > 1) {
+    const risky = cands
+      .filter((cd) => cd.m && isNorm(cd.m))
+      .map((cd) => deityRisk(apply(S, cd.m, cd.pr).S, c));
+    if (risky.length && Math.min(...risky) >= VAL.n * 0.9) {
+      const safe = normal.filter(
+        (m) => !cands.some((cd) => cd.m === m) && !armed(m) && deityRisk(apply(S, m, "q").S, c) < VAL.n * 0.5,
+      );
+      if (safe.length) {
+        const ln3 = await sfRun(
+          [
+            `setoption name Skill Level value ${lv}`,
+            "setoption name MultiPV value 1",
+            `position fen ${fenOf(S, c)}`,
+            `go movetime ${200 + lv * 30} searchmoves ${ucis(safe).join(" ")}`,
+          ],
+          "bestmove",
+        );
+        if (gen0 !== botGen) return null;
+        const bm3 = (ln3.find((l) => l.startsWith("bestmove")) || "").split(" ")[1] || "";
+        addC(safe.find((m) => uciOf(m, bm3[4]) === bm3) || safe[0], bm3[4], "safe");
+      }
     }
   }
   if (!cands.length && moves.length) {

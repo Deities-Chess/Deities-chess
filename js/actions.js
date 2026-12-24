@@ -109,7 +109,13 @@ function play(m, promo) {
   if (m.promo) d.text += "=" + G(promo || "q");
   if (info.recharged) fx = (fx ? fx + " · " : "") + "Horse Smith recharged";
   if (info.martyr) fx = (fx ? fx + " · " : "") + `Martyr takes the ${PN[info.martyr.t].toLowerCase()} down`;
-  if (info.hsAct) fx = (fx ? fx + " · " : "") + `${CN[info.hsAct.c]}'s Horse Smith awakens`;
+  const prevL = S.log[S.log.length - 1],
+    vsac = !!(info.hsAct && prevL && prevL.c === info.hsAct.c && prevL.mv && prevL.mv.t === info.hsAct.from);
+  if (info.hsAct)
+    fx =
+      (fx ? fx + " · " : "") +
+      (vsac ? "Valerie's Sacrifice: " : "") +
+      `${CN[info.hsAct.c]}'s Horse Smith awakens`;
   if (info.armed) fx = (fx ? fx + " · " : "") + "Martyr armed";
   if (info.disarmed) fx = (fx ? fx + " · " : "") + "Martyr disarmed";
   addLog(d.text, fx, no, mover);
@@ -142,6 +148,7 @@ function play(m, promo) {
     victims: info.victims.map((v) => ({ sq: v.sq, t: v.t, c: v.c })),
     martyr: info.martyr ? { sq: m.to, t: info.martyr.t, c: info.martyr.c, vc: opp(mover) } : null,
     hsact: info.hsAct || null,
+    vsac,
     rf: m.rf,
     rt: m.rt,
     reveal: (m.type === "joker" || m.type === "jstep") && wasHidden,

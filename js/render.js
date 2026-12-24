@@ -418,6 +418,7 @@ function render() {
       actx();
       sfx("chime");
     }
+    if (typeof musSync === "function") musSync();
     render();
   };
   on("snd", snd);
@@ -427,6 +428,7 @@ function render() {
     const f = S.fx;
     if (f.k === "end") BG.burst();
     requestAnimationFrame(() => playFx(f));
+    if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" || f.k === "chaos" ? 2600 : 650);
   }
   {
     const d = $("details.setup");
