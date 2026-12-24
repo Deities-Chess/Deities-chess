@@ -1199,7 +1199,6 @@ function valerieSacFx(h) {
   setTimeout(() => sfx("ascend"), 250);
   banner("Valerie's Sacrifice", "linear-gradient(90deg,#8a1c4a,#d63a76,#e0a81c)");
   pulseFig(h.c, "horse");
-  if (typeof say === "function") say("For the crown! Rise, Horse Smith!", "val");
   const a = box(h.from),
     b = h.to != null ? box(h.to) : null;
   if (!a) return awakenFx(h);

@@ -1,9 +1,8 @@
-// Deities Chess · Princess Valerie (the game reviewer) and the voice of the Ultimate Deity
+// Deities Chess · Princess Valerie (the game reviewer) and the Ultimate Deity's comments
 //
 // Princess Valerie of Aurelia was taken by the Ultimate Deity and is kept in his tower above the board.
 // From her window she has watched every game played here, so she reviews your games: what you did,
 // how it turned out and what would have been better. The Ultimate Deity comments on your moves while you play him.
-// Both can speak out loud with the browser's own speech voices (no sound files).
 
 /* ---------- portrait ---------- */
 const VALERIE_SVG = (cls = "") =>
@@ -33,74 +32,6 @@ const VALERIE_SVG = (cls = "") =>
   <path d="M10 140V52a50 50 0 0 1 100 0v88" fill="none" stroke="#6b5a48" stroke-width="5"/>
 </svg>`;
 
-/* ---------- voices ---------- */
-const VOX = {
-  ok:
-    typeof window !== "undefined" &&
-    "speechSynthesis" in window &&
-    typeof SpeechSynthesisUtterance === "function",
-  val: true, // Princess Valerie speaks in the review
-  ud: true, // the Ultimate Deity speaks during games
-};
-try {
-  VOX.val = localStorage.getItem("dc-vox-val") !== "0";
-  VOX.ud = localStorage.getItem("dc-vox-ud") !== "0";
-} catch (e) {}
-function voxSet(k, on) {
-  VOX[k] = on;
-  try {
-    localStorage.setItem("dc-vox-" + k, on ? "1" : "0");
-  } catch (e) {}
-  if (!on) voxStop();
-}
-function voxStop() {
-  try {
-    if (VOX.ok) speechSynthesis.cancel();
-  } catch (e) {}
-}
-// the browser's voices: a bright female English voice for Valerie, a deep male one for the Deity
-function voxPick(kind) {
-  let vs = [];
-  try {
-    vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
-  } catch (e) {}
-  if (!vs.length) return null;
-  const F =
-      /female|woman|samantha|victoria|karen|moira|tessa|fiona|serena|zira|hazel|susan|libby|sonia|kate|emily|amy|aria|jenny|natasha|google uk english female/i,
-    M =
-      /male|man|daniel|george|arthur|fred|alex|david|mark|ryan|thomas|oliver|guy|brian|google uk english male/i;
-  const pref = (re, bad) => vs.find((v) => re.test(v.name) && !(bad && bad.test(v.name)));
-  if (kind === "val")
-    return pref(F, /\bmale\b(?!.*female)/i) || vs.find((v) => /en-GB/i.test(v.lang)) || vs[0];
-  return pref(M, /female/i) || vs.find((v) => /en-GB/i.test(v.lang)) || vs[0];
-}
-// speak a line; kind is "val" or "ud". Silent when the game's sound is muted or that voice is turned off.
-function say(text, kind) {
-  if (!VOX.ok || !VOX[kind] || (typeof muted !== "undefined" && muted) || window.NO_VOICE) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(
-      String(text)
-        .replace(/<[^>]+>/g, "")
-        .replace(/\s+/g, " "),
-    );
-    const v = voxPick(kind);
-    if (v) u.voice = v;
-    if (kind === "val") {
-      u.pitch = 1.22;
-      u.rate = 0.98;
-    } else {
-      u.pitch = 0.42;
-      u.rate = 0.86;
-    }
-    u.volume = 0.95;
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
-try {
-  if (VOX.ok) speechSynthesis.onvoiceschanged = () => {};
-} catch (e) {}
-
 /* ---------- Princess Valerie's review ---------- */
 const VPN = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 const VVAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -125,7 +56,7 @@ function vWho(R, c, cap) {
       : "your opponent";
 }
 const vCap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-// a plain description of a move, for reading out loud and for her speech
+// a plain description of a move, for her comments
 function vMove(R, i) {
   const e = R.P[i],
     mv = e.mv,
@@ -194,7 +125,7 @@ const VTIP = {
     "Remember the deity powers. An Assassin's rook or Cupid's arrow can reach where ordinary pieces cannot.",
   ],
 };
-// her words for one move (or the start of the game when i < 0); returns html for the card and plain text to speak
+// her words for one move (or the start of the game when i < 0); returns html for the card
 function valerieSays(R, i, C) {
   const n = R.fens.length,
     me = vMe(R);
@@ -237,11 +168,11 @@ function valerieSays(R, i, C) {
       else parts.push("Step through the moves, and I will tell you what each one did.");
     }
     const html = parts.map((p) => `<p>${p}</p>`).join("");
-    return { html, speech: parts.join(" ") };
+    return { html };
   }
   const e = R.P[i],
     c = C[i];
-  if (!c) return { html: "<p>I am still studying this move…</p>", speech: "" };
+  if (!c) return { html: "<p>I am still studying this move…</p>" };
   const mover = e.c,
     mine = !me || mover === me,
     s = mover === "w" ? 1 : -1;
@@ -301,43 +232,19 @@ function valerieSays(R, i, C) {
     );
   }
   const html = out.map((p) => `<span>${p}</span>`).join(" ");
-  // the spoken version reads moves as words, not chess symbols
-  const speech = out
-    .join(" ")
-    .replace(/<b>([^<]*)<\/b>/g, (_, m) => m)
-    .replace(/[♔♕♖♗♘♙♚♛♜♝♞♟]\uFE0E?/g, "")
-    .replace(/×/g, " takes ")
-    .replace(/–/g, " to ")
-    .replace(/O-O-O/g, "castling long")
-    .replace(/O-O/g, "castling");
-  return { html, speech };
+  return { html };
 }
 // the card shown in the review, above the move details
-let valLast = null;
 function valerieCard(R, C) {
   const w = valerieSays(R, R.cur, C);
-  const key = R.id + "|" + R.cur + "|" + (C[R.cur] ? C[R.cur].k : "") + "|" + (R.cur < 0 ? R.done : "");
-  const can = VOX.ok;
-  const h = `<div class="valc"><div class="valp">${VALERIE_SVG()}</div><div class="valt"><div class="valn"><b>Princess Valerie</b><small>Prisoner of the Ultimate Deity · your reviewer</small>${can ? `<button class="valv" id="valv" type="button" aria-pressed="${VOX.val}" title="${VOX.val ? "Valerie's voice: on" : "Valerie's voice: off"}">${VOX.val ? "🔊" : "🔇"}</button>` : ""}</div><div class="vals" aria-live="polite">${w.html}</div></div></div>`;
-  return { h, key, speech: w.speech };
+  const h = `<div class="valc"><div class="valp">${VALERIE_SVG()}</div><div class="valt"><div class="valn"><b>Princess Valerie</b><small>Prisoner of the Ultimate Deity · your reviewer</small></div><div class="vals" aria-live="polite">${w.html}</div></div></div>`;
+  return { h };
 }
-function valerieWire(card) {
+function valerieWire() {
   // the review is Valerie's: the Deity's last words make way for her
   const ud = document.getElementById("udsay");
   if (ud) ud.classList.remove("on");
   udN++;
-  const b = document.getElementById("valv");
-  if (b)
-    b.onclick = () => {
-      voxSet("val", !VOX.val);
-      valLast = null;
-      drawReview();
-      if (VOX.val) say(card.speech, "val");
-    };
-  if (card.key !== valLast) {
-    valLast = card.key;
-    if (card.speech) say(card.speech, "val");
-  }
 }
 
 /* ---------- the Ultimate Deity talks while you play him ---------- */
@@ -431,17 +338,10 @@ function udSay(text) {
     el.setAttribute("role", "status");
     document.body.appendChild(el);
   }
-  el.innerHTML = `<span class="udsi">${typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>The Ultimate Deity</small>${hx(text)}</span>${VOX.ok ? `<button class="udsv" type="button" aria-label="${VOX.ud ? "Silence his voice" : "Let him speak"}" title="${VOX.ud ? "His voice: on" : "His voice: off"}">${VOX.ud ? "🔊" : "🔇"}</button>` : ""}`;
-  const b = el.querySelector(".udsv");
-  if (b)
-    b.onclick = () => {
-      voxSet("ud", !VOX.ud);
-      b.textContent = VOX.ud ? "🔊" : "🔇";
-    };
+  el.innerHTML = `<span class="udsi">${typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>The Ultimate Deity</small>${hx(text)}</span>`;
   el.classList.remove("on");
   void el.offsetWidth;
   el.classList.add("on");
-  say(text, "ud");
   clearTimeout(udHide);
   udHide = setTimeout(
     () => {

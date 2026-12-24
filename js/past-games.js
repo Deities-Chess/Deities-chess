@@ -371,7 +371,7 @@ function drawReview() {
   const nl = o.querySelector(".rvl ol");
   if (nl) nl.scrollTop = keep;
   $("#rvx").onclick = closeReview;
-  valerieWire(val);
+  valerieWire();
   $("#rv0").onclick = () => revGo(-1);
   $("#rvp").onclick = () => revGo(R.cur - 1);
   $("#rvn").onclick = () => revGo(R.cur + 1);
@@ -388,8 +388,6 @@ function drawReview() {
   };
 }
 function closeReview() {
-  voxStop();
-  valLast = null;
   if (RV && RV.fromPast) {
     RV.fromPast = false;
     drawPast();

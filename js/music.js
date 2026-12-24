@@ -2,7 +2,7 @@
 // A slow, majestic medieval tune played live with Web Audio (no sound files): an organ drone in D, a soft string
 // pad, a lute picking the chords, a recorder playing the melody and a frame drum on the first beat, in 3/4 time.
 // It starts after the first click or key press (browsers forbid sound before that), fades out when the game's
-// sound is muted, the tab is hidden or the music button is turned off, and goes quieter while someone speaks.
+// sound is muted, the tab is hidden or the music button is turned off.
 
 const MUS = { on: true, playing: false, bus: null, rev: null, nodes: [], timer: 0, bar: 0, next: 0, duck: 1 };
 try {
@@ -246,12 +246,7 @@ function musBar(c, i, t) {
 function musTick() {
   const c = ac;
   if (!c || !MUS.playing) return;
-  // quieter while Valerie or the Deity speaks
-  let speaking = false;
-  try {
-    speaking = "speechSynthesis" in window && speechSynthesis.speaking;
-  } catch (e) {}
-  const want = (speaking ? 0.35 : 1) * 0.55;
+  const want = 0.55;
   if (Math.abs(want - MUS.duck) > 0.01) {
     MUS.duck = want;
     MUS.bus.gain.cancelScheduledValues(c.currentTime);
