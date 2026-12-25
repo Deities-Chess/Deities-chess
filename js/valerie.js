@@ -1,8 +1,7 @@
 // Deities Chess · Princess Valerie (the game reviewer) and the Ultimate Deity's comments
 //
-// Princess Valerie of Aurelia was taken by the Ultimate Deity and is kept in his tower above the board.
-// From her window she has watched every game played here, so she reviews your games: what you did,
-// how it turned out and what would have been better. The Ultimate Deity comments on your moves while you play him.
+// Princess Valerie reviews your games: what you did, how it turned out and what would have been better.
+// (Her story is still to be written, so she has no backstory here yet.) The Ultimate Deity comments on your moves while you play him.
 
 /* ---------- portrait ---------- */
 const VALERIE_SVG = (cls = "") =>
@@ -28,7 +27,6 @@ const VALERIE_SVG = (cls = "") =>
   <circle cx="54" cy="80.5" r="1.2" fill="#2a1512"/><circle cx="66" cy="80.5" r="1.2" fill="#2a1512"/>
   <circle cx="50" cy="87" r="3" fill="#ff9fb0" opacity=".45"/><circle cx="70" cy="87" r="3" fill="#ff9fb0" opacity=".45"/>
   <path d="M56 91q4 3 8 0" stroke="#b5485a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-  <g stroke="#2a2340" stroke-width="3.2" opacity=".85"><path d="M10 60h100M33 30v110M60 18v12M87 30v110"/></g>
   <path d="M10 140V52a50 50 0 0 1 100 0v88" fill="none" stroke="#6b5a48" stroke-width="5"/>
 </svg>`;
 
@@ -132,9 +130,7 @@ function valerieSays(R, i, C) {
   if (i < 0) {
     const mine = me ? [me] : ["w", "b"];
     const parts = [];
-    parts.push(
-      "I am Princess Valerie of Aurelia. The Ultimate Deity took me from my father's castle and keeps me in his tower above this board. From my window I have watched every game ever played here, so I know every trick of the six deities. Let me tell you what I saw.",
-    );
+    parts.push("I am Princess Valerie, and I have watched your game. Let me tell you what I saw.");
     if (R.done < n)
       parts.push("I am still studying your moves. Browse the game while I watch, and I will tell you more.");
     else {
@@ -160,7 +156,7 @@ function valerieSays(R, i, C) {
         parts.push(
           /White wins|Black wins/.test(res) &&
             new RegExp((me === "w" ? "White" : "Black") + " wins").test(res)
-            ? "You beat him! I have not seen him that angry in a hundred years. Every win brings me a step closer to freedom."
+            ? "You beat the Ultimate Deity! Well played."
             : /draw|Draw|Stalemate/.test(res)
               ? "A draw against the Deity himself. That is no small thing."
               : "He won this time, but I saw where you can beat him. Step through the moves with me.",
@@ -237,7 +233,7 @@ function valerieSays(R, i, C) {
 // the card shown in the review, above the move details
 function valerieCard(R, C) {
   const w = valerieSays(R, R.cur, C);
-  const h = `<div class="valc"><div class="valp">${VALERIE_SVG()}</div><div class="valt"><div class="valn"><b>Princess Valerie</b><small>Prisoner of the Ultimate Deity · your reviewer</small></div><div class="vals" aria-live="polite">${w.html}</div></div></div>`;
+  const h = `<div class="valc"><div class="valp">${VALERIE_SVG()}</div><div class="valt"><div class="valn"><b>Princess Valerie</b><small>Your reviewer</small></div><div class="vals" aria-live="polite">${w.html}</div></div></div>`;
   return { h };
 }
 function valerieWire() {
@@ -250,7 +246,7 @@ function valerieWire() {
 /* ---------- the Ultimate Deity talks while you play him ---------- */
 const UDL = {
   start: [
-    "Another challenger. Valerie, watch closely as I crush them.",
+    "Another challenger. Watch closely as I crush you.",
     "You dare challenge me? Very well. Begin.",
     "Kneel now and save us both the time.",
   ],
@@ -280,19 +276,16 @@ const UDL = {
   loseSmall: ["A mere {p}. I have plenty more.", "Take it. It changes nothing."],
   gotCheck: ["You dare check a god?", "My king is not impressed."],
   theirPower: ["Cheap tricks, mortal.", "Your little deity will not save you.", "Clever... for a mortal."],
-  sac: "Valerie's sacrifice? Sentimental fool.",
+  sac: "You gave up a knight on purpose? Sentimental fool.",
   quiet: [
     "Hmm.",
     "Your end draws near.",
     "I have seen this game a thousand times.",
     "Think carefully. Or don't. It won't matter.",
-    "Valerie thinks you have a chance. She is wrong.",
+    "You think you have a chance. You are wrong.",
   ],
-  win: [
-    "KNEEL! The board is mine, as it always will be.",
-    "Checkmate. Valerie, mark another victory for me.",
-  ],
-  loss: ["Impossible... Valerie! Did you whisper to them?!", "This... cannot be. I will have my revenge."],
+  win: ["KNEEL! The board is mine, as it always will be.", "Checkmate. Mark another victory for me."],
+  loss: ["Impossible... how did a mortal do this?!", "This... cannot be. I will have my revenge."],
   draw: ["A draw. You live... for now."],
 };
 let udN = 0,
