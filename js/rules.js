@@ -132,7 +132,7 @@ const MODES = [
   [
     "trap",
     "Jester's Trap",
-    "Take the Jester and it slips straight into another pawn, hidden again, with the strikes it had left.",
+    "No draft: both players have only the Jester. Take it and it slips straight into another pawn, hidden again, with the strikes it had left.",
   ],
   [
     "ghost",
@@ -140,6 +140,18 @@ const MODES = [
     "Once one of your rooks has fallen, your king may move to any empty square three times a game (not onto the far rank). For both players, on top of the deities.",
   ],
 ];
+// Jester's Trap skips the draft: both players get only the Jester, and there is no third deity
+function trapSetup(T) {
+  T.modes = { ...(T.modes || {}), trap: true };
+  T.dei = { w: ["joker"], b: ["joker"] };
+  T.chaos = false;
+  T.third = { w: "claimed", b: "claimed" };
+  T.step = 4;
+  T.phase = "play";
+  T.pending = { queue: ["w", "b"] };
+  T.fx = { n: rid(), k: "trapgo" };
+  return T;
+}
 const modeLabel = (T) =>
   MODES.filter(([k]) => T && T.modes && T.modes[k])
     .map((x) => x[1])
@@ -173,7 +185,7 @@ function fresh() {
     result: null,
     last: null,
     moveNo: 1,
-    modes: { ...modePref },
+    modes: { trap: false, ghost: !!modePref.ghost },
     ghost: { w: 3, b: 3 },
     rookDead: { w: false, b: false },
   };

@@ -1,7 +1,7 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "1.6";
+const APPV = "1.6.1";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
@@ -129,18 +129,21 @@ function botSetupHTML() {
     ["b", "Black"],
     ["r", "Random"],
   ])}
-    <div class="note">Deities</div>${seg("chaos", [
-      ["false", "Normal draft"],
-      ["true", "Chaos mode"],
-    ])}
-    <div class="note">Game modes</div>${
+    <div class="note">Deities</div>${
       J
-        ? '<div class="note" style="font-size:12px;margin:-4px 0 4px">The Jester always plays Jester\'s Trap.</div>'
-        : seg("trap", [
-            ["false", "Classic"],
-            ["true", "Jester's Trap"],
-          ])
-    }${seg("ghost", [
+        ? '<div class="note" style="font-size:12px;margin:-4px 0 4px">The Jester always plays Jester\'s Trap: no draft, both players have only the Jester.</div>'
+        : `<div class="seg" role="group">${[
+            ["draft", "Normal draft"],
+            ["chaos", "Chaos mode"],
+            ["trap", "Jester's Trap"],
+          ]
+            .map(
+              ([v, l]) =>
+                `<button data-k="dm" data-v="${v}" aria-pressed="${(botCfg.trap ? "trap" : botCfg.chaos ? "chaos" : "draft") === v}">${l}</button>`,
+            )
+            .join("")}</div>`
+    }
+    <div class="note">Game mode</div>${seg("ghost", [
       ["false", "No Ghost Escort"],
       ["true", "Ghost Escort"],
     ])}

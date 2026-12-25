@@ -72,6 +72,7 @@ setInterval(() => {
 // switch a game mode on or off before the first deity is picked (the host decides online)
 function setMode(k) {
   if (!MODES.some((x) => x[0] === k)) return;
+  if (k === "trap") return trapGo();
   if (!(
     S.phase === "draft" &&
     S.step === 0 &&
@@ -578,11 +579,20 @@ function endTurn() {
   S.ep = null;
   settle();
 }
+function trapGo() {
+  if (!canAct() || (net && net.me !== "w") || S.phase !== "draft" || S.step !== 0) return;
+  if (S.bot && S.bot.c === "w") return;
+  snap();
+  trapSetup(S);
+  settle();
+  commit();
+}
 function chaos() {
   if (!canAct() || (net && net.me !== "w") || S.phase !== "draft" || S.step !== 0) return;
   snap();
   S.dei = { w: [...KEYS], b: [...KEYS] };
   S.chaos = true;
+  if (S.modes) S.modes.trap = false;
   S.step = 4;
   S.phase = "play";
   S.pending = { queue: ["w", "b"] };

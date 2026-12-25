@@ -218,7 +218,7 @@ function panelHTML() {
     return `<div class="pl ${S.turn === c && S.phase === "play" ? "on" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` (${botName()}, ${botElo(S.bot)} Elo)` : " (you)") : net ? (net.me === c ? " (you)" : " (opponent)") : ""}</h3>
     ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${DEI[d].n}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
     ${ghostHTML(c)}
-    <div class="third">Third deity: ${S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
+    <div class="third">Third deity: ${S.modes && S.modes.trap ? "none in Jester's Trap" : S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
   };
   const canClaim =
     S.phase === "play" &&

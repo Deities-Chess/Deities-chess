@@ -4,7 +4,7 @@
 
 Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-**Version 1.6** · Made by Nathan Borkovec and Marvin Schunke
+**Version 1.6.1** · Made by Nathan Borkovec and Marvin Schunke
 
 ## Play
 
@@ -29,9 +29,9 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 
 ## Game modes
 
-Switch these on before the draft. They can be combined, with a normal draft or with Chaos mode.
+Start them from the menu or the draft screen. Ghost Escort can be added to any game.
 
-- **Jester's Trap:** when the Jester is taken, it slips straight into another of its owner's pawns, hidden again.
+- **Jester's Trap:** no draft: both players have only the Jester (and no third deity). When the Jester is taken, it slips straight into another of its owner's pawns, hidden again.
 - **Ghost Escort:** not a deity, but on for both players. Once one of your rooks has fallen, three times a game your king may glide to any empty square (not onto the far rank).
 
 Full rules are in the game under **How to play**.

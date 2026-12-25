@@ -2,6 +2,7 @@
 function pageBoot() {
   $("#crown").innerHTML = KEYS.map((d, i) => `<span style="--i:${i}">${figSvg(d)}</span>`).join("");
   $("#m-jfig").innerHTML = figSvg("joker");
+  $("#m-trapfig").innerHTML = figSvg("joker");
   lobbyBoot();
 }
 function pageRender() {

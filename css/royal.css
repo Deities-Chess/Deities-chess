@@ -1459,3 +1459,15 @@ body:has(#thunl) .lgo,
 body:has(#thunl) .ldots {
   visibility: hidden;
 }
+.draftopts .skipb {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn.trapb {
+  background: linear-gradient(135deg, #4a1f86, #7b3fc4 55%, #d63a76) !important;
+  color: #fff !important;
+  border-color: #b98cff !important;
+  text-shadow: 0 1px 2px #0006;
+}

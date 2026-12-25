@@ -216,52 +216,93 @@ function lobbyRender() {
 
 /* ---------- the campaign: a kingdom at dawn, Mount Olympus, the Horse Smith, and the underworld below ---------- */
 const CAMPAIGN_SCENE = `<svg class="cscene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-<linearGradient id="csk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1456"/><stop offset=".32" stop-color="#a1307a"/><stop offset=".55" stop-color="#ff7a45"/><stop offset=".72" stop-color="#ffd27a"/></linearGradient>
-<radialGradient id="csun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb04a00"/></radialGradient>
-<linearGradient id="cmt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0ff"/><stop offset=".25" stop-color="#b9a8d8"/><stop offset="1" stop-color="#4a3a72"/></linearGradient>
-<linearGradient id="chill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a3a"/><stop offset="1" stop-color="#1c3a22"/></linearGradient>
-<linearGradient id="chill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c4a2a"/><stop offset="1" stop-color="#2a1e12"/></linearGradient>
-<radialGradient id="chell" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#ffcf5a"/><stop offset=".25" stop-color="#ff4a1a"/><stop offset=".6" stop-color="#7a0a14"/><stop offset="1" stop-color="#1a0408"/></radialGradient>
-<linearGradient id="ccastle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc4"/><stop offset="1" stop-color="#9c8668"/></linearGradient>
+<linearGradient id="csk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170b3a"/><stop offset=".22" stop-color="#4a1a6a"/><stop offset=".42" stop-color="#b0357a"/><stop offset=".56" stop-color="#ff6a45"/><stop offset=".66" stop-color="#ffb35a"/><stop offset=".72" stop-color="#ffe2a0"/></linearGradient>
+<radialGradient id="csun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".18" stop-color="#fff0b0"/><stop offset=".45" stop-color="#ffc56a88"/><stop offset="1" stop-color="#ff8a4a00"/></radialGradient>
+<linearGradient id="cmt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9cdf2"/><stop offset=".35" stop-color="#9a85c4"/><stop offset="1" stop-color="#3c2a62"/></linearGradient>
+<linearGradient id="cmtsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1a4a" stop-opacity="0"/><stop offset="1" stop-color="#1a0e34" stop-opacity=".75"/></linearGradient>
+<linearGradient id="cfar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a7a"/><stop offset="1" stop-color="#5a2e5c"/></linearGradient>
+<linearGradient id="cmid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f6a3a"/><stop offset=".5" stop-color="#2f4a2a"/><stop offset="1" stop-color="#1c2a1c"/></linearGradient>
+<linearGradient id="cfield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5232"/><stop offset="1" stop-color="#2a1c14"/></linearGradient>
+<linearGradient id="criver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".5" stop-color="#ff8a5a"/><stop offset="1" stop-color="#6a2a5a"/></linearGradient>
+<linearGradient id="chaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a" stop-opacity="0"/><stop offset=".5" stop-color="#ffcf8a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></linearGradient>
+<linearGradient id="ccloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6e6"/><stop offset=".6" stop-color="#ff9a8a"/><stop offset="1" stop-color="#b0457a"/></linearGradient>
+<linearGradient id="ccastle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4e4c4"/><stop offset=".6" stop-color="#d6bf98"/><stop offset="1" stop-color="#8a7052"/></linearGradient>
+<radialGradient id="chell" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#fff0a0"/><stop offset=".2" stop-color="#ffb02a"/><stop offset=".45" stop-color="#ff3a12"/><stop offset=".75" stop-color="#7a0a14"/><stop offset="1" stop-color="#1a0408"/></radialGradient>
 <radialGradient id="cforge" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe08a"/><stop offset=".4" stop-color="#ff8a2a88"/><stop offset="1" stop-color="#ff8a2a00"/></radialGradient>
-<filter id="cblur"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<radialGradient id="cfire" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#fff0a0"/><stop offset=".35" stop-color="#ff8a2a"/><stop offset="1" stop-color="#ff3a1200"/></radialGradient>
+<radialGradient id="cvig" cx="50%" cy="45%" r="75%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a0410" stop-opacity=".6"/></radialGradient>
+<filter id="cblur"><feGaussianBlur stdDeviation="6"/></filter><filter id="cblur2"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
 <rect width="1200" height="640" fill="url(#csk)"/>
-<circle class="csunc" cx="610" cy="300" r="190" fill="url(#csun)"/>
-<g class="cstars" fill="#fff"><circle cx="90" cy="40" r="1.6"/><circle cx="240" cy="90" r="1.2"/><circle cx="420" cy="30" r="1.4"/><circle cx="760" cy="60" r="1.2"/><circle cx="980" cy="28" r="1.6"/><circle cx="1130" cy="96" r="1.2"/></g>
-<g class="cclouds" fill="#ffe6f0" opacity=".55"><ellipse cx="200" cy="150" rx="120" ry="18"/><ellipse cx="300" cy="140" rx="70" ry="14"/><ellipse cx="760" cy="120" rx="140" ry="16"/></g>
-<!-- Mount Olympus -->
-<path d="M760 420 930 110 990 170 1040 80 1200 330V420z" fill="url(#cmt)"/>
-<path d="M930 110 960 160 945 175 990 170 1010 140 1040 80 1065 128 1040 140 1075 150z" fill="#fff"/>
-<g class="colym" transform="translate(1000 66)"><path d="M-34 14h68v6h-68z" fill="#ffe9a8"/><path d="M-30 -12h60l-30-16z" fill="#ffe9a8"/><g fill="#fff6d8"><rect x="-28" y="-12" width="6" height="26"/><rect x="-14" y="-12" width="6" height="26"/><rect x="0" y="-12" width="6" height="26"/><rect x="14" y="-12" width="6" height="26"/></g><circle r="46" fill="#ffe08a" opacity=".25" filter="url(#cblur)"/></g>
-<g class="cclouds2" fill="#fff" opacity=".8"><ellipse cx="980" cy="200" rx="150" ry="20"/><ellipse cx="1100" cy="215" rx="90" ry="14"/><ellipse cx="870" cy="225" rx="80" ry="12"/></g>
-<!-- far hills -->
-<path d="M0 440Q160 360 320 410T640 400T960 420T1200 400V640H0z" fill="#6a3a6a" opacity=".55"/>
-<!-- the kingdom on its hill -->
-<path d="M120 470Q330 330 560 460z" fill="url(#chill)"/>
-<g transform="translate(250 330)" class="ccastle"><path d="M0 120V40h24V20h14v20h20V0h16v20h10V0h16v20h20V40h14V20h14v20h24v80z" fill="url(#ccastle)" stroke="#5a4630" stroke-width="2"/><path d="M78 120V84a14 14 0 0 1 28 0v36z" fill="#3a2a1c"/><g fill="#3a2a1c"><rect x="34" y="56" width="8" height="14" rx="4"/><rect x="142" y="56" width="8" height="14" rx="4"/></g><path d="M66 0V-30" stroke="#5a4630" stroke-width="2"/><path class="cflag" d="M66-30h26l-6 7 6 7H66z" fill="#c0192d"/><path d="M118 0V-24" stroke="#5a4630" stroke-width="2"/><path class="cflag f2" d="M118-24h22l-5 6 5 6h-22z" fill="#2d56c8"/><path d="M168 40 186 64 176 64 192 92" stroke="#2a1e12" stroke-width="3" fill="none" opacity=".7"/></g>
-<!-- war: smoke over the far fields, broken walls -->
-<g class="csmoke" fill="#3a2a36" opacity=".55"><ellipse cx="640" cy="360" rx="26" ry="40"/><ellipse cx="660" cy="300" rx="36" ry="46"/><ellipse cx="690" cy="236" rx="46" ry="50"/></g>
-<g class="csmoke s2" fill="#3a2a36" opacity=".45"><ellipse cx="120" cy="400" rx="20" ry="30"/><ellipse cx="135" cy="350" rx="30" ry="40"/><ellipse cx="160" cy="292" rx="38" ry="44"/></g>
-<path d="M560 470 600 448 640 466 700 440 780 470z" fill="#4a3424"/>
-<g fill="#7a6650"><path d="M600 452h14v-22l6 8v14h10v-30l8 10v20z"/><path d="M700 444h10v-16l5 6v10h8v-22l6 8v14z"/></g>
-<!-- the middle ground -->
-<path d="M0 520Q240 440 520 500T1200 470V640H0z" fill="url(#chill2)"/>
+<!-- stars and a pale moon in the high sky -->
+<g class="cstars" fill="#fff"><circle cx="70" cy="34" r="1.6"/><circle cx="160" cy="80" r="1"/><circle cx="240" cy="26" r="1.3"/><circle cx="330" cy="62" r="1"/><circle cx="420" cy="22" r="1.5"/><circle cx="520" cy="48" r="1"/><circle cx="700" cy="30" r="1.2"/><circle cx="780" cy="70" r="1"/><circle cx="880" cy="24" r="1.4"/><circle cx="1130" cy="40" r="1.2"/></g>
+<g transform="translate(150 96)"><circle r="24" fill="#fff6e4" opacity=".9"/><circle cx="9" cy="-6" r="22" fill="#3a1a5a"/><circle r="40" fill="#fff6e4" opacity=".12" filter="url(#cblur)"/></g>
+<!-- the low sun and its rays -->
+<g class="crays" opacity=".1"><path d="M600 380 300 0h70zM600 380 470 0h50zM600 380 640 0h50zM600 380 790 0h60zM600 380 960 0h70zM600 380 0 170v60zM600 380 1200 150v60z" fill="#fff3c4"/></g>
+<circle class="csunc" cx="600" cy="380" r="230" fill="url(#csun)"/>
+<circle cx="600" cy="380" r="46" fill="#fffbe8"/>
+<!-- clouds lit from below -->
+<g class="cclouds" fill="url(#ccloud)" opacity=".85"><path d="M80 190c10-24 46-30 62-12 10-18 46-20 56 2 22-4 38 12 30 26H70c-10-4-4-16 10-16z"/><path d="M380 130c8-18 36-22 50-8 10-14 38-14 46 2 18-2 30 10 22 20H372c-8-4-4-14 8-14z" opacity=".8"/></g>
+<g class="cclouds2" fill="url(#ccloud)" opacity=".7"><path d="M640 220c12-22 50-26 66-8 12-18 52-18 62 4 26-4 44 14 34 28H630c-12-6-6-22 10-24z"/></g>
+<!-- birds -->
+<g class="cbirds" fill="none" stroke="#2a1430" stroke-width="2" stroke-linecap="round"><path d="M480 250q6-6 12 0q6-6 12 0"/><path d="M510 232q5-5 10 0q5-5 10 0"/><path d="M455 236q4-4 8 0q4-4 8 0"/></g>
+<!-- far hazy mountains -->
+<path d="M0 400 90 340 170 372 260 318 360 366 450 330 560 372 660 336 760 370 860 330 1200 360V430H0z" fill="url(#cfar)" opacity=".75"/>
+<rect y="330" width="1200" height="110" fill="url(#chaze)"/>
+<!-- Mount Olympus, its temple and the light of the gods -->
+<path d="M720 440 860 230 900 250 950 150 990 170 1030 64 1070 120 1110 100 1200 220V440z" fill="url(#cmt)"/>
+<path d="M1030 64 1200 220V440H990z" fill="url(#cmtsh)"/>
+<path d="M950 150 966 176 952 186 990 170 1010 140 1030 64 1046 92 1034 104 1064 112 1070 120 1110 100 1130 128 1100 126 1080 140 1050 128 1040 150 1020 132 1000 176 976 186 960 172 946 178z" fill="#fbf8ff"/>
+<g transform="translate(1030 48)"><g class="colym"><circle r="70" fill="#ffe9a8" opacity=".35" filter="url(#cblur)"/><path d="M-30 12h60v5h-60zM-26 -10h52l-26-15z" fill="#ffe9a8"/><g fill="#fff6d8"><rect x="-23" y="-10" width="5" height="22"/><rect x="-11" y="-10" width="5" height="22"/><rect x="1" y="-10" width="5" height="22"/><rect x="13" y="-10" width="5" height="22"/></g></g></g>
+<g class="cgod" opacity=".14"><path d="M1030 60 880 440h60zM1030 60 1000 440h50zM1030 60 1120 440h40z" fill="#fff3c4"/></g>
+<path class="cbolt" d="M1090 20 1074 52h12l-14 30 28-40h-13l10-22z" fill="#fff8c4"/>
+<g fill="#fff" opacity=".85"><path d="M820 300c14-12 44-14 60-2 18-12 56-10 70 4 24-6 52 4 54 18H812c-10-6-6-16 8-20z"/><path d="M1040 260c12-10 40-12 54 0 16-8 46-4 54 10H1030c-6-4-2-10 10-10z" opacity=".8"/></g>
+<!-- the kingdom's hill and castle, scarred by war but standing -->
+<path d="M0 490Q140 400 300 410T560 470L560 640H0z" fill="url(#cmid)"/>
+<g transform="translate(150 302) scale(.86)" class="ccastle">
+ <path d="M20 140V70h18V58h10v12h18V40h-6l14-34 14 34h-6v30h22V24h-6l18-40 18 40h-6v46h22V40h-6l14-34 14 34h-6v30h18V58h10v12h18v70z" fill="url(#ccastle)" stroke="#5a4630" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M74 6 80-8 86 6zM134-16 140-30 146-16zM194 6 200-8 206 6z" fill="#b3172b"/>
+ <path d="M66 40 74 6h12l8 34zM122 24 134-16h12l12 40zM182 40 194 6h12l8 34z" fill="#9a1a2a" stroke="#5a0e18" stroke-width="1.5"/>
+ <path d="M228 70h14v-8l-4 3-4-6-4 5z" fill="#6a5640"/>
+ <path d="M118 140v-34a22 22 0 0 1 44 0v34z" fill="#2a1a10"/>
+ <g class="cwin" fill="#ffd27a"><rect x="76" y="60" width="7" height="12" rx="3.5"/><rect x="136" y="44" width="7" height="12" rx="3.5"/><rect x="136" y="72" width="7" height="12" rx="3.5"/><rect x="196" y="60" width="7" height="12" rx="3.5"/><rect x="42" y="96" width="6" height="10" rx="3"/><rect x="226" y="96" width="6" height="10" rx="3"/></g>
+ <path d="M140-30v-26" stroke="#5a4630" stroke-width="2"/><path class="cflag" d="M140-56h30l-7 8 7 8h-30z" fill="#c0192d"/>
+ <path d="M80-8v-20" stroke="#5a4630" stroke-width="2"/><path class="cflag f2" d="M80-28h22l-5 6 5 6H80z" fill="#2d56c8"/>
+ <path d="M200-8v-20" stroke="#5a4630" stroke-width="2"/><path class="cflag" d="M200-28h22l-5 6 5 6h-22z" fill="#e0a81c"/>
+ <path d="M216 74 232 92 222 92 236 118" stroke="#3a2a1c" stroke-width="2.4" fill="none" opacity=".7"/>
+</g>
+<g class="csmoke s2" fill="#3a2436" opacity=".5"><ellipse cx="420" cy="300" rx="22" ry="30"/><ellipse cx="434" cy="250" rx="30" ry="36"/><ellipse cx="456" cy="190" rx="40" ry="42"/></g>
+<!-- the battlefield: a burning village, a broken siege tower, banners and arrows -->
+<path d="M430 470Q560 420 720 440T1200 470V640H430z" fill="url(#cfield)"/>
+<!-- the river, carrying the sunset towards us -->
+<path d="M590 410q-30 30 10 50t-40 60q-60 40 20 80t-30 40h120q60-40 0-70t40-60q50-30 0-60t-20-40z" fill="url(#criver)" opacity=".9"/>
+<g class="criv" stroke="#fff6d8" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M600 440h16"/><path d="M590 500h22"/><path d="M610 560h18"/><path d="M596 610h24"/></g>
+<g class="cfirec"><ellipse cx="520" cy="452" rx="70" ry="30" fill="url(#cfire)" opacity=".8"/></g>
+<path d="M478 460h26v-20l-13.0 -14.0-13.0 14.0z" fill="#24121a"/><path d="M506 462h22v-16l-11.0 -11.2-11.0 11.2z" fill="#24121a"/><path d="M532 458h28v-22l-14.0 -15.399999999999999-14.0 15.399999999999999z" fill="#24121a"/>
+<g class="cflame" fill="#ffb02a"><path d="M492 438q-6-14 4-26 2 12 8 14-2-10 6-18 4 16-2 30z"/><path d="M540 434q-6-16 6-30 2 14 8 16-2-12 6-20 4 18-4 34z"/></g>
+<g class="csmoke" fill="#2a1824" opacity=".55"><ellipse cx="520" cy="400" rx="26" ry="36"/><ellipse cx="540" cy="336" rx="38" ry="46"/><ellipse cx="566" cy="262" rx="50" ry="56"/><ellipse cx="596" cy="186" rx="62" ry="60"/></g>
+<g transform="translate(690 404)" fill="#2a1a12"><path d="M0 60 8 0h30l8 60h-8L32 8H14L8 60z"/><path d="M6 20h34M4 40h38" stroke="#2a1a12" stroke-width="4"/><path d="M38 0 56-14l2 6-16 12z"/></g>
+<g stroke="#241410" stroke-width="2.4" stroke-linecap="round"><path d="M470 520 486 488"/><path d="M500 528 506 494"/><path d="M640 506 652 474"/><path d="M1040 510 1030 476"/><path d="M1064 516 1072 480"/><path d="M760 520 770 488"/></g>
+<g transform="translate(600 470)"><path d="M0 0V-66" stroke="#241410" stroke-width="3"/><path class="cflag f2" d="M0-66h42l-10 10 12 8-14 6 8 10H0z" fill="#7a1430"/></g>
+<g transform="translate(980 476)"><path d="M0 0V-54" stroke="#241410" stroke-width="3" transform="rotate(14)"/><path d="M13-52h30l-6 8 8 6-10 4 6 8H13z" fill="#2d3a78" transform="rotate(14)"/></g>
+
 <!-- the Horse Smith at his forge: a horse, the smith with his hammer raised, sparks -->
-<g transform="translate(820 470)"><circle cx="40" cy="-30" r="110" fill="url(#cforge)" class="cfglow"/>
+<g transform="translate(850 492) scale(.92)"><circle cx="40" cy="-30" r="110" fill="url(#cforge)" class="cfglow"/>
 <path d="M-150 30c4-34 8-52 30-64 10-6 18-20 22-34l8-22c2-6 10-8 14-2l4 6 10-4c8 0 12 8 8 14l-12 18c-4 6-4 14 0 20 6 10 30 12 50 12 24 0 34 10 38 26l4 30h-10l-6-24-8 24h-10l2-26c-20 4-44 4-62 0l-6 26h-10l2-28-8 28h-10z" fill="#1a1016"/>
 <path d="M-110-92c-6 10-8 20-6 30" stroke="#1a1016" stroke-width="8" stroke-linecap="round" fill="none"/>
 <rect x="40" y="-6" width="66" height="14" rx="3" fill="#1a1016"/><path d="M48 8h50l-8 22H56z" fill="#1a1016"/><path d="M30-6h20l-4 8H30z" fill="#1a1016"/>
 <g class="csmith" fill="#1a1016"><circle cx="130" cy="-78" r="11"/><path d="M118-66h24l8 40-6 56h-10l-4-42-4 42h-10l-4-56z"/><g transform="translate(124 -60)"><g class="cham"><path d="M0 0-14-30" stroke="#1a1016" stroke-width="9" stroke-linecap="round"/><path d="M-14-30-18-58" stroke="#3a2418" stroke-width="5" stroke-linecap="round"/><rect x="-32" y="-70" width="28" height="13" rx="3"/></g></g></g>
 <g class="cspark" fill="#ffd27a"><circle cx="76" cy="-12" r="2.4"/><circle cx="66" cy="-20" r="1.8"/><circle cx="88" cy="-24" r="2"/><circle cx="96" cy="-14" r="1.6"/><circle cx="70" cy="-30" r="1.4"/></g></g>
-<!-- war: arrows in the field, a torn banner -->
-<g stroke="#2a1a12" stroke-width="2.4"><path d="M470 520 486 488"/><path d="M500 526 506 492"/><path d="M1040 500 1030 466"/><path d="M1064 506 1072 470"/></g>
-<g transform="translate(560 452)"><path d="M0 0V-64" stroke="#2a1a12" stroke-width="3"/><path class="cflag f2" d="M0-64h40l-10 10 12 8-14 6 8 10H0z" fill="#7a1430"/></g>
-<!-- the ground cracks open: the underworld glows below -->
-<path class="chell" d="M240 640 330 600 380 612 430 582 490 604 540 566 600 590 650 556 700 588 760 570 820 598 880 584 960 640z" fill="url(#chell)"/>
-<g class="chell2" stroke="#ff6a2a" stroke-width="3" fill="none"><path d="M430 582 414 556 432 530"/><path d="M540 566 552 538 538 516"/><path d="M650 556 640 528 656 506"/><path d="M760 570 776 544"/></g>
-<g class="cgate" opacity=".55"><path d="M560 640V612a40 30 0 0 1 80 0v28z" fill="#2a0408"/><path d="M572 640v-26M584 640v-30M600 640v-32M616 640v-30M628 640v-26" stroke="#ff8a3a" stroke-width="2"/></g>
+<!-- the ground breaks open: the underworld glows below, and spirits rise from it -->
+<path class="chell" d="M250 640 330 604 380 614 430 586 490 606 540 568 600 590 650 556 700 588 760 568 820 598 880 584 960 640z" fill="url(#chell)"/>
+<g class="chell2" stroke="#ffb02a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M430 586 414 560 432 534"/><path d="M540 568 552 540 538 518"/><path d="M650 556 640 528 656 506"/><path d="M760 568 776 544"/><path d="M330 604 318 590"/><path d="M880 584 896 570"/></g>
+<g class="cgate"><path d="M556 640V610a44 32 0 0 1 88 0v30z" fill="#1a0206"/><path d="M570 640v-28M585 640v-33M600 640v-35M615 640v-33M630 640v-28" stroke="#ff8a3a" stroke-width="2.4"/><circle cx="600" cy="596" r="5" fill="#ffd27a"/></g>
+<g class="cspirit" fill="#ffd6c4" opacity=".5"><path d="M470 600q-8-20 4-40 6 14 0 24 10-8 6-22 10 18-10 38z"/><path d="M730 596q-8-18 4-36 6 12 0 22 10-8 6-20 10 16-10 34z"/></g>
 <g class="cember" fill="#ffb04a"><circle cx="480" cy="600" r="3"/><circle cx="560" cy="590" r="2.4"/><circle cx="640" cy="600" r="3"/><circle cx="520" cy="610" r="2"/><circle cx="720" cy="600" r="2.6"/><circle cx="600" cy="612" r="2"/><circle cx="800" cy="606" r="2.4"/><circle cx="420" cy="610" r="2"/></g>
-<path d="M0 640V600Q120 560 260 600T300 640z" fill="#1a120c"/><path d="M900 640Q980 580 1200 590V640z" fill="#1a120c"/>
+<!-- foreground: dark rocks, grass and a few wild flowers -->
+<path d="M0 640V588Q60 560 140 578T280 600L300 640z" fill="#140c10"/><path d="M920 640Q1000 576 1200 584V640z" fill="#140c10"/>
+<g stroke="#1e1610" stroke-width="2" stroke-linecap="round"><path d="M40 590l-4-18M52 588l2-20M64 590l-6-16M1110 588l-4-18M1122 586l2-20M1136 588l6-16"/></g>
+<g><circle cx="38" cy="572" r="3.4" fill="#ffd27a"/><circle cx="54" cy="567" r="3" fill="#ff8fb2"/><circle cx="66" cy="574" r="3" fill="#fff"/><circle cx="1108" cy="570" r="3.4" fill="#ff8fb2"/><circle cx="1124" cy="566" r="3" fill="#ffd27a"/><circle cx="1142" cy="572" r="3" fill="#fff"/></g>
+<rect width="1200" height="640" fill="url(#cvig)"/>
 </svg>`;
 
 /* ---------- the prologue book ---------- */

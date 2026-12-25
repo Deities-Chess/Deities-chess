@@ -1,6 +1,6 @@
 // Deities Chess · The board (play.html): a game on one screen, against the Ultimate Deity, or a lesson
 //   play.html             the game in progress (or a new one)
-//   play.html?new=local   a new game on this device
+//   play.html?new=local   a new game on this device (&mode=trap for Jester's Trap, &mode=ghost for Ghost Escort)
 //   play.html?new=bot     a new game against the Ultimate Deity, with the settings from ultimate-deity.html
 //   play.html?lesson=tut&i=2, ?lesson=puz&i=4, ?lesson=gen   a lesson, puzzle or random puzzle
 function pageBoot() {
@@ -13,6 +13,9 @@ function pageBoot() {
   if (q.get("new") === "local") {
     clean();
     S = fresh();
+    // a game mode from the lobby: ?mode=trap (no draft, only the Jester) or ?mode=ghost (Ghost Escort with a draft)
+    if (q.get("mode") === "ghost") S.modes.ghost = true;
+    if (q.get("mode") === "trap") trapSetup(S);
     flip = false;
     lastFx = null;
     settle();

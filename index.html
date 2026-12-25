@@ -17,18 +17,18 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="css/base.css?v=1.6" />
-    <link rel="stylesheet" href="css/board.css?v=1.6" />
-    <link rel="stylesheet" href="css/draft.css?v=1.6" />
-    <link rel="stylesheet" href="css/dialogs.css?v=1.6" />
-    <link rel="stylesheet" href="css/layout.css?v=1.6" />
-    <link rel="stylesheet" href="css/deity-themes.css?v=1.6" />
-    <link rel="stylesheet" href="css/modern.css?v=1.6" />
-    <link rel="stylesheet" href="css/animations.css?v=1.6" />
-    <link rel="stylesheet" href="css/pages.css?v=1.6" />
-    <link rel="stylesheet" href="css/royal.css?v=1.6" />
-    <link rel="stylesheet" href="css/lobby.css?v=1.6" />
-    <script src="js/theme-init.js?v=1.6"></script>
+    <link rel="stylesheet" href="css/base.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/board.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/draft.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/dialogs.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/layout.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/modern.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/animations.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/pages.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/royal.css?v=1.6.1" />
+    <link rel="stylesheet" href="css/lobby.css?v=1.6.1" />
+    <script src="js/theme-init.js?v=1.6.1"></script>
   </head>
   <body data-page="menu">
     <header class="band">
@@ -153,6 +153,34 @@
                   ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
                   ><small>New game mode: Jester's Trap</small></a
                 >
+                <div class="mmodes" aria-label="Game modes">
+                  <span class="mmh">Game modes</span>
+                  <a class="mmode trap" id="m-trap" href="play.html?new=local&amp;mode=trap"
+                    ><span class="mmi" id="m-trapfig"></span><b>Jester's Trap</b
+                    ><small>No draft: only the Jester, who slips away when taken</small></a
+                  >
+                  <a class="mmode ghost" id="m-ghost" href="play.html?new=local&amp;mode=ghost"
+                    ><span class="mmi" aria-hidden="true"
+                      ><svg viewBox="0 0 40 44">
+                        <path
+                          d="M6 40V18a14 14 0 0 1 28 0v22l-5-4-4 4-5-4-5 4-4-4z"
+                          fill="#e9eeff"
+                          stroke="#6f7fa8"
+                          stroke-width="2.2"
+                          stroke-linejoin="round"
+                        />
+                        <circle cx="15" cy="19" r="3" fill="#2a3150" />
+                        <circle cx="25" cy="19" r="3" fill="#2a3150" />
+                        <path
+                          d="M14 6l3 4 3-5 3 5 3-4-1 6H15z"
+                          fill="#f0cf63"
+                          stroke="#8a6a1a"
+                          stroke-width="1.2"
+                        /></svg></span
+                    ><b>Ghost Escort</b
+                    ><small>Normal draft; after a rook falls, the king glides three times</small></a
+                  >
+                </div>
                 <div class="msub">
                   <a id="m-past" href="past-games.html">Past games</a
                   ><a id="m-rules" href="how-to-play.html">How to play</a>
@@ -211,30 +239,30 @@
       </div>
     </div>
 
-    <script src="js/rules.js?v=1.6"></script>
-    <script src="js/figures.js?v=1.6"></script>
-    <script src="js/sound.js?v=1.6"></script>
-    <script src="js/music.js?v=1.6"></script>
-    <script src="js/animations.js?v=1.6"></script>
-    <script src="js/engine.js?v=1.6"></script>
-    <script src="js/state.js?v=1.6"></script>
-    <script src="js/actions.js?v=1.6"></script>
-    <script src="js/online.js?v=1.6"></script>
-    <script src="js/ultimate-deity.js?v=1.6"></script>
-    <script src="js/review.js?v=1.6"></script>
-    <script src="js/valerie.js?v=1.6"></script>
-    <script src="js/past-games.js?v=1.6"></script>
-    <script src="js/navigation.js?v=1.6"></script>
-    <script src="js/accounts.js?v=1.6"></script>
-    <script src="js/draft.js?v=1.6"></script>
-    <script src="js/lessons.js?v=1.6"></script>
-    <script src="js/puzzle-generator.js?v=1.6"></script>
-    <script src="js/achievements.js?v=1.6"></script>
-    <script src="js/render.js?v=1.6"></script>
-    <script src="js/themes.js?v=1.6"></script>
-    <script src="js/classic-themes.js?v=1.6"></script>
-    <script src="js/pages/menu.js?v=1.6"></script>
-    <script src="js/lobby.js?v=1.6"></script>
-    <script src="js/main.js?v=1.6"></script>
+    <script src="js/rules.js?v=1.6.1"></script>
+    <script src="js/figures.js?v=1.6.1"></script>
+    <script src="js/sound.js?v=1.6.1"></script>
+    <script src="js/music.js?v=1.6.1"></script>
+    <script src="js/animations.js?v=1.6.1"></script>
+    <script src="js/engine.js?v=1.6.1"></script>
+    <script src="js/state.js?v=1.6.1"></script>
+    <script src="js/actions.js?v=1.6.1"></script>
+    <script src="js/online.js?v=1.6.1"></script>
+    <script src="js/ultimate-deity.js?v=1.6.1"></script>
+    <script src="js/review.js?v=1.6.1"></script>
+    <script src="js/valerie.js?v=1.6.1"></script>
+    <script src="js/past-games.js?v=1.6.1"></script>
+    <script src="js/navigation.js?v=1.6.1"></script>
+    <script src="js/accounts.js?v=1.6.1"></script>
+    <script src="js/draft.js?v=1.6.1"></script>
+    <script src="js/lessons.js?v=1.6.1"></script>
+    <script src="js/puzzle-generator.js?v=1.6.1"></script>
+    <script src="js/achievements.js?v=1.6.1"></script>
+    <script src="js/render.js?v=1.6.1"></script>
+    <script src="js/themes.js?v=1.6.1"></script>
+    <script src="js/classic-themes.js?v=1.6.1"></script>
+    <script src="js/pages/menu.js?v=1.6.1"></script>
+    <script src="js/lobby.js?v=1.6.1"></script>
+    <script src="js/main.js?v=1.6.1"></script>
   </body>
 </html>

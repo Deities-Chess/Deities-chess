@@ -685,10 +685,11 @@ function startBot() {
     elo: botCfg.elo,
     who: botCfg.who === "jester" ? "jester" : "ud",
   };
-  S.modes = { trap: S.bot.who === "jester" || !!botCfg.trap, ghost: !!botCfg.ghost };
+  S.modes = { trap: false, ghost: !!botCfg.ghost };
   flip = me === "b";
   lastFx = null;
-  if (botCfg.chaos) {
+  if (S.bot.who === "jester" || botCfg.trap) trapSetup(S);
+  else if (botCfg.chaos) {
     S.dei = { w: [...KEYS], b: [...KEYS] };
     S.chaos = true;
     S.step = 4;
@@ -741,7 +742,10 @@ function wireBot() {
     (b) =>
       (b.onclick = () => {
         const k = b.dataset.k;
-        botCfg[k] = ["chaos", "trap", "ghost"].includes(k) ? b.dataset.v === "true" : b.dataset.v;
+        if (k === "dm") {
+          botCfg.chaos = b.dataset.v === "chaos";
+          botCfg.trap = b.dataset.v === "trap";
+        } else botCfg[k] = ["chaos", "trap", "ghost"].includes(k) ? b.dataset.v === "true" : b.dataset.v;
         saveBot();
         render();
       }),

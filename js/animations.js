@@ -1525,6 +1525,10 @@ function playFx(f) {
       case "claim":
         ascendFx(f);
         break;
+      case "trapgo":
+        startFx("Jester's Trap");
+        for (const c of ["w", "b"]) setTimeout(() => pulseFig(c, "joker"), 3000);
+        break;
       case "chaos":
         startFx("Chaos mode");
         for (const c of ["w", "b"]) KEYS.forEach((d, i) => setTimeout(() => pulseFig(c, d), 3000 + i * 120));
