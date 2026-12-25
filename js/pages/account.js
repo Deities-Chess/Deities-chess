@@ -51,8 +51,10 @@ function pageRender() {
   if (st === "in") {
     const p = acct.prof;
     $("#a-prof").innerHTML =
-      `<div class="arat"><small>Rating</small><b>${p.rating}</b></div><div><b class="aname">${hx(p.username)}</b><div class="note">${p.games} rated game${p.games === 1 ? "" : "s"} · ${p.wins} won · ${p.losses} lost · ${p.draws} drawn</div><div class="note">${hx(acct.sess.user.email || "")}</div></div>`;
+      `<div class="arat"><small>Rating</small><b>${p.rating}</b></div><div><b class="aname">${hx(p.username)}</b>${myTitle() ? `<div class="atitle">${TITLES[myTitle()].i} ${hx(TITLES[myTitle()].n)}</div>` : ""}<div class="note">${p.games} rated game${p.games === 1 ? "" : "s"} · ${p.wins} won · ${p.losses} lost · ${p.draws} drawn</div><div class="note">${hx(acct.sess.user.email || "")}</div></div>`;
     $("#a-fav-in").innerHTML = favHTML(p.fav);
+    $("#a-titles").innerHTML = titlesHTML();
+    wireTitles($("#a-titles"));
   }
   document.querySelectorAll(".favb").forEach(
     (b) =>

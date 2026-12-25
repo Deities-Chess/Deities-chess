@@ -604,3 +604,858 @@
   overflow: hidden;
   opacity: 0.96;
 }
+
+/* ---------- the Assassin: a black swoosh over the whole screen ---------- */
+.asfx {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+}
+.assw {
+  position: absolute;
+  left: -60vw;
+  width: 220vw;
+  height: 140vh;
+  top: -20vh;
+  background:
+    radial-gradient(60% 50% at 50% 50%, #0a0508 60%, #0a050800 100%),
+    linear-gradient(180deg, #0a050800, #0a0508 30%, #0a0508 70%, #0a050800);
+  transform: translateX(-120%) rotate(-14deg) skewX(-18deg);
+  animation: asSweep 1.55s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+.assw.a2 {
+  height: 60vh;
+  top: 40vh;
+  background: linear-gradient(180deg, #2a061200, #3a0816 40%, #12040a 60%, #2a061200);
+  animation-delay: 0.06s;
+  opacity: 0.9;
+}
+@keyframes asSweep {
+  0% {
+    transform: translateX(-120%) rotate(-14deg) skewX(-18deg);
+  }
+  28% {
+    transform: translateX(0) rotate(-14deg) skewX(-18deg);
+  }
+  74% {
+    transform: translateX(0) rotate(-14deg) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(125%) rotate(-14deg) skewX(-18deg);
+  }
+}
+.aseye {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 340px);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  filter: drop-shadow(0 0 24px #ff2a44aa);
+  animation: asEye 1.55s ease forwards;
+}
+.aseye svg {
+  display: block;
+  width: 100%;
+}
+/* the eye opens, blinks once, and is gone with the darkness */
+@keyframes asEye {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleY(0.05);
+  }
+  34% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  46% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  51% {
+    transform: translate(-50%, -50%) scaleY(0.06);
+  }
+  57% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleY(0.05);
+  }
+}
+/* the cut: a red line slicing through the dark as steel rings */
+.ascut {
+  position: absolute;
+  left: -10vw;
+  top: 50%;
+  width: 120vw;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ff2a4400, #fff 50%, #ff2a4400);
+  box-shadow:
+    0 0 18px #ff2a44,
+    0 0 4px #fff;
+  transform: rotate(-14deg) scaleX(0);
+  opacity: 0;
+  animation: asCut 1.55s ease forwards;
+}
+@keyframes asCut {
+  0%,
+  58% {
+    transform: rotate(-14deg) scaleX(0);
+    opacity: 0;
+  }
+  64% {
+    transform: rotate(-14deg) scaleX(1);
+    opacity: 1;
+  }
+  76%,
+  100% {
+    transform: rotate(-14deg) scaleX(1);
+    opacity: 0;
+  }
+}
+.astag {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(16vw, 120px));
+  transform: translateX(-50%);
+  font: 800 clamp(20px, 4vw, 34px) / 1 var(--tf);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ff5a6e;
+  text-shadow: 0 0 14px #ff2a44;
+  white-space: nowrap;
+  opacity: 0;
+  animation: asTag 1.55s ease forwards;
+}
+@keyframes asTag {
+  0%,
+  30% {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+  42%,
+  70% {
+    opacity: 1;
+    letter-spacing: 0.3em;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+.asfx.rm .assw,
+.asfx.rm .aseye,
+.asfx.rm .ascut,
+.asfx.rm .astag {
+  animation-duration: 0.8s;
+}
+
+/* ---------- game modes in the draft ---------- */
+.gmodes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  margin: 4px auto 0;
+  max-width: 760px;
+}
+.gmodes > .note {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.gmode {
+  display: grid;
+  gap: 2px;
+  max-width: 340px;
+  flex: 1 1 240px;
+  padding: 8px 12px 8px 36px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+.gmode::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 2px solid var(--mute);
+  box-sizing: border-box;
+}
+.gmode b {
+  font: 700 15px/1.2 var(--tf);
+}
+.gmode small {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.gmode.on {
+  border-color: #7b3fc4;
+  background: color-mix(in srgb, #7b3fc4 12%, var(--card));
+}
+.gmode[data-mode="ghost"].on {
+  border-color: #6f7fa8;
+  background: color-mix(in srgb, #6f7fa8 14%, var(--card));
+}
+.gmode.on::before {
+  border-color: currentColor;
+  background: currentColor;
+  box-shadow: inset 0 0 0 3px var(--card);
+}
+.gmode:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.gmode:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+@media (max-width: 560px) {
+  .gmode small {
+    display: none;
+  }
+  .gmode {
+    flex-basis: 140px;
+  }
+}
+.ghostr .ghi {
+  width: 18px;
+  text-align: center;
+  color: #6f7fa8;
+  text-shadow: 0 0 6px #c8d6ff;
+}
+.udsi.jst svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- the Jester as an opponent ---------- */
+.jhead {
+  flex: none;
+  width: 96px;
+  height: 116px;
+  filter: drop-shadow(0 8px 16px #7b3fc455);
+  animation: jBob 2.4s ease-in-out infinite;
+}
+.jhead svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes jBob {
+  50% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+}
+.btn.pri.udbtn.jbtn,
+.udbtn.jbtn {
+  background: linear-gradient(135deg, #4a1f86, #7b3fc4 55%, #d63a76) !important;
+  border-color: #b98cff !important;
+  color: #fff !important;
+}
+.udfx.jfx .udrays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #7b3fc455 0 10deg,
+    #ffd65a33 10deg 20deg,
+    #d63a7644 20deg 30deg
+  );
+}
+.udfx.jfx .udeye svg {
+  filter: drop-shadow(0 0 30px #b98cff);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jhead {
+    animation: none;
+  }
+}
+
+/* ---------- achievements and titles ---------- */
+.achp {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.achh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.achh h3 {
+  margin: 0;
+  font: 700 20px/1.2 var(--tf);
+}
+.achs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.ach {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 92%, var(--ink));
+  color: var(--mute);
+  font: inherit;
+  cursor: default;
+}
+.ach .achi {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 17px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.ach b {
+  font: 700 14px/1.2 var(--tf);
+}
+.ach small {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.ach.got {
+  cursor: pointer;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--card), color-mix(in srgb, var(--card) 85%, var(--col, var(--gold)))) padding-box,
+    linear-gradient(135deg, #fff3b0, var(--col, #e0a81c), #8a5a0a) border-box;
+  border-color: transparent;
+}
+.ach.got .achi {
+  filter: none;
+  opacity: 1;
+  background: radial-gradient(circle, #fff6d8, color-mix(in srgb, var(--col, var(--gold)) 55%, #fff));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--col, var(--gold)) 70%, transparent);
+}
+.ach.got:hover {
+  transform: translateY(-1px);
+}
+.ach.cur {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.achc {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: #2a1a06;
+  font: 700 10px/1.4 var(--ui);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.achx {
+  margin-top: 10px;
+}
+.atitle {
+  font: italic 600 14px/1.3 var(--tf);
+  color: var(--gold);
+}
+.achtoast {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2a0f1a, #5c1622);
+  border: 1px solid #e0a81c;
+  color: #fff3d6;
+  text-decoration: none;
+  box-shadow: 0 16px 40px -12px #000c;
+  transform: translateX(-50%);
+  animation: achIn 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+  transition:
+    opacity 0.6s,
+    transform 0.6s;
+}
+.achtoast.out {
+  opacity: 0;
+  transform: translate(-50%, -30px);
+}
+.achtoast .achi {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 20px;
+  background: radial-gradient(circle, #fff6d8, #f2c230);
+}
+.achtoast small {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd27a;
+}
+.achtoast b {
+  font: 700 17px/1.2 var(--tf);
+}
+@keyframes achIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40px) scale(0.8);
+  }
+}
+
+/* ---------- the theme picker ---------- */
+.mo.wide:has(.thp) {
+  max-width: 760px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%),
+    var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.mo.wide:has(.thp) #mt {
+  text-align: center;
+  font: 800 26px/1.1 var(--tf);
+  letter-spacing: 0.06em;
+}
+.thp {
+  display: grid;
+  gap: 14px;
+}
+.thhero {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--trim);
+  box-shadow: 0 18px 40px -22px #000d;
+}
+.thhb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 150px;
+  padding: 18px 20px;
+  overflow: hidden;
+}
+.thhb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, #ffffff30 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: thSheen 4.5s ease-in-out infinite;
+}
+@keyframes thSheen {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.thhf {
+  flex: none;
+  width: 96px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 14px #0007);
+  animation: jBob 3.2s ease-in-out infinite;
+}
+.thhf .fg,
+.thhf svg {
+  width: 100%;
+  height: 100%;
+}
+.thht {
+  display: grid;
+  gap: 3px;
+  position: relative;
+  z-index: 1;
+}
+.thht small {
+  font: 700 10.5px/1 var(--ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.thht b {
+  font-size: clamp(24px, 4.4vw, 34px);
+  line-height: 1.05;
+}
+.thht span {
+  font: 400 14px/1.45 var(--ui);
+  opacity: 0.88;
+  max-width: 420px;
+}
+.thhm {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border-top: 3px solid;
+}
+.thhm > span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.6;
+  font-size: clamp(16px, 3vw, 24px);
+}
+.thhs {
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--card) 92%, var(--ink));
+  min-height: 46px;
+  align-items: center;
+}
+.thon {
+  font: 700 14px/1 var(--ui);
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+.thlk {
+  font-size: 13.5px;
+  color: var(--mute);
+  text-align: center;
+}
+.thhero.lock .thhb {
+  filter: saturate(0.45) brightness(0.8);
+}
+.thtabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.thtabs button {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mute);
+  font: 700 13px/1 var(--ui);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.thtabs button small {
+  opacity: 0.7;
+  font-weight: 600;
+}
+.thtabs button[aria-selected="true"] {
+  color: var(--onpri, #fff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 85%, #fff), var(--gold));
+  border-color: var(--gold);
+  color: #2a1a06;
+}
+.thgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+.thtile {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.thsw {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 3px solid;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow:
+    0 8px 18px -8px #000c,
+    inset 0 0 0 2px #ffffff33;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+}
+.thsw .fg,
+.thsw svg {
+  width: 56px;
+  height: 64px;
+}
+.thtile:hover .thsw,
+.thtile:focus-visible .thsw {
+  transform: translateY(-3px) scale(1.06);
+}
+.thtile.foc .thsw {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 6px var(--gold),
+    0 10px 22px -8px #000c;
+}
+.thtile b {
+  font: 700 12.5px/1.2 var(--tf);
+  text-align: center;
+}
+.thtile.lock .thsw {
+  filter: grayscale(0.75) brightness(0.7);
+}
+.thtile.lock b {
+  color: var(--mute);
+}
+.thl,
+.thc {
+  position: absolute;
+  inset: auto 0 6px;
+  font-style: normal;
+  font-size: 15px;
+  text-align: center;
+}
+.thc {
+  inset: 4px 4px auto auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #2a1a06;
+  font: 800 13px/22px var(--ui);
+}
+.thbk {
+  width: 44px;
+  height: 52px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #5a1220 0 46%, #3a0810 46% 54%, #5a1220 54%);
+  box-shadow:
+    inset 0 0 0 2px #e0a81c,
+    0 6px 12px #0008;
+}
+.thhf .thbk {
+  width: 76px;
+  height: 92px;
+}
+@media (max-width: 520px) {
+  .thhb {
+    min-height: 0;
+    padding: 14px;
+  }
+  .thhf {
+    width: 64px;
+    height: 78px;
+  }
+  .thgrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .thsw {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+/* ---------- a theme is unlocked ---------- */
+.thunl {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 42%, #000a, #000e);
+  animation: bkFade 0.4s ease;
+  overflow: hidden;
+  transition: opacity 0.4s;
+}
+.thunl.out {
+  opacity: 0;
+}
+.thurays {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 240vmax;
+  height: 240vmax;
+  margin: -120vmax 0 0 -120vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--trim) 40%, transparent) 0 6deg,
+    transparent 6deg 18deg
+  );
+  mask: radial-gradient(circle, #000 0, transparent 45%);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 45%);
+  opacity: 0;
+  animation:
+    thuRays 1s 0.85s forwards,
+    udspin 30s linear infinite;
+}
+@keyframes thuRays {
+  to {
+    opacity: 1;
+  }
+}
+.thuin {
+  position: relative;
+  text-align: center;
+  color: #fff6e4;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 440px;
+}
+.thuseal {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  margin-bottom: 10px;
+}
+.thuf {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--trim);
+  box-shadow:
+    0 0 60px var(--trim),
+    inset 0 0 0 3px #ffffff40;
+  transform: scale(0.3);
+  opacity: 0;
+  animation: thuPop 0.8s 0.8s cubic-bezier(0.2, 0.8, 0.3, 1.4) forwards;
+}
+.thuf .fg,
+.thuf svg {
+  width: 120px;
+  height: 140px;
+}
+@keyframes thuPop {
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* the wax seal: two halves that break apart */
+.thuseal .h {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 2;
+  background: radial-gradient(circle at 100% 50%, #b3172b, #6a0a16 70%);
+  animation: thuBreak 0.7s 0.55s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+}
+.thuseal .h.l {
+  left: 0;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  --dx: -140px;
+  --r: -30deg;
+}
+.thuseal .h.r {
+  right: 0;
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+  background: radial-gradient(circle at 0% 50%, #b3172b, #6a0a16 70%);
+  --dx: 140px;
+  --r: 30deg;
+}
+.thuseal .h::after {
+  content: "";
+  position: absolute;
+  inset: 36% 0;
+  border: 3px solid #e0a81c88;
+  border-radius: inherit;
+}
+@keyframes thuBreak {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(calc(var(--dx) * -0.03)) rotate(calc(var(--r) * -0.1));
+  }
+  100% {
+    transform: translate(var(--dx), 60px) rotate(var(--r));
+    opacity: 0;
+  }
+}
+.thuin small {
+  font: 700 12px/1 var(--ui);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--trim);
+  opacity: 0;
+  animation: thuText 0.6s 1.2s forwards;
+}
+.thuin h2 {
+  margin: 0;
+  font-size: clamp(32px, 7vw, 50px);
+  line-height: 1.05;
+  opacity: 0;
+  animation: thuText 0.6s 1.35s forwards;
+  text-shadow: 0 4px 24px var(--trim);
+}
+.thuin p {
+  margin: 0 0 8px;
+  color: #e8dccb;
+  opacity: 0;
+  animation: thuText 0.6s 1.5s forwards;
+}
+.thuin .btns {
+  opacity: 0;
+  animation: thuText 0.6s 1.7s forwards;
+}
+@keyframes thuText {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.thunl.rm *,
+.thunl.rm {
+  animation-duration: 0.01s !important;
+  animation-delay: 0s !important;
+}
+.thk {
+  font-size: 40px;
+  line-height: 1;
+}
+.thhf .thk {
+  font-size: 84px;
+}
+body:has(#ov:not([hidden])) .lgo,
+body:has(#ov:not([hidden])) .ldots,
+body:has(#thunl) .lgo,
+body:has(#thunl) .ldots {
+  visibility: hidden;
+}

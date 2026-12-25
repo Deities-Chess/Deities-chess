@@ -154,7 +154,7 @@ function genTry(d, rnd, lv) {
       jk = put("w", "p", kr + 2, jf);
       if (jk === false) return null;
       if (rnd() < 0.5) put("b", pk(["p", "n", "b", "r"]), kr + 2, lf);
-      // something of White's guards the landing square, so the king can't just take the Joker
+      // something of White's guards the landing square, so the king can't just take the Jester
       for (let k = 0; k < 8; k++) {
         const t = pk(["n", "b", "r"]),
           lr = kr + 1;
@@ -327,9 +327,9 @@ const GTXT = {
     hint: (s) => `Which black pawn could the queen on ${s.f} seduce?`,
   },
   joker: {
-    t: "The Joker’s move",
+    t: "The Jester’s move",
     goal: "White to move and mate in one, with a deity power.",
-    text: "<p>Your Joker (gold badge) may strike sideways or step one square diagonally forward.</p>",
+    text: "<p>Your Jester (gold badge) may strike sideways or step one square diagonally forward.</p>",
     hint: (s) => `It is the pawn on ${s.f}.`,
   },
   martyr: {

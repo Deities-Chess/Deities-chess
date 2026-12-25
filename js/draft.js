@@ -115,11 +115,13 @@ function draftHTML() {
       ${netLine}
     </div>
     <div class="arc" role="group" aria-label="Deity cards">${cards}</div>
+    ${S.step === 0 ? modesHTML(mine && canAct() && (!net || net.me === "w") && !(S.bot && S.bot.c === "w")) : ""}
     ${S.step === 0 ? `<div class="draftopts"><div class="chaos"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><span class="note">Skip the draft: both players get all six deities.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div></div>` : ""}
     <div class="dhint" aria-live="polite">${hint}</div>
   </div>`;
 }
 function wireDraft() {
+  document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
   const xb = document.getElementById("dexp");
   if (xb)
     xb.onclick = () => {
@@ -182,4 +184,13 @@ function wireDraft() {
       draftPick(d);
     };
   });
+}
+
+// game mode switches, shown above the cards before the first pick
+function modesHTML(can) {
+  const M = S.modes || {};
+  return `<div class="gmodes" role="group" aria-label="Game modes"><span class="note">Game modes</span>${MODES.map(
+    ([k, n, t]) =>
+      `<button class="gmode${M[k] ? " on" : ""}" data-mode="${k}" type="button" aria-pressed="${!!M[k]}" ${can && !(k === "trap" && S.bot && S.bot.who === "jester") ? "" : "disabled"} title="${t}"><b>${n}</b><small>${t}</small></button>`,
+  ).join("")}</div>`;
 }

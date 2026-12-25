@@ -46,7 +46,7 @@ const ELN = (e) =>
                 : "Superhuman";
 const botElo = (b) => (b ? (b.elo ?? lvToElo(b.lvl)) : 1500);
 const botE = () => eloCfg(botElo(S.bot));
-let botCfg = { me: "w", elo: 1500, chaos: false };
+let botCfg = { me: "w", elo: 1500, chaos: false, who: "ud", ghost: false, trap: false };
 try {
   const v = JSON.parse(localStorage.getItem("dc-bot") || "null");
   if (v && typeof v === "object")
@@ -60,6 +60,9 @@ try {
           ) / 100,
         ) * 100,
       chaos: !!v.chaos,
+      who: v.who === "jester" ? "jester" : "ud",
+      ghost: !!v.ghost,
+      trap: !!v.trap,
     };
 } catch (e) {}
 const LVN = (l) =>
@@ -245,7 +248,7 @@ const gauss = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 // What the opponent could win next move with a deity power that ordinary chess (and so Stockfish) cannot see,
-// minus what we could take back. A hidden Joker is not known to the bot, so it is ignored, like a human would have to.
+// minus what we could take back. A hidden Jester is not known to the bot, so it is ignored, like a human would have to.
 const ABIL = ["cupid", "assassin", "horse", "joker", "intercept"];
 function deityRisk(T, c, all) {
   const o = opp(c);
@@ -369,13 +372,17 @@ async function botVal(T, c, w) {
 }
 // draft: stronger powers first; weaker bots choose more loosely
 const DSTR = { cupid: 5, assassin: 5, joker: 4.2, martyr: 3.4, horse: 2.6, escort: 2.2 };
+// in Jester's Trap the Jester cannot be killed, so it is worth drafting higher
+const dstr = (d) => (d === "joker" && S.modes && S.modes.trap ? 5.4 : DSTR[d]);
 function botDraft(c) {
+  // the Jester always brings his own deity to the table
+  if (S.bot && S.bot.who === "jester" && !S.dei[c].includes("joker") && eligible(c, "joker")) return "joker";
   const ok = KEYS.filter((d) => eligible(c, d)),
     sd = 0.3 + (20 - botE().f) * 0.12;
   let best = ok[0],
     bv = -1e9;
   for (const d of ok) {
-    const v = DSTR[d] + gauss() * sd;
+    const v = dstr(d) + gauss() * sd;
     if (v > bv) {
       bv = v;
       best = d;
@@ -456,8 +463,34 @@ async function botThink() {
       0,
     ) + (m.type === "cupid" ? 100 : 0);
   let sp = moves.filter(
-    (m) => !isNorm(m) && !(m.type === "assassin" && !S.board[m.to]) && !(m.type === "escort" && !inCheck()),
+    (m) =>
+      !isNorm(m) &&
+      m.type !== "ghost" &&
+      !(m.type === "assassin" && !S.board[m.to]) &&
+      !(m.type === "escort" && !inCheck()),
   );
+  // Ghost Escort: in check, try the glides to the best-sheltered squares; otherwise keep them for later
+  if (inCheck()) {
+    const shelter = (q) => {
+      let v = 0;
+      for (let a = -1; a <= 1; a++)
+        for (let b = -1; b <= 1; b++) {
+          const r = R(q) + a,
+            f = F(q) + b;
+          if ((a || b) && inB(r, f)) {
+            const x = S.board[I(r, f)];
+            if (x && x.c === c) v++;
+          }
+        }
+      return v;
+    };
+    sp = sp.concat(
+      moves
+        .filter((m) => m.type === "ghost")
+        .sort((a, b) => shelter(b.to) - shelter(a.to))
+        .slice(0, 4),
+    );
+  }
   sp.sort((a, b) => gain(b) - gain(a));
   sp = sp.slice(0, 6);
   const armed = (m) => {
@@ -646,7 +679,13 @@ function startBot() {
   botStop();
   const me = botCfg.me === "r" ? (Math.random() < 0.5 ? "w" : "b") : botCfg.me;
   S = fresh();
-  S.bot = { c: opp(me), lvl: eloCfg(botCfg.elo).lv, elo: botCfg.elo };
+  S.bot = {
+    c: opp(me),
+    lvl: eloCfg(botCfg.elo).lv,
+    elo: botCfg.elo,
+    who: botCfg.who === "jester" ? "jester" : "ud",
+  };
+  S.modes = { trap: S.bot.who === "jester" || !!botCfg.trap, ghost: !!botCfg.ghost };
   flip = me === "b";
   lastFx = null;
   if (botCfg.chaos) {
@@ -670,7 +709,7 @@ function stopBot() {
 }
 function botHTML() {
   if (S.bot)
-    return `<div class="pl on bot"><h3 style="margin-bottom:4px">Facing the Ultimate Deity · ${botElo(S.bot)} Elo (${ELN(botElo(S.bot))})</h3>
+    return `<div class="pl on bot"><h3 style="margin-bottom:4px">Facing ${botName()} · ${botElo(S.bot)} Elo (${ELN(botElo(S.bot))})</h3>
     <div class="note" style="margin-bottom:8px">You play ${CN[opp(S.bot.c)]}. It plays at the level you chose and plans around the deity powers.</div>
     <div class="btns"><button class="btn" id="botnew">New game, same settings</button><button class="btn" id="botoff">Back to two players</button></div></div>`;
   const seg = (k, opts) =>
@@ -702,7 +741,7 @@ function wireBot() {
     (b) =>
       (b.onclick = () => {
         const k = b.dataset.k;
-        botCfg[k] = k === "chaos" ? b.dataset.v === "true" : b.dataset.v;
+        botCfg[k] = ["chaos", "trap", "ghost"].includes(k) ? b.dataset.v === "true" : b.dataset.v;
         saveBot();
         render();
       }),
@@ -720,12 +759,13 @@ function wireBot() {
   const n = $("#botnew");
   if (n)
     n.onclick = () =>
-      modal("Start a new game against the Ultimate Deity? The current game is lost.", [
+      modal(`Start a new game against ${botName()}? The current game is lost.`, [
         [
           "Yes, new game",
           () => {
             botCfg.elo = botElo(S.bot);
             botCfg.me = opp(S.bot.c);
+            botCfg.who = S.bot.who || "ud";
             startBot();
           },
         ],

@@ -1,7 +1,7 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "1.5.2";
+const APPV = "1.6";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
@@ -103,6 +103,7 @@ function again() {
   if (S.bot) {
     botCfg.elo = botElo(S.bot);
     botCfg.me = opp(S.bot.c);
+    botCfg.who = S.bot.who || "ud";
     saveBot();
     startBot();
   } else {
@@ -120,6 +121,7 @@ function aiStart() {
   setTimeout(() => go("play", "?new=bot"), RM ? 1100 : 2300);
 }
 function botSetupHTML() {
+  const J = botCfg.who === "jester";
   const seg = (k, opts) =>
     `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(botCfg[k]) === String(v)}">${l}</button>`).join("")}</div>`;
   return `<div class="pl bot"><div class="note">Your colour</div>${seg("me", [
@@ -131,11 +133,22 @@ function botSetupHTML() {
       ["false", "Normal draft"],
       ["true", "Chaos mode"],
     ])}
+    <div class="note">Game modes</div>${
+      J
+        ? '<div class="note" style="font-size:12px;margin:-4px 0 4px">The Jester always plays Jester\'s Trap.</div>'
+        : seg("trap", [
+            ["false", "Classic"],
+            ["true", "Jester's Trap"],
+          ])
+    }${seg("ghost", [
+      ["false", "No Ghost Escort"],
+      ["true", "Ghost Escort"],
+    ])}
     <div class="note">Clock</div><div class="seg" role="group">${TCS.map(([v, l]) => `<button data-tc="${v}" aria-pressed="${clkPref === v}">${l}</button>`).join("")}</div>
-    <label for="lvl" class="note" style="min-height:0">Strength of the Ultimate Deity: <b id="lvlv" style="color:var(--ink)">${botCfg.elo} Elo · ${ELN(botCfg.elo)}</b></label>
+    <label for="lvl" class="note" style="min-height:0">Strength of ${J ? "the Jester" : "the Ultimate Deity"}: <b id="lvlv" style="color:var(--ink)">${botCfg.elo} Elo · ${ELN(botCfg.elo)}</b></label>
     <input type="range" id="lvl" min="500" max="3500" step="100" value="${botCfg.elo}" aria-valuetext="${botCfg.elo} Elo">
     <div class="lv"><span>500 · beginner</span><span>3500 · superhuman</span></div><div class="note" style="font-size:12px">Elo is an estimate for ordinary chess; deity powers aren't part of it.</div>
-    <div class="btns" style="margin-top:10px"><button class="btn pri udbtn" id="udgo">Challenge the Ultimate Deity</button></div></div>`;
+    <div class="btns" style="margin-top:10px"><button class="btn pri udbtn${J ? " jbtn" : ""}" id="udgo">${J ? "Challenge the Jester" : "Challenge the Ultimate Deity"}</button></div></div>`;
 }
 // A link inside the page header: during an online game, ask before leaving it
 function guardLinks() {

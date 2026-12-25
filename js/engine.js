@@ -242,6 +242,14 @@ function gen(S, c) {
             M.push({ from: i, to: I(r, kt), type: "castle", rf: I(r, rf), rt: I(r, rt) });
         }
       }
+      // Ghost Escort mode: once one of your rooks has fallen, three times a game the king may move to any empty
+      // square on the board (but not onto the far rank, which would unlock the third deity at once)
+      if (S.modes && S.modes.ghost && S.rookDead && S.rookDead[c] && S.ghost && S.ghost[c] > 0) {
+        const far = c === "w" ? 0 : 7;
+        for (let s = 0; s < 64; s++)
+          if (!B[s] && R(s) !== far && Math.max(Math.abs(R(s) - r), Math.abs(F(s) - f)) > 1)
+            M.push({ from: i, to: s, type: "ghost" });
+      }
       if (has(S, c, "escort") && !pw.escort)
         for (const [a, b] of RK) {
           let rr = r + a,
@@ -294,6 +302,7 @@ function apply(S0, m, promo) {
     t.moved = true;
     pw.cupid = true;
     info.conv = m.to;
+    info.convd = { ...t, c: opp(c) };
     S.cap[c].push({ t: "p", h: "c" });
   } else {
     const caps = [];
@@ -345,6 +354,7 @@ function apply(S0, m, promo) {
       info.recharged = true;
     }
     if (m.type === "escort") pw.escort = true;
+    if (m.type === "ghost") S.ghost[c]--;
     if (m.type === "intercept") pw.cshield = true;
     if (m.type === "joker" || m.type === "jstep") {
       pw.joker.left--;
@@ -391,6 +401,30 @@ function apply(S0, m, promo) {
         info.hsAct = { c: v.c, from: v.sq, to: ks.length ? ks[0] : null };
       }
     }
+  }
+  // fallen rooks open the Ghost Escort; in Jester's Trap a Jester that is taken (or seduced) slips into another pawn
+  {
+    const lost = info.victims.slice();
+    if (info.martyr) lost.push({ ...info.martyr, sq: m.to });
+    if (info.convd) lost.push({ ...info.convd, sq: m.to });
+    if (S.modes && S.modes.ghost) for (const v of lost) if (v.t === "r") S.rookDead[v.c] = true;
+    if (S.modes && S.modes.trap)
+      for (const v of lost) {
+        const jp = S.pw[v.c].joker;
+        if (!has(S, v.c, "joker") || jp.id == null || v.id !== jp.id) continue;
+        const cand = [];
+        B.forEach((x, i) => {
+          if (x && x.c === v.c && x.t === "p" && !x.conv && x.id !== v.id) cand.push(i);
+        });
+        if (!cand.length) break;
+        // the same game and move always give the same pawn, so every screen agrees
+        let h = 7;
+        for (const ch of String(S.gid) + ":" + S.moveNo + ":" + v.sq) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        const to = cand[h % cand.length];
+        jp.id = B[to].id;
+        jp.rev = false;
+        info.jtrap = { c: v.c, from: v.sq, to };
+      }
   }
   for (const col of ["w", "b"]) {
     const k = kingSq(B, col);

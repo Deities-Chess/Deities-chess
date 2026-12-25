@@ -47,8 +47,12 @@ function vWho(R, c, cap) {
   if (c === me) return cap ? "You" : "you";
   return R.g.mode === "bot"
     ? cap
-      ? "The Ultimate Deity"
-      : "the Ultimate Deity"
+      ? R.g.who === "jester"
+        ? "The Jester"
+        : "The Ultimate Deity"
+      : R.g.who === "jester"
+        ? "the Jester"
+        : "the Ultimate Deity"
     : cap
       ? "Your opponent"
       : "your opponent";
@@ -68,8 +72,8 @@ function vMove(R, i) {
     cupid: `fired Cupid's arrow from ${NAME(mv.f)}`,
     intercept: `let Cupid guard the queen`,
     horse: `swung the Horse Smith's hammer, the knight landing on ${NAME(mv.t)}`,
-    joker: `let the Joker strike on ${NAME(mv.t)}`,
-    jstep: `stepped the Joker to ${NAME(mv.t)}`,
+    joker: `let the Jester strike on ${NAME(mv.t)}`,
+    jstep: `stepped the Jester to ${NAME(mv.t)}`,
     escort: `rode the king to ${NAME(mv.t)} with the Royal Escort`,
     castle: `castled`,
   };
@@ -156,7 +160,7 @@ function valerieSays(R, i, C) {
         parts.push(
           /White wins|Black wins/.test(res) &&
             new RegExp((me === "w" ? "White" : "Black") + " wins").test(res)
-            ? "You beat the Ultimate Deity! Well played."
+            ? `You beat ${R.g.who === "jester" ? "the Jester" : "the Ultimate Deity"}! Well played.`
             : /draw|Draw|Stalemate/.test(res)
               ? "A draw against the Deity himself. That is no small thing."
               : "He won this time, but I saw where you can beat him. Step through the moves with me.",
@@ -263,9 +267,10 @@ const UDL = {
     cupid: "Cupid's arrow! Your pawn loves ME now.",
     intercept: "Cupid shields my queen. Try harder.",
     horse: "The Horse Smith's hammer falls!",
-    joker: "The Joker laughs last!",
-    jstep: "Where is my Joker going? You'll see.",
+    joker: "The Jester laughs last!",
+    jstep: "Where is my Jester going? You'll see.",
     escort: "My king rides where he pleases.",
+    ghost: "My king walks through walls!",
     claim: "A third deity answers my call!",
   },
   lose: [
@@ -288,6 +293,49 @@ const UDL = {
   loss: ["Impossible... how did a mortal do this?!", "This... cannot be. I will have my revenge."],
   draw: ["A draw. You live... for now."],
 };
+// the Jester's own lines, when you challenge the Jester
+const JSL = {
+  start: [
+    "Welcome, welcome! Come and play in my little trap.",
+    "Ha-ha! Catch me if you can. You can't.",
+    "Step right up! Every Jester you take is only a mask.",
+  ],
+  take: ["Tee-hee! Your {p} fell for it!", "Oops! Was that your {p}?", "A {p}! How delightful!"],
+  takeBig: ["Your {p}! What a jolly trick!", "Ha-ha-HA! Your {p} is mine!"],
+  check: ["Knock knock! Who's there? Check!", "Peekaboo, little king!", "Run, run, your majesty!"],
+  power: {
+    joker: "Surprise! The Jester strikes!",
+    jstep: "Hop, skip and a jump!",
+    assassin: "My Assassin tells the best jokes. Deadly ones.",
+    cupid: "Your pawn has fallen in love with my act!",
+    intercept: "A shield of feathers! Ha!",
+    horse: "Clang! Clang! The hammer joins the show!",
+    escort: "The king takes a little stroll!",
+    ghost: "Now you see my king, now you don't!",
+    claim: "Another friend joins the circus!",
+  },
+  lose: ["My {p}! Rude!", "Hey! That {p} was my favourite!", "You took my {p}? No more jokes for you."],
+  loseSmall: ["Take it, take it. Plenty more where that came from.", "A {p}? I wasn't using it anyway."],
+  gotCheck: ["Ooh, tickles!", "Check? How rude!"],
+  theirPower: ["Show-off!", "Not bad... for an amateur clown.", "Ha! I've seen better tricks."],
+  sac: "A knight thrown away on purpose? Now THAT is comedy!",
+  trapMe: [
+    "Ha! You caught nothing but a mask!",
+    "Missed me! I'm somewhere else now.",
+    "Poof! Guess where I went.",
+  ],
+  trapYou: ["Oh, it slipped away? Sneaky!", "Your Jester ran off! I'll find it."],
+  quiet: [
+    "La-la-la...",
+    "Tick, tock.",
+    "Which pawn am I? Hmm?",
+    "Don't look so serious!",
+    "Is it my turn yet?",
+  ],
+  win: ["Curtain call! The Jester wins!", "Checkmate! What a show! Same time tomorrow?"],
+  loss: ["Wha-? Not funny. Not funny at all!", "You... beat the Jester? I'll get you next show!"],
+  draw: ["A draw! Nobody laughs. How boring."],
+};
 let udN = 0,
   udQuiet = 0,
   udHide = 0;
@@ -297,28 +345,30 @@ function udLine(f) {
     mine = f.c === me,
     pn = (t) => VPN[t] || "piece";
   const big = (f.victims || []).reduce((a, v) => (VVAL[v.t] > VVAL[a] ? v.t : a), "p");
+  const L = S.bot.who === "jester" ? JSL : UDL;
   const r = (a) => a[Math.floor(Math.random() * a.length)].replace("{p}", pn(big));
-  if (f.k === "start" || f.k === "chaos") return r(UDL.start);
+  if (f.k === "start" || f.k === "chaos") return r(L.start);
   if (f.over || f.k === "end") {
     const res = S.result || "",
       w = new RegExp((me === "w" ? "White" : "Black") + " wins").test(res),
       l = new RegExp((me === "w" ? "Black" : "White") + " wins").test(res);
-    return w ? r(UDL.win) : l ? r(UDL.loss) : r(UDL.draw);
+    return w ? r(L.win) : l ? r(L.loss) : r(L.draw);
   }
   if (["draft", "offer", "jpick"].includes(f.k)) return null;
+  if (f.jtrap && L.trapMe) return r(f.jtrap.c === me ? L.trapMe : L.trapYou);
   if (mine) {
-    if (UDL.power[f.k]) return UDL.power[f.k];
-    if (f.k === "claim") return UDL.power.claim;
-    if (f.captured) return r(VVAL[big] >= 5 ? UDL.takeBig : UDL.take);
-    if (f.check) return r(UDL.check);
-    if (++udQuiet % 5 === 3) return r(UDL.quiet);
+    if (L.power[f.k]) return L.power[f.k];
+    if (f.k === "claim") return L.power.claim;
+    if (f.captured) return r(VVAL[big] >= 5 ? L.takeBig : L.take);
+    if (f.check) return r(L.check);
+    if (++udQuiet % 5 === 3) return r(L.quiet);
     return null;
   }
-  if (f.vsac) return UDL.sac;
-  if (f.check) return r(UDL.gotCheck);
-  if (["assassin", "cupid", "horse", "joker", "jstep", "escort", "claim", "intercept"].includes(f.k))
-    return r(UDL.theirPower);
-  if (f.captured) return r(VVAL[big] >= 5 ? UDL.lose : UDL.loseSmall);
+  if (f.vsac) return L.sac;
+  if (f.check) return r(L.gotCheck);
+  if (["assassin", "cupid", "horse", "joker", "jstep", "escort", "claim", "intercept", "ghost"].includes(f.k))
+    return r(L.theirPower);
+  if (f.captured) return r(VVAL[big] >= 5 ? L.lose : L.loseSmall);
   return null;
 }
 function udSay(text) {
@@ -331,7 +381,7 @@ function udSay(text) {
     el.setAttribute("role", "status");
     document.body.appendChild(el);
   }
-  el.innerHTML = `<span class="udsi">${typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>The Ultimate Deity</small>${hx(text)}</span>`;
+  el.innerHTML = `<span class="udsi${S.bot && S.bot.who === "jester" ? " jst" : ""}">${S.bot && S.bot.who === "jester" ? figSvg("joker") : typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>${BotName()}</small>${hx(text)}</span>`;
   el.classList.remove("on");
   void el.offsetWidth;
   el.classList.add("on");

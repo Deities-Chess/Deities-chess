@@ -1,5 +1,7 @@
 // Deities Chess · Drawing the game
 /* ---------- render ---------- */
+const botName = () => (S.bot && S.bot.who === "jester" ? "the Jester" : "the Ultimate Deity");
+const BotName = () => (S.bot && S.bot.who === "jester" ? "The Jester" : "The Ultimate Deity");
 function statusLine(c) {
   const pw = S.pw[c];
   return {
@@ -27,6 +29,12 @@ function statusLine(c) {
       : '<span class="ok">Ready</span>',
     joker: `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
   };
+}
+// Ghost Escort mode: how many glides the king has left
+function ghostHTML(c) {
+  if (!S.modes || !S.modes.ghost || !S.ghost) return "";
+  const n = S.ghost[c];
+  return `<div class="dr ghostr"><span class="ghi" aria-hidden="true">♔</span><span>Ghost Escort</span><small>${n <= 0 ? "Spent" : S.rookDead && S.rookDead[c] ? `<span class="ok">${n}/3 ready</span>` : `${n}/3 · a rook must fall first`}</small></div>`;
 }
 function spent(c, d) {
   const p = S.pw[c];
@@ -58,7 +66,7 @@ function capHTML(c) {
 }
 function railHTML(c) {
   const me =
-    viewer() === c ? " · you" : S.bot && S.bot.c === c ? ` · the Ultimate Deity · ${botElo(S.bot)} Elo` : "";
+    viewer() === c ? " · you" : S.bot && S.bot.c === c ? ` · ${botName()} · ${botElo(S.bot)} Elo` : "";
   return `<div class="rail${S.dei[c].length > 3 ? " many" : ""}" aria-label="${CN[c]}'s deities"><span class="rn">${CN[c]}${me}${capHTML(c)}</span>${clkHTML(c)}${S.dei[c].length ? S.dei[c].map((d) => `<div class="fig${spent(c, d) ? " spent" : ""}${d === "horse" && !S.pw[c].horse.act ? " sleep" : ""}" data-c="${c}" data-k="${d}" title="${DEI[d].n}${spent(c, d) ? " (spent)" : ""}">${figSvg(d)}<span>${SHORT[d]}</span><i class="pc ${c}">${G(FIGPC[d])}</i></div>`).join("") : '<span class="note">No deities</span>'}</div>`;
 }
 function boardHTML() {
@@ -126,7 +134,7 @@ function boardHTML() {
           has(S, p.c, "joker") &&
           (jk.rev || (viewer() ? p.c === viewer() : peek && S.turn === p.c && S.phase === "play"))
         ) {
-          inner += '<span class="bd j" title="Joker">J</span>';
+          inner += '<span class="bd j" title="Jester">J</span>';
         }
       }
       if (showWarn() && p) {
@@ -180,28 +188,26 @@ function panelHTML() {
   } else if (S.pending && viewer()) {
     const me = S.pending.queue[0] === viewer();
     head = me
-      ? "Choose your Joker"
+      ? "Choose your Jester"
       : S.bot
-        ? "The Ultimate Deity is choosing a Joker"
-        : "Opponent is choosing a Joker";
+        ? `${BotName()} is choosing a Jester`
+        : "Opponent is choosing a Jester";
     sub = me ? "Tap one of your pawns. Your opponent never sees which." : "Waiting…";
   } else if (S.pending) {
     const c = S.pending.queue[0];
-    head = `${CN[c]}: choose your Joker`;
+    head = `${CN[c]}: choose your Jester`;
     sub = `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
   } else if (S.phase === "over") {
     head = S.result;
     sub = net ? "Start a new game to play again." : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
-    head = S.drawOffer
-      ? "The Ultimate Deity is considering your draw offer…"
-      : "The Ultimate Deity is thinking…";
+    head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
     sub =
       (inCheck() ? "Check! · " : "") +
       `${botElo(S.bot)} Elo` +
       (sfFail ? " · engine unavailable, playing simple moves" : "");
   } else if (S.bot && S.drawOffer) {
-    head = "The Ultimate Deity is considering your draw offer…";
+    head = `${BotName()} is considering your draw offer…`;
     sub = `${botElo(S.bot)} Elo`;
   } else {
     head = viewer() ? (S.turn === viewer() ? "Your move" : "Opponent to move") : `${CN[S.turn]} to move`;
@@ -209,8 +215,9 @@ function panelHTML() {
   }
   const pl = (c) => {
     const st = statusLine(c);
-    return `<div class="pl ${S.turn === c && S.phase === "play" ? "on" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` (the Ultimate Deity, ${botElo(S.bot)} Elo)` : " (you)") : net ? (net.me === c ? " (you)" : " (opponent)") : ""}</h3>
+    return `<div class="pl ${S.turn === c && S.phase === "play" ? "on" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` (${botName()}, ${botElo(S.bot)} Elo)` : " (you)") : net ? (net.me === c ? " (you)" : " (opponent)") : ""}</h3>
     ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${DEI[d].n}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
+    ${ghostHTML(c)}
     <div class="third">Third deity: ${S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
   };
   const canClaim =
@@ -223,6 +230,7 @@ function panelHTML() {
     (!net || (net.me === S.turn && canAct()));
   const jk = !viewer() && S.phase === "play" && has(S, S.turn, "joker") && !S.pw[S.turn].joker.rev;
   if (S.chaos && S.phase !== "draft") sub = "Chaos mode" + (sub ? " · " + sub : "");
+  if (modeLabel(S) && S.phase !== "draft") sub = modeLabel(S) + (sub ? " · " + sub : "");
   let offer = "";
   if (S.drawOffer && S.phase === "play") {
     const o = S.drawOffer,
@@ -247,7 +255,7 @@ function panelHTML() {
     ${ico("wrn", warnOn ? "Warnings: on" : "Warnings: off", warnOn, warnOn ? '<path d="M12 3 2 20h20zM12 10v4m0 3v.5"/>' : '<path d="M12 3 2 20h20zM12 10v4m0 3v.5M3 3l18 18"/>')}</div>`;
   const acts = [
     canClaim ? '<button class="btn pri" id="claim">Third deity</button>' : "",
-    jk ? '<button class="btn" id="peek">Hold to see my Joker</button>' : "",
+    jk ? '<button class="btn" id="peek">Hold to see my Jester</button>' : "",
     S.phase === "over" && S.log.some((l) => l.fen)
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
@@ -276,8 +284,9 @@ function panelHTML() {
     <div class="setin">${S.bot ? botHTML() : setupTabs(fresh0)}</div></details>`;
   const pcol = (c) => {
     const st = statusLine(c);
-    return `<div class="pcol${S.turn === c && S.phase === "play" ? " cur" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` · Ultimate Deity ${botElo(S.bot)} Elo` : " · you") : net ? (net.me === c ? " · you" : "") : ""}</h3>
+    return `<div class="pcol${S.turn === c && S.phase === "play" ? " cur" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` · ${BotName().replace(/^The /, "")} ${botElo(S.bot)} Elo` : " · you") : net ? (net.me === c ? " · you" : "") : ""}</h3>
     ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${SHORT[d]}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
+    ${ghostHTML(c)}
     ${S.third[c] === "avail" ? '<div class="third"><b>3rd deity available</b></div>' : ""}</div>`;
   };
   if (S.lesson)
@@ -293,6 +302,10 @@ const on0 = (id, fn) => {
   if (e) e.onclick = fn;
 };
 function render() {
+  if (typeof achCheck === "function") {
+    clearTimeout(render.ach);
+    render.ach = setTimeout(achCheck, 900);
+  }
   const inGame = scr === "game";
   document.body.dataset.screen = scr;
   document.body.classList.toggle("is-online", !!net);

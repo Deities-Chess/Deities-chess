@@ -66,34 +66,34 @@ const TUT = [
   },
   {
     d: "joker",
-    t: "The Joker",
-    goal: "Strike the queen beside your secret Joker on e5.",
+    t: "The Jester",
+    goal: "Strike the queen beside your secret Jester on e5.",
     pcs: "wKg1 wPf2 wPg2 wPh2 wPe5 wPa2 wPb2 bKg8 bPf7 bPg7 bPh7 bQd5 bRa8 bPa7",
     dei: { w: ["joker"] },
     set: (T) => {
       T.pw.w.joker.id = T.board[SQ("e5")].id;
     },
-    text: "<p>At the start you secretly choose one of your pawns as the Joker (J badge, which only you see). Three times it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind it, or simply step one square diagonally forward without capturing. Each use costs one of the three.</p><p>Black’s queen thinks a pawn beside it is harmless.</p>",
+    text: "<p>At the start you secretly choose one of your pawns as the Jester (J badge, which only you see). Three times it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind it, or simply step one square diagonally forward without capturing. Each use costs one of the three.</p><p>Black’s queen thinks a pawn beside it is harmless.</p>",
     sol: [{ f: "e5", t: "d6", k: "joker" }],
-    after: "The queen is gone and the Joker is revealed. It has two uses left: strikes or diagonal steps.",
+    after: "The queen is gone and the Jester is revealed. It has two uses left: strikes or diagonal steps.",
   },
 ];
 const PUZ = [
   {
     id: "p1",
     d: "joker",
-    t: "The Joker’s last laugh",
+    t: "The Jester’s last laugh",
     goal: "White to move and mate in one.",
     pcs: "wKh1 wRg1 wBc4 wPf6 wPa2 wPb2 bKh8 bNg6 bPh7 bRa8 bPa7 bPb7",
     dei: { w: ["joker"] },
     set: (T) => {
       T.pw.w.joker.id = T.board[SQ("f6")].id;
     },
-    text: "<p>Your Joker is the pawn on f6. The black king looks safe behind its knight.</p>",
-    hint: "The knight on g6 stands right beside your Joker.",
+    text: "<p>Your Jester is the pawn on f6. The black king looks safe behind its knight.</p>",
+    hint: "The knight on g6 stands right beside your Jester.",
     sol: [{ f: "f6", t: "g7", k: "joker" }],
     after:
-      "The Joker took the knight and landed on g7 with check. Your rook guards g7 and your bishop covers g8.",
+      "The Jester took the knight and landed on g7 with check. Your rook guards g7 and your bishop covers g8.",
   },
   {
     id: "p2",
@@ -144,11 +144,11 @@ const PUZ = [
     set: (T) => {
       T.pw.w.joker.id = T.board[SQ("f6")].id;
     },
-    text: "<p>Your Joker on f6 has no enemy beside it, but it has another trick.</p>",
-    hint: "The Joker may step one square diagonally forward without capturing.",
+    text: "<p>Your Jester on f6 has no enemy beside it, but it has another trick.</p>",
+    hint: "The Jester may step one square diagonally forward without capturing.",
     sol: [{ f: "f6", t: "g7", k: "jstep" }],
     after:
-      "The Joker stepped to g7 with check. A pawn check can’t be blocked, your rook guards g7 and your bishop covers g8.",
+      "The Jester stepped to g7 with check. A pawn check can’t be blocked, your rook guards g7 and your bishop covers g8.",
   },
   {
     id: "p6",
@@ -216,11 +216,11 @@ const PUZ = [
     pcs: "bKd8 bPc7 wBa6 wPd6 bPe6 wNf6 wRe3 wKd1",
     jk: "d6",
     dei: { w: ["joker"] },
-    text: "<p>Your Joker is the pawn on d6, right in front of the black king.</p>",
-    hint: "There is an enemy pawn beside your Joker.",
+    text: "<p>Your Jester is the pawn on d6, right in front of the black king.</p>",
+    hint: "There is an enemy pawn beside your Jester.",
     sol: [{ f: "d6", t: "e7", k: "joker" }],
     after:
-      "The Joker struck the e6 pawn and landed on e7 with check. Your rook guards it, the knight covers d7 and e8, and the bishop covers c8.",
+      "The Jester struck the e6 pawn and landed on e7 with check. Your rook guards it, the knight covers d7 and e8, and the bishop covers c8.",
   },
 ];
 function puzDone() {
@@ -232,6 +232,7 @@ function puzDone() {
 }
 function mkPos(L) {
   const T = fresh();
+  T.modes = { trap: false, ghost: false };
   T.phase = "play";
   T.step = 4;
   T.clock = null;
@@ -390,6 +391,12 @@ function lessonAfter() {
   Ls.hint = false;
   if (Ls.step >= L.sol.length) {
     Ls.state = "done";
+    if (Ls.kind === "tut")
+      try {
+        const t = JSON.parse(localStorage.getItem("dc-tut") || "{}") || {};
+        t[L.id || S.lesson.i] = true;
+        localStorage.setItem("dc-tut", JSON.stringify(t));
+      } catch (e) {}
     if (Ls.kind === "puz" || Ls.kind === "gen") {
       const d = puzDone();
       if (Ls.kind === "gen") {
@@ -398,6 +405,11 @@ function lessonAfter() {
         const cur = d.lv[L.d] || 1;
         if (!Ls.usedHint && (L.lv || 1) >= cur) d.lv[L.d] = Math.min(GMAX, cur + 1);
         Ls.lvUp = d.lv[L.d] > cur;
+        // the deity's theme is won at level 5: show the unlock after the puzzle's own celebration
+        if (cur < 5 && d.lv[L.d] >= 5 && !allOK()) {
+          const th = DSKINS.find((x) => x.d === L.d);
+          if (th) setTimeout(() => themeUnlockFx(th.k), RM ? 300 : 1600);
+        }
       } else d[L.id] = true;
       try {
         localStorage.setItem("dc-puz", JSON.stringify(d));

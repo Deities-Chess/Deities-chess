@@ -17,17 +17,18 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="css/base.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/board.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/draft.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/dialogs.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/layout.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/deity-themes.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/modern.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/animations.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/pages.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/royal.css?v=1.5.2" />
-    <script src="js/theme-init.js?v=1.5.2"></script>
+    <link rel="stylesheet" href="css/base.css?v=1.6" />
+    <link rel="stylesheet" href="css/board.css?v=1.6" />
+    <link rel="stylesheet" href="css/draft.css?v=1.6" />
+    <link rel="stylesheet" href="css/dialogs.css?v=1.6" />
+    <link rel="stylesheet" href="css/layout.css?v=1.6" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=1.6" />
+    <link rel="stylesheet" href="css/modern.css?v=1.6" />
+    <link rel="stylesheet" href="css/animations.css?v=1.6" />
+    <link rel="stylesheet" href="css/pages.css?v=1.6" />
+    <link rel="stylesheet" href="css/royal.css?v=1.6" />
+    <link rel="stylesheet" href="css/lobby.css?v=1.6" />
+    <script src="js/theme-init.js?v=1.6"></script>
   </head>
   <body data-page="menu">
     <header class="band">
@@ -86,35 +87,110 @@
     </header>
     <div id="netpop" class="netpop" role="dialog" aria-label="Online game" hidden></div>
 
-    <main id="home" class="band home">
-      <div class="in" id="homein">
-        <div class="hero">
-          <div class="crown" id="crown" aria-hidden="true"></div>
-          <h2 class="htitle">Deities Chess</h2>
-          <p class="hdesc">
-            Chess with the powers of the gods. Draft two deities, unlock a third when your king reaches the
-            far rank, and bend the rules of the board.
-          </p>
-          <nav class="menu" aria-label="Main menu">
-            <a class="mbtn cont" id="m-cont" href="play.html" hidden
-              ><b>Continue game</b><small id="m-cont-d"></small
-            ></a>
-            <a class="mbtn" id="m-local" href="play.html?new=local"
-              ><b>Play on this device</b><small>Two players, one screen</small></a
-            >
-            <a class="mbtn" id="m-online" href="online.html"
-              ><b>Play online</b><small>Send a code to a friend</small></a
-            >
-            <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
-              ><span class="udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
-              ><b>Challenge the Ultimate Deity</b><small>The computer, from 500 to 3500 Elo</small></a
-            >
-            <div class="msub">
-              <a id="m-learn" href="puzzles.html">Learn &amp; puzzles</a
-              ><a id="m-lb" href="leaderboard.html">Leaderboard</a
-              ><a id="m-past" href="past-games.html">Past games</a>
+    <main id="home" class="band home lobby">
+      <div class="lstage" id="stage" style="--at: 2">
+        <section class="lp camp" data-p="camp" aria-label="Campaign">
+          <div class="lpin">
+            <div class="campwrap">
+              <div class="campscene" id="campscene"></div>
+              <div class="campfg">
+                <span class="campsoon">Coming soon</span>
+                <h2 class="camph">The Campaign</h2>
+                <p class="campdesc">
+                  A kingdom at war, the peaks of Olympus, the forge of the Horse Smith, and something stirring
+                  far below.
+                </p>
+                <button class="bookbtn" id="bookgo" type="button">
+                  <span class="bookic" aria-hidden="true"></span><b>Read the prologue</b
+                  ><small>Read it to unlock the Story theme</small>
+                </button>
+              </div>
             </div>
-          </nav>
+          </div>
+        </section>
+        <section class="lp learn" data-p="learn" aria-label="Learn and puzzles">
+          <div class="lpin">
+            <div class="lhead">
+              <h2>Learn &amp; Puzzles</h2>
+              <p class="note">Learn each deity, then prove it.</p>
+            </div>
+            <div id="learnbody"></div>
+          </div>
+        </section>
+        <section class="lp mainp" data-p="main" aria-label="Main menu">
+          <div class="lpin" id="homein">
+            <div class="hero">
+              <div class="crown" id="crown" aria-hidden="true"></div>
+              <h2 class="htitle">Deities Chess</h2>
+              <p class="hdesc">
+                Chess with the powers of the gods. Draft two deities, unlock a third when your king reaches
+                the far rank, and bend the rules of the board.
+              </p>
+              <nav class="menu rmenu" aria-label="Main menu">
+                <a class="mbtn cont" id="m-cont" href="play.html" hidden
+                  ><span class="mic">▶</span><b>Continue game</b><small id="m-cont-d"></small
+                ></a>
+                <a class="mbtn" id="m-local" href="play.html?new=local"
+                  ><span class="mic"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M8 20h8M9 20l1-6H8.5a2 2 0 0 1 0-4H9a3 3 0 1 1 6 0h.5a2 2 0 0 1 0 4H14l1 6"
+                      /></svg></span
+                  ><b>Play on this device</b><small>Two players, one screen</small></a
+                >
+                <a class="mbtn" id="m-online" href="online.html"
+                  ><span class="mic"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg></span
+                  ><b>Play online</b><small>Send a code to a friend</small></a
+                >
+                <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
+                  ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
+                  ><b>Challenge the Ultimate Deity</b><small>The computer, from 500 to 3500 Elo</small></a
+                >
+                <a class="mbtn jst" id="m-jester" href="ultimate-deity.html?jester=1"
+                  ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
+                  ><small>New game mode: Jester's Trap</small></a
+                >
+                <div class="msub">
+                  <a id="m-past" href="past-games.html">Past games</a
+                  ><a id="m-rules" href="how-to-play.html">How to play</a>
+                </div>
+              </nav>
+            </div>
+          </div>
+        </section>
+        <section class="lp lbp" data-p="lb" aria-label="Leaderboard">
+          <div class="lpin">
+            <div class="hcard lbcard">
+              <div class="lbban" aria-hidden="true"><i></i><i></i></div>
+              <h2 class="lbh"><small>The Royal Court</small><span>Leaderboard</span></h2>
+              <p class="note">
+                Players with at least one rated game.<span id="lb-join2">
+                  <a class="linkb" href="login.html">Log in or create an account</a> to join.</span
+                >
+              </p>
+              <div id="lbbody"><p class="note">Loading…</p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <button class="lgo l" id="lgo-l" type="button">
+        <i aria-hidden="true">‹</i><span>Learn &amp; Puzzles</span>
+      </button>
+      <button class="lgo r" id="lgo-r" type="button">
+        <span>Leaderboard</span><i aria-hidden="true">›</i>
+      </button>
+      <div class="ldots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i></div>
+      <div class="book" id="book" role="dialog" aria-modal="true" aria-label="The prologue" hidden>
+        <div class="bkin">
+          <div class="bkpage"></div>
+          <div class="bkbtns">
+            <button class="btn bkprev" type="button" onclick="bookTurn(-1)">← Back</button
+            ><button class="btn pri bknext" type="button" onclick="bookTurn(1)">Turn the page →</button>
+          </div>
+          <button class="bkx" type="button" onclick="closeBook()" aria-label="Close the book">×</button>
         </div>
       </div>
     </main>
@@ -135,28 +211,30 @@
       </div>
     </div>
 
-    <script src="js/rules.js?v=1.5.2"></script>
-    <script src="js/figures.js?v=1.5.2"></script>
-    <script src="js/sound.js?v=1.5.2"></script>
-    <script src="js/music.js?v=1.5.2"></script>
-    <script src="js/animations.js?v=1.5.2"></script>
-    <script src="js/engine.js?v=1.5.2"></script>
-    <script src="js/state.js?v=1.5.2"></script>
-    <script src="js/actions.js?v=1.5.2"></script>
-    <script src="js/online.js?v=1.5.2"></script>
-    <script src="js/ultimate-deity.js?v=1.5.2"></script>
-    <script src="js/review.js?v=1.5.2"></script>
-    <script src="js/valerie.js?v=1.5.2"></script>
-    <script src="js/past-games.js?v=1.5.2"></script>
-    <script src="js/navigation.js?v=1.5.2"></script>
-    <script src="js/accounts.js?v=1.5.2"></script>
-    <script src="js/draft.js?v=1.5.2"></script>
-    <script src="js/lessons.js?v=1.5.2"></script>
-    <script src="js/puzzle-generator.js?v=1.5.2"></script>
-    <script src="js/render.js?v=1.5.2"></script>
-    <script src="js/themes.js?v=1.5.2"></script>
-    <script src="js/classic-themes.js?v=1.5.2"></script>
-    <script src="js/pages/menu.js?v=1.5.2"></script>
-    <script src="js/main.js?v=1.5.2"></script>
+    <script src="js/rules.js?v=1.6"></script>
+    <script src="js/figures.js?v=1.6"></script>
+    <script src="js/sound.js?v=1.6"></script>
+    <script src="js/music.js?v=1.6"></script>
+    <script src="js/animations.js?v=1.6"></script>
+    <script src="js/engine.js?v=1.6"></script>
+    <script src="js/state.js?v=1.6"></script>
+    <script src="js/actions.js?v=1.6"></script>
+    <script src="js/online.js?v=1.6"></script>
+    <script src="js/ultimate-deity.js?v=1.6"></script>
+    <script src="js/review.js?v=1.6"></script>
+    <script src="js/valerie.js?v=1.6"></script>
+    <script src="js/past-games.js?v=1.6"></script>
+    <script src="js/navigation.js?v=1.6"></script>
+    <script src="js/accounts.js?v=1.6"></script>
+    <script src="js/draft.js?v=1.6"></script>
+    <script src="js/lessons.js?v=1.6"></script>
+    <script src="js/puzzle-generator.js?v=1.6"></script>
+    <script src="js/achievements.js?v=1.6"></script>
+    <script src="js/render.js?v=1.6"></script>
+    <script src="js/themes.js?v=1.6"></script>
+    <script src="js/classic-themes.js?v=1.6"></script>
+    <script src="js/pages/menu.js?v=1.6"></script>
+    <script src="js/lobby.js?v=1.6"></script>
+    <script src="js/main.js?v=1.6"></script>
   </body>
 </html>

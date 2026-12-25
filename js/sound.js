@@ -115,6 +115,30 @@ const SFX = {
     tone(2400, 0.2, 0.7, { g: 0.07, to: 2250 });
     tone(3600, 0.2, 0.5, { g: 0.04 });
   },
+  // a blade drawn and swung: a rising whoosh, the ring of steel and a low thud
+  slash() {
+    noise(0, 0.42, { g: 0.7, f: 380, to: 5200, q: 0.7 });
+    noise(0.3, 0.18, { g: 0.5, type: "highpass", f: 3200, q: 0.6 });
+    tone(2900, 0.32, 0.9, { g: 0.06, to: 2780 });
+    tone(4350, 0.32, 0.6, { g: 0.035 });
+    tone(110, 0.34, 0.35, { type: "sine", g: 0.35, to: 45 });
+  },
+  // a great sword falling: a long whoosh, then the impact
+  sword() {
+    tone(1320, 0.2, 0.9, { g: 0.03, a: 0.3 });
+    noise(1.08, 0.34, { g: 0.5, f: 300, to: 4200, q: 0.6 });
+    noise(1.39, 0.3, { g: 0.85, f: 220, q: 0.7 });
+    tone(64, 1.39, 0.9, { type: "triangle", g: 0.5, to: 32 });
+    tone(1760, 1.41, 1.6, { g: 0.07, to: 1700 });
+    tone(2640, 1.41, 1.1, { g: 0.04 });
+  },
+  // a ghostly glide: airy rising and falling tones
+  ghost() {
+    noise(0, 1.1, { g: 0.12, f: 900, to: 300, q: 2 });
+    [392, 466, 587].forEach((f, i) =>
+      tone(f, i * 0.12, 1.2, { type: "sine", g: 0.05, a: 0.3, to: f * 0.94 }),
+    );
+  },
   martyr() {
     [220, 277, 330, 440].forEach((f, i) => tone(f, 0.05 * i, 2.1, { type: "sawtooth", g: 0.03, a: 0.45 }));
     tone(880, 0, 2.3, { g: 0.08 });

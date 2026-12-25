@@ -69,6 +69,29 @@ setInterval(() => {
     clkFlag();
   }
 }, 100);
+// switch a game mode on or off before the first deity is picked (the host decides online)
+function setMode(k) {
+  if (!MODES.some((x) => x[0] === k)) return;
+  if (!(
+    S.phase === "draft" &&
+    S.step === 0 &&
+    canAct() &&
+    (!net || net.me === "w") &&
+    !(S.bot && S.bot.c === "w")
+  ))
+    return;
+  if (S.bot && S.bot.who === "jester" && k === "trap") return; // the Jester always plays his own trap
+  if (!S.modes) S.modes = { trap: false, ghost: false };
+  S.modes[k] = !S.modes[k];
+  if (!S.bot) {
+    modePref = { ...S.modes };
+    try {
+      localStorage.setItem("dc-modes", JSON.stringify(modePref));
+    } catch (e) {}
+  }
+  sfx("card");
+  commit();
+}
 function setTC(k) {
   if (!TCS.some((t) => t[0] === k)) return;
   clkPref = k;
@@ -117,6 +140,7 @@ function play(m, promo) {
       (vsac ? "Valerie's Sacrifice: " : "") +
       `${CN[info.hsAct.c]}'s Horse Smith awakens`;
   if (info.armed) fx = (fx ? fx + " · " : "") + "Martyr armed";
+  if (info.jtrap) fx = (fx ? fx + " · " : "") + "Jester's Trap: the Jester slips away";
   if (info.disarmed) fx = (fx ? fx + " · " : "") + "Martyr disarmed";
   addLog(d.text, fx, no, mover);
   {
@@ -149,6 +173,7 @@ function play(m, promo) {
     martyr: info.martyr ? { sq: m.to, t: info.martyr.t, c: info.martyr.c, vc: opp(mover) } : null,
     hsact: info.hsAct || null,
     vsac,
+    jtrap: info.jtrap ? { c: info.jtrap.c, from: info.jtrap.from } : null,
     rf: m.rf,
     rt: m.rt,
     reveal: (m.type === "joker" || m.type === "jstep") && wasHidden,
@@ -679,7 +704,7 @@ function undo() {
 }
 function modal(title, opts) {
   $("#mt").textContent = title;
-  $(".mo").classList.remove("wide");
+  $(".mo").classList.remove("wide", "thmo");
   $("#mc").textContent = "Cancel";
   const mb = $("#mb");
   mb.innerHTML = "";

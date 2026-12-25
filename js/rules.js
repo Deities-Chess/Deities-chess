@@ -86,7 +86,7 @@ const DEI = {
     pt: "q",
   },
   joker: {
-    n: "The Joker",
+    n: "The Jester",
     s: "The Art of Deception",
     p: "Secret pawn · 3 uses",
     t: "Choose one of your pawns in secret. Three times, it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind that enemy, or simply step one square diagonally forward onto an empty square without capturing. Each use costs one of the three and your turn. After its first use it is revealed.",
@@ -122,6 +122,28 @@ function mkClock(tc) {
   const [m, i] = tc.split("+").map(Number);
   return { tc, w: m * 60000, b: m * 60000, inc: i * 1000 };
 }
+// game modes chosen before the draft: Jester's Trap and Ghost Escort (both may be on)
+let modePref = { trap: false, ghost: false };
+try {
+  const v = JSON.parse(localStorage.getItem("dc-modes") || "{}");
+  modePref = { trap: !!v.trap, ghost: !!v.ghost };
+} catch (e) {}
+const MODES = [
+  [
+    "trap",
+    "Jester's Trap",
+    "Take the Jester and it slips straight into another pawn, hidden again, with the strikes it had left.",
+  ],
+  [
+    "ghost",
+    "Ghost Escort",
+    "Once one of your rooks has fallen, your king may move to any empty square three times a game (not onto the far rank). For both players, on top of the deities.",
+  ],
+];
+const modeLabel = (T) =>
+  MODES.filter(([k]) => T && T.modes && T.modes[k])
+    .map((x) => x[1])
+    .join(" · ");
 function fresh() {
   const B = Array(64).fill(null);
   let id = 0;
@@ -151,5 +173,8 @@ function fresh() {
     result: null,
     last: null,
     moveNo: 1,
+    modes: { ...modePref },
+    ghost: { w: 3, b: 3 },
+    rookDead: { w: false, b: false },
   };
 }

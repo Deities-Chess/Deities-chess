@@ -90,7 +90,7 @@ function threatsOf(c, moves) {
           d,
           from: m.from,
           tg: [m.cap],
-          txt: `${CN[c]}'s Joker on ${NAME(m.from)} can strike the ${pn(m.cap)} on ${NAME(m.cap)}`,
+          txt: `${CN[c]}'s Jester on ${NAME(m.from)} can strike the ${pn(m.cap)} on ${NAME(m.cap)}`,
         },
         "j" + m.from + "-" + m.cap,
       );
@@ -150,12 +150,14 @@ function describe(m, B) {
         text: `${g}${NAME(m.from)}${t ? "×" : "→"}${NAME(m.to)} through ${NAME(m.through)}`,
         fx: "Assassin",
       };
+    case "ghost":
+      return { text: `${g}${NAME(m.from)}⇢${NAME(m.to)}`, fx: "Ghost Escort" };
     case "escort":
       return { text: `${g}${NAME(m.from)}→${NAME(m.to)} escorted by ${NAME(m.rook)}`, fx: "Royal Escort" };
     case "joker":
-      return { text: `${g}${NAME(m.from)}→${NAME(m.to)} takes ${G(B[m.cap].t)}${NAME(m.cap)}`, fx: "Joker" };
+      return { text: `${g}${NAME(m.from)}→${NAME(m.to)} takes ${G(B[m.cap].t)}${NAME(m.cap)}`, fx: "Jester" };
     case "jstep":
-      return { text: `${g}${NAME(m.from)}↗${NAME(m.to)}`, fx: "Joker step" };
+      return { text: `${g}${NAME(m.from)}↗${NAME(m.to)}`, fx: "Jester step" };
     case "intercept":
       return { text: `${g} leaps to ${NAME(m.to)} to shield the queen`, fx: "Cupid intercept" };
     case "castle":
@@ -177,9 +179,11 @@ function choiceLabel(m) {
     case "assassin":
       return `Assassin: pass through ${NAME(m.through)}${t ? " and capture" : ""}`;
     case "joker":
-      return `Joker strike: take the ${PN[B[m.cap].t].toLowerCase()} on ${NAME(m.cap)}`;
+      return `Jester strike: take the ${PN[B[m.cap].t].toLowerCase()} on ${NAME(m.cap)}`;
     case "jstep":
-      return "Joker step: slip diagonally without capturing (uses a strike)";
+      return "Jester step: slip diagonally without capturing (uses a strike)";
+    case "ghost":
+      return `Ghost Escort: the king glides to ${NAME(m.to)}`;
     case "escort":
       return `Royal Escort to ${NAME(m.to)}`;
     case "intercept":

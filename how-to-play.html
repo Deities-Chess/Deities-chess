@@ -17,17 +17,17 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="css/base.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/board.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/draft.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/dialogs.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/layout.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/deity-themes.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/modern.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/animations.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/pages.css?v=1.5.2" />
-    <link rel="stylesheet" href="css/royal.css?v=1.5.2" />
-    <script src="js/theme-init.js?v=1.5.2"></script>
+    <link rel="stylesheet" href="css/base.css?v=1.6" />
+    <link rel="stylesheet" href="css/board.css?v=1.6" />
+    <link rel="stylesheet" href="css/draft.css?v=1.6" />
+    <link rel="stylesheet" href="css/dialogs.css?v=1.6" />
+    <link rel="stylesheet" href="css/layout.css?v=1.6" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=1.6" />
+    <link rel="stylesheet" href="css/modern.css?v=1.6" />
+    <link rel="stylesheet" href="css/animations.css?v=1.6" />
+    <link rel="stylesheet" href="css/pages.css?v=1.6" />
+    <link rel="stylesheet" href="css/royal.css?v=1.6" />
+    <script src="js/theme-init.js?v=1.6"></script>
   </head>
   <body data-page="rules">
     <header class="band">
@@ -94,6 +94,24 @@
           <p class="note">Deity powers and table rules</p>
           <h3 class="sh">The six deities</h3>
           <div class="rg" id="rg"></div>
+          <h3 class="sh" style="margin-top: 1.4em">Game modes</h3>
+          <p class="note">
+            Switch these on before the first deity is picked. Both can be on at once, with a normal draft or
+            Chaos mode.
+          </p>
+          <ul>
+            <li>
+              <b>Jester's Trap.</b> When the Jester is taken (or seduced by Cupid), it slips straight into
+              another of its owner's pawns, hidden again and with the strikes it had left. It is only gone
+              when its side has no other pawn. Challenge the Jester always plays this mode.
+            </li>
+            <li>
+              <b>Ghost Escort.</b> Not a deity: it is on for both players. Once one of your rooks has been
+              taken, three times a game your king may glide to any empty square on the board, even out of
+              check, as long as it is not in check there. It may not glide onto the far rank, or next to its
+              own square (that is an ordinary king move).
+            </li>
+          </ul>
           <h3 class="sh" style="margin-top: 1.4em">Table rules</h3>
           <ul>
             <li>
@@ -114,7 +132,7 @@
               500 to 3500 Elo. The Elo numbers are estimates for ordinary chess: below about 1350 it makes
               beginner-style slips on purpose, and above about 3250 it simply thinks longer. It drafts the
               stronger deities, scores its own powers and yours before every move, and weighs claiming its
-              third deity against its best moves. It can't see your hidden Joker until it strikes. Under the
+              third deity against its best moves. It can't see your hidden Jester until it strikes. Under the
               hood it uses the Stockfish chess engine, which runs slower in a browser than in a real chess
               program, so the top settings play below their label.
             </li>
@@ -145,13 +163,13 @@
             </li>
             <li>
               Clock: pick a time control before the first deity is drafted (or on the Ultimate Deity screen).
-              Time runs only for the side to move and pauses while a Joker is being chosen or a draw offer is
+              Time runs only for the side to move and pauses while a Jester is being chosen or a draw offer is
               open. Run out and you lose, unless your opponent has too little left to mate, which makes it a
               draw. Online, White picks the clock.
             </li>
             <li>
               Glowing pieces have a deity power ready, and a small coloured marker shows which of your pieces
-              it threatens. A hidden Joker is never shown. Turn this off with <em>Warnings</em>.
+              it threatens. A hidden Jester is never shown. Turn this off with <em>Warnings</em>.
             </li>
             <li>
               Using an ability takes your whole turn. The Martyr is the exception: it fires during your
@@ -165,11 +183,11 @@
             <li>
               Online: both players need the same version of the game (shown at the bottom of the page). The
               host plays White and gets a 6-character code; the other player opens Play online, types the code
-              and plays Black. Each player sees only their own Joker. There is no undo online.
+              and plays Black. Each player sees only their own Jester. There is no undo online.
             </li>
             <li>
-              On one screen, the Joker is hidden on the board, but the opponent should look away while you
-              choose it or press <em>Hold to see my Joker</em>.
+              On one screen, the Jester is hidden on the board, but the opponent should look away while you
+              choose it or press <em>Hold to see my Jester</em>.
             </li>
           </ul>
         </div>
@@ -192,27 +210,28 @@
       </div>
     </div>
 
-    <script src="js/rules.js?v=1.5.2"></script>
-    <script src="js/figures.js?v=1.5.2"></script>
-    <script src="js/sound.js?v=1.5.2"></script>
-    <script src="js/music.js?v=1.5.2"></script>
-    <script src="js/animations.js?v=1.5.2"></script>
-    <script src="js/engine.js?v=1.5.2"></script>
-    <script src="js/state.js?v=1.5.2"></script>
-    <script src="js/actions.js?v=1.5.2"></script>
-    <script src="js/online.js?v=1.5.2"></script>
-    <script src="js/ultimate-deity.js?v=1.5.2"></script>
-    <script src="js/review.js?v=1.5.2"></script>
-    <script src="js/valerie.js?v=1.5.2"></script>
-    <script src="js/past-games.js?v=1.5.2"></script>
-    <script src="js/navigation.js?v=1.5.2"></script>
-    <script src="js/accounts.js?v=1.5.2"></script>
-    <script src="js/draft.js?v=1.5.2"></script>
-    <script src="js/lessons.js?v=1.5.2"></script>
-    <script src="js/puzzle-generator.js?v=1.5.2"></script>
-    <script src="js/render.js?v=1.5.2"></script>
-    <script src="js/themes.js?v=1.5.2"></script>
-    <script src="js/classic-themes.js?v=1.5.2"></script>
-    <script src="js/main.js?v=1.5.2"></script>
+    <script src="js/rules.js?v=1.6"></script>
+    <script src="js/figures.js?v=1.6"></script>
+    <script src="js/sound.js?v=1.6"></script>
+    <script src="js/music.js?v=1.6"></script>
+    <script src="js/animations.js?v=1.6"></script>
+    <script src="js/engine.js?v=1.6"></script>
+    <script src="js/state.js?v=1.6"></script>
+    <script src="js/actions.js?v=1.6"></script>
+    <script src="js/online.js?v=1.6"></script>
+    <script src="js/ultimate-deity.js?v=1.6"></script>
+    <script src="js/review.js?v=1.6"></script>
+    <script src="js/valerie.js?v=1.6"></script>
+    <script src="js/past-games.js?v=1.6"></script>
+    <script src="js/navigation.js?v=1.6"></script>
+    <script src="js/accounts.js?v=1.6"></script>
+    <script src="js/draft.js?v=1.6"></script>
+    <script src="js/lessons.js?v=1.6"></script>
+    <script src="js/puzzle-generator.js?v=1.6"></script>
+    <script src="js/achievements.js?v=1.6"></script>
+    <script src="js/render.js?v=1.6"></script>
+    <script src="js/themes.js?v=1.6"></script>
+    <script src="js/classic-themes.js?v=1.6"></script>
+    <script src="js/main.js?v=1.6"></script>
   </body>
 </html>

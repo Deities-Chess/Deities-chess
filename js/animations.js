@@ -339,66 +339,143 @@ function mateFx() {
     { duration: 4300 },
   );
 }
+const ASSASSIN_EYE = `<svg viewBox="0 0 200 100" aria-hidden="true"><defs><radialGradient id="aeI" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb0b8"/><stop offset=".35" stop-color="#ff2a44"/><stop offset="1" stop-color="#5a0010"/></radialGradient></defs><path class="aelid" d="M6 50Q100-14 194 50Q100 114 6 50z" fill="#120a10" stroke="#ff2a44" stroke-width="3"/><g class="aeball"><circle cx="100" cy="50" r="27" fill="url(#aeI)"/><ellipse cx="100" cy="50" rx="6" ry="22" fill="#050205"/><circle cx="90" cy="40" r="5" fill="#fff" opacity=".8"/></g></svg>`;
+/* the Assassin: a huge black swoosh sweeps over the whole screen, a red eye opens and blinks in the dark,
+   steel rings out, the darkness tears away, and the move has already been made */
 function assassinFx(f) {
-  const a = box(f.from),
-    b = box(f.to),
-    t = box(f.through);
-  sfx("assassin");
-  banner("The Assassin", "#2c2433");
+  sfx("slash");
   pulseFig(f.c, "assassin");
-  if (!a || !b) return;
-  const dx = b.x - a.x,
-    dy = b.y - a.y,
-    ang = (Math.atan2(dy, dx) * 180) / Math.PI,
-    dist = Math.hypot(dx, dy),
-    s = a.s;
-  const st = spawn(a.x, a.y, "", {
-    width: dist + "px",
-    height: Math.max(4, s * 0.12) + "px",
-    background: "linear-gradient(90deg,#fff0,#fff 55%,#ff3355)",
-    borderRadius: "99px",
-    transformOrigin: "0 50%",
-    boxShadow: "0 0 14px #ff3355",
+  const o = document.createElement("div");
+  o.className = "asfx" + (RM ? " rm" : "");
+  o.setAttribute("aria-hidden", "true");
+  o.innerHTML = `<i class="assw a1"></i><i class="assw a2"></i><div class="aseye">${ASSASSIN_EYE}</div><b class="ascut"></b><span class="astag">The Assassin</span>`;
+  document.body.appendChild(o);
+  const b = box(f.to),
+    a0 = box(f.from);
+  // until the darkness covers the board the rook still seems to stand where it was
+  const pc = document.querySelector(`#board [data-i="${f.to}"] .pc`);
+  if (pc && a0 && !RM) {
+    pc.style.visibility = "hidden";
+    const gh = spawn(
+      a0.x,
+      a0.y,
+      `<span class="pc ${f.c}" style="font-size:${a0.s * 0.82}px">${G("r")}</span>`,
+    );
+    const vg = (f.victims || [])
+      .map((v) => {
+        const p = box(v.sq);
+        return (
+          p && spawn(p.x, p.y, `<span class="pc ${v.c}" style="font-size:${p.s * 0.82}px">${G(v.t)}</span>`)
+        );
+      })
+      .filter(Boolean);
+    setTimeout(() => {
+      gh.remove();
+      vg.forEach((x) => x.remove());
+      pc.style.visibility = "";
+    }, 470);
+  }
+  setTimeout(
+    () => {
+      if (b) {
+        burst(b, 12, ["#c0192d", "#ff3355", "#1a0a10"], { size: 0.1, dist: 1.1 });
+        ring(b, "#ff3355", { dur: 700, w: 3, to: 2.4 });
+      }
+      shake(0);
+    },
+    RM ? 500 : 1250,
+  );
+  setTimeout(() => o.remove(), RM ? 900 : 1700);
+}
+const MARTYR_SWORD = `<svg viewBox="0 0 60 300" aria-hidden="true"><defs><linearGradient id="msB" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe5ea"/><stop offset="1" stop-color="#7c8691"/></linearGradient><linearGradient id="msG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a81c"/><stop offset="1" stop-color="#8a5a0a"/></linearGradient></defs><circle cx="30" cy="12" r="10" fill="url(#msG)" stroke="#6b4508" stroke-width="2"/><circle cx="30" cy="12" r="4" fill="#d6304a"/><rect x="24" y="20" width="12" height="42" rx="4" fill="#5a1220" stroke="#2a0810" stroke-width="2"/><path d="M26 26h8M26 34h8M26 42h8M26 50h8" stroke="#e0a81c" stroke-width="2"/><path d="M2 66q28-10 56 0v8q-28-8-56 0z" fill="url(#msG)" stroke="#6b4508" stroke-width="2"/><circle cx="30" cy="70" r="5" fill="#3a7bd5" stroke="#6b4508" stroke-width="1.5"/><path d="M19 78h22l-3 192-8 28-8-28z" fill="url(#msB)" stroke="#4a525c" stroke-width="2" stroke-linejoin="round"/><path d="M30 82v200" stroke="#8c96a1" stroke-width="2"/><path d="M30 86l4 6-4 6-4-6z" fill="#ffd65a"/></svg>`;
+// a great sword: it appears above square b, hangs there glowing, and plunges down into it
+function swordFx(b, o = {}) {
+  if (!b) return;
+  const B = bbox() || { y: b.y - b.s * 4, h: b.s * 8 };
+  const H = Math.min(B.h * 1.05, b.s * 6.5),
+    W = H / 4.6;
+  const sw = spawn(b.x, b.y, MARTYR_SWORD, {
+    width: W + "px",
+    height: H + "px",
+    filter: "drop-shadow(0 0 18px #ffd65aaa) drop-shadow(0 10px 18px #000a)",
+    zIndex: 3,
+  });
+  const T = o.delay || 0;
+  if (RM) {
+    run(
+      sw,
+      [
+        { transform: `translate(-50%,-92%)`, opacity: 0 },
+        { transform: `translate(-50%,-92%)`, opacity: 1, offset: 0.3 },
+        { transform: `translate(-50%,-92%)`, opacity: 0 },
+      ],
+      { duration: 1000, delay: T },
+    );
+    return;
+  }
+  run(
+    sw,
+    [
+      { transform: `translate(-50%,-150%) scale(.6) rotate(-8deg)`, opacity: 0 },
+      { transform: `translate(-50%,-128%) scale(1) rotate(0deg)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(-50%,-132%) scale(1)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(-50%,-92%) scale(1)`, opacity: 1, offset: 0.66 },
+      { transform: `translate(-50%,-92%) scale(1)`, opacity: 1, offset: 0.86 },
+      { transform: `translate(-50%,-92%) scale(1.04)`, opacity: 0 },
+    ],
+    { duration: 2100, delay: T, easing: "cubic-bezier(.3,.1,.4,1)" },
+  );
+  // light gathering on the blade before it falls
+  const sh = spawn(b.x, b.y - H * 0.78, "", {
+    width: W * 2.6 + "px",
+    height: W * 2.6 + "px",
+    borderRadius: "50%",
+    background: "radial-gradient(circle,#fffbe6,#ffd65a88 40%,#ffd65a00 70%)",
   });
   run(
-    st,
+    sh,
     [
-      { transform: `translateY(-50%) rotate(${ang}deg) scaleX(0)`, opacity: 1 },
-      { transform: `translateY(-50%) rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: 0.4 },
-      { transform: `translateY(-50%) rotate(${ang}deg) scaleX(1)`, opacity: 0 },
+      { transform: `${C} scale(.2)`, opacity: 0 },
+      { transform: `${C} scale(1.3)`, opacity: 1, offset: 0.5 },
+      { transform: `${C} scale(.4)`, opacity: 0 },
     ],
-    { duration: 560, easing: "ease-out" },
+    { duration: 900, delay: T + 150 },
   );
-  if (t) glow(t, "#ff335566", 600, 80);
-  [45, -45].forEach((k, j) => {
-    const sl = spawn(b.x, b.y, "", {
-      width: s * 1.5 + "px",
-      height: "5px",
-      borderRadius: "3px",
-      background: "linear-gradient(90deg,#fff0,#fff,#fff0)",
-      boxShadow: "0 0 12px #ff3355,0 0 3px #fff",
-    });
-    run(
-      sl,
-      [
-        { transform: `${C} rotate(${k}deg) scaleX(0)`, opacity: 1 },
-        { transform: `${C} rotate(${k}deg) scaleX(1)`, opacity: 1, offset: 0.3 },
-        { transform: `${C} rotate(${k}deg) scaleX(1.05)`, opacity: 0 },
-      ],
-      { duration: 750, delay: 260 + j * 130 },
-    );
+  // the impact
+  const hit = T + 1390;
+  glow(b, "radial-gradient(circle,#ffffff,#ffe08add 35%,#e0a81c00 70%)", 700, hit);
+  ring(b, "#ffd65a", { delay: hit, dur: 800, w: 5, to: 3.2 });
+  ring(b, "#fff", { delay: hit + 80, dur: 700, w: 2, to: 2.2 });
+  burst(b, 22, ["#fff2b3", "#ffd65a", "#ffb030", "#fff"], { size: 0.1, dist: 1.3, delay: hit });
+  setTimeout(() => shake(0), hit);
+  // a crack of light across the board
+  const cr = spawn(b.x, b.y, "", {
+    width: b.s * 4 + "px",
+    height: Math.max(3, b.s * 0.06) + "px",
+    borderRadius: "99px",
+    background: "linear-gradient(90deg,#fff0,#fff,#fff0)",
+    boxShadow: "0 0 16px #ffd65a",
   });
-  burst(b, 10, ["#c0192d", "#ff3355"], { size: 0.1, delay: 300, dist: 1 });
-  shake(270);
+  run(
+    cr,
+    [
+      { transform: `${C} scaleX(0)`, opacity: 1 },
+      { transform: `${C} scaleX(1)`, opacity: 1, offset: 0.4 },
+      { transform: `${C} scaleX(1.2)`, opacity: 0 },
+    ],
+    { duration: 600, delay: hit },
+  );
 }
 function martyrFx(f) {
   const m = f.martyr,
     b = box(m.sq),
     B = bbox();
-  sfx("martyr");
+  sfx("sword");
+  setTimeout(() => sfx("martyr"), 600);
   banner("The Martyr", "#a87a00");
   pulseFig(m.vc, "martyr");
   if (!b || !B) return;
+  swordFx(b);
   const col = spawn(b.x, B.y, "", {
     width: b.s * 1.2 + "px",
     height: b.y - B.y + b.s * 0.5 + "px",
@@ -446,7 +523,7 @@ function jokerFx(f) {
   if (!b || !B) return;
   const conf = ["#d63a76", "#2d56c8", "#e0a81c", "#ffffff", "#c0192d"];
   if (!f.reveal) {
-    banner(f.k === "jstep" ? "Joker step" : "Joker strike", "#2d56c8");
+    banner(f.k === "jstep" ? "Jester step" : "Jester strike", "#2d56c8");
     burst(b, 22, conf, { rect: true, spin: true, size: 0.16, dist: 1.4, fall: 0.6 });
     return;
   }
@@ -488,7 +565,7 @@ function jokerFx(f) {
     whiteSpace: "nowrap",
     letterSpacing: ".05em",
   });
-  tx.textContent = "The Joker!";
+  tx.textContent = "The Jester!";
   run(
     tx,
     [
@@ -590,6 +667,8 @@ function slideFx(f) {
   const dist = Math.hypot(a.x - b.x, a.y - b.y) / a.s,
     dur = Math.round(Math.min(420, 190 + dist * 45));
   if (f.k === "escort") return; // escortFx carries the king past its rook itself
+  if (f.k === "assassin") return; // the swoosh hides the board, and when it lifts the move is done
+  if (f.k === "ghost") return; // the king fades out and in again
   slideOne(f.from, f.to, dur);
   if (f.rf != null && f.rt != null) slideOne(f.rf, f.rt, dur);
   if (f.k === "horse") return; // the hammer animation shatters its victims
@@ -652,12 +731,13 @@ function disarmFx(a) {
   }
 }
 function armedFx(a) {
-  sfx("chime");
-  setTimeout(() => sfx("martyr"), 150);
+  sfx("sword");
+  setTimeout(() => sfx("chime"), 700);
   banner("The Martyr is armed", "#a87a00");
   pulseFig(a.c, "martyr");
   const b = box(a.sq);
   if (!b) return;
+  swordFx(b);
   glow(b, "radial-gradient(circle,#fff3c0dd,#e0a81c55 45%,#e0a81c00 70%)", 1300, 200);
   if (!RM) {
     const h = spawn(b.x, b.y, "", {
@@ -697,10 +777,12 @@ function armedFx(a) {
   ring(b, "#e0a81c", { delay: 600, dur: 900, to: 2.2 });
   burst(b, 14, ["#ffe08a", "#ffb030", "#fff"], { size: 0.08, up: true, rise: 0.8, delay: 650 });
 }
-/* a Joker is picked in secret: a card flits over every pawn of that colour, so nobody can tell which */
+/* a Jester is picked in secret: a card flits over every pawn of that colour, so nobody can tell which */
 function jpickFx(f) {
-  sfx("jokerSmall");
-  banner(`${CN[f.c]} hides a Joker`, "#7b3fc4");
+  if (!f.quiet) {
+    sfx("jokerSmall");
+    banner(`${CN[f.c]} hides a Jester`, "#7b3fc4");
+  }
   pulseFig(f.c, "joker");
   const ps = [];
   S.board.forEach((p, i) => {
@@ -1325,6 +1407,105 @@ function valerieSacFx(h) {
     setTimeout(() => sfx("chime"), t);
   }
 }
+/* Ghost Escort: the king turns to mist, drifts as a pale spirit and forms again where it lands */
+function ghostFx(f) {
+  sfx("ghost");
+  banner("Ghost Escort", "linear-gradient(90deg,#2b3550,#6f7fa8,#2b3550)");
+  const a = box(f.from),
+    b = box(f.to);
+  if (!a || !b) return;
+  const k = `<span class="pc ${f.c}" style="font-size:${a.s * 0.82}px">${G("k")}</span>`;
+  const pc = document.querySelector(`#board [data-i="${f.to}"] .pc`);
+  glow(a, "radial-gradient(circle,#dfe8ffcc,#8fa3d855 45%,#8fa3d800 70%)", 700);
+  if (RM || !pc) {
+    glow(b, "radial-gradient(circle,#dfe8ffcc,#8fa3d855 45%,#8fa3d800 70%)", 700, 200);
+    return;
+  }
+  pc.animate(
+    [
+      { opacity: 0, filter: "blur(6px)" },
+      { opacity: 0, filter: "blur(6px)", offset: 0.6 },
+      { opacity: 1, filter: "blur(0)" },
+    ],
+    { duration: 1300, easing: "ease-out" },
+  );
+  const sp = spawn(a.x, a.y, k, { filter: "drop-shadow(0 0 10px #c8d6ff) grayscale(.4)", opacity: 0.85 });
+  run(
+    sp,
+    [
+      { transform: `${C} scale(1)`, opacity: 0.95, filter: "blur(0) drop-shadow(0 0 10px #c8d6ff)" },
+      {
+        transform: `${C} translateY(-${a.s * 0.35}px) scale(1.15)`,
+        opacity: 0.6,
+        filter: "blur(2px) drop-shadow(0 0 16px #c8d6ff)",
+        offset: 0.25,
+      },
+      {
+        transform: `translate(calc(-50% + ${b.x - a.x}px),calc(-50% + ${b.y - a.y - a.s * 0.35}px)) scale(1.15)`,
+        opacity: 0.6,
+        filter: "blur(2px) drop-shadow(0 0 16px #c8d6ff)",
+        offset: 0.75,
+      },
+      {
+        transform: `translate(calc(-50% + ${b.x - a.x}px),calc(-50% + ${b.y - a.y}px)) scale(1)`,
+        opacity: 0,
+        filter: "blur(4px)",
+      },
+    ],
+    { duration: 1300, easing: "ease-in-out" },
+  );
+  for (let i = 0; i < 12; i++) {
+    const t = i / 11,
+      x = a.x + (b.x - a.x) * t,
+      y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * a.s * 0.4;
+    const w = spawn(x, y, "", {
+      width: a.s * 0.5 + "px",
+      height: a.s * 0.5 + "px",
+      borderRadius: "50%",
+      background: "radial-gradient(circle,#e8eeffaa,#8fa3d800 70%)",
+      filter: "blur(3px)",
+    });
+    run(
+      w,
+      [
+        { transform: `${C} scale(.3)`, opacity: 0 },
+        { transform: `${C} scale(1)`, opacity: 0.8, offset: 0.3 },
+        { transform: `${C} translateY(-${a.s * 0.3}px) scale(1.6)`, opacity: 0 },
+      ],
+      { duration: 1100, delay: 200 + i * 55 },
+    );
+  }
+  ring(b, "#c8d6ff", { delay: 950, dur: 800, w: 2, to: 2.2 });
+}
+/* Jester's Trap: the Jester that was taken bursts into confetti and a card flits over its side's pawns,
+   so nobody can tell which one it slipped into */
+function jtrapFx(j) {
+  sfx("jokerSmall");
+  banner("Jester's Trap", "linear-gradient(90deg,#4a1f86,#7b3fc4,#d63a76)");
+  const a = box(j.from);
+  if (a) {
+    burst(a, 22, ["#7b3fc4", "#ffd65a", "#d63a76", "#3aa0ff", "#fff"], {
+      size: 0.09,
+      dist: 1.4,
+      up: true,
+      rise: 0.6,
+    });
+    ring(a, "#b98cff", { dur: 700, w: 3, to: 2.4 });
+    if (!RM) {
+      const hat = spawn(a.x, a.y, figSvg("joker"), { width: a.s * 0.9 + "px", height: a.s * 1.1 + "px" });
+      run(
+        hat,
+        [
+          { transform: `${C} scale(.6) rotate(0)`, opacity: 1 },
+          { transform: `${C} translateY(-${a.s * 0.8}px) scale(1) rotate(-12deg)`, opacity: 1, offset: 0.4 },
+          { transform: `${C} translateY(-${a.s * 1.4}px) scale(.3) rotate(200deg)`, opacity: 0 },
+        ],
+        { duration: 1100 },
+      );
+    }
+  }
+  setTimeout(() => jpickFx({ c: j.c, quiet: true }), 650);
+}
 function playFx(f) {
   try {
     slideFx(f);
@@ -1376,10 +1557,14 @@ function playFx(f) {
       case "escort":
         escortFx(f);
         break;
+      case "ghost":
+        ghostFx(f);
+        break;
       default:
         sfx(f.captured ? "capture" : "move");
     }
     if (f.recharged) setTimeout(() => rechargeFx(f), 250);
+    if (f.jtrap) setTimeout(() => jtrapFx(f.jtrap), f.martyr ? 1500 : 420);
     if (f.armed) setTimeout(() => armedFx(f.armed), f.k === "normal" ? 480 : 1100);
     if (f.disarmed) setTimeout(() => disarmFx(f.disarmed), f.k === "normal" ? 420 : 1000);
     if (f.martyr) setTimeout(() => martyrFx(f), f.k === "normal" || f.k === "ep" ? 260 : 800);
@@ -1420,9 +1605,10 @@ function udFx(cb) {
   sfx("ascend");
   setTimeout(() => sfx("joker"), 900);
   const o = document.createElement("div");
-  o.className = "udfx" + (RM ? " rm" : "");
+  const J = botCfg.who === "jester";
+  o.className = "udfx" + (J ? " jfx" : "") + (RM ? " rm" : "");
   o.setAttribute("aria-hidden", "true");
-  o.innerHTML = `<div class="udrays"></div><div class="udeye">${UDSVG}</div><div class="udt"><small>You challenge</small><b>The Ultimate Deity</b><span>${botCfg.elo} Elo · ${ELN(botCfg.elo)}</span></div>`;
+  o.innerHTML = `<div class="udrays"></div><div class="udeye">${J ? figSvg("joker") : UDSVG}</div><div class="udt"><small>You challenge</small><b>${J ? "The Jester" : "The Ultimate Deity"}</b><span>${botCfg.elo} Elo · ${ELN(botCfg.elo)}${J ? " · Jester's Trap" : ""}</span></div>`;
   document.body.appendChild(o);
   const D = RM ? 1300 : 2700;
   setTimeout(() => {
@@ -1439,7 +1625,7 @@ function startFx(tag) {
   if (document.querySelector(".msfx")) return;
   sfx("ascend");
   const side = (c) =>
-    `<div class="mss ${c}"><span class="sw ${c}"></span><b>${CN[c]}${S.bot ? (S.bot.c === c ? " · the Ultimate Deity" : " · you") : net ? (net.me === c ? " · you" : "") : ""}</b><div class="msf">${S.dei[c].map((d) => `<span style="color:${DCOL[d]}">${figSvg(d)}<i>${SHORT[d]}</i></span>`).join("")}</div></div>`;
+    `<div class="mss ${c}"><span class="sw ${c}"></span><b>${CN[c]}${S.bot ? (S.bot.c === c ? " · " + botName() : " · you") : net ? (net.me === c ? " · you" : "") : ""}</b><div class="msf">${S.dei[c].map((d) => `<span style="color:${DCOL[d]}">${figSvg(d)}<i>${SHORT[d]}</i></span>`).join("")}</div></div>`;
   const o = document.createElement("div");
   o.className = "msfx" + (RM ? " rm" : "");
   o.setAttribute("aria-hidden", "true");

@@ -32,6 +32,8 @@ function gameRecord() {
     me: viewer() || null,
     lvl: S.bot ? S.bot.lvl : null,
     elo: S.bot ? botElo(S.bot) : null,
+    who: S.bot && S.bot.who === "jester" ? "jester" : null,
+    modes: S.modes && (S.modes.trap || S.modes.ghost) ? { ...S.modes } : null,
     chaos: !!S.chaos,
     dei: S.dei,
     log: S.log
@@ -84,11 +86,13 @@ function drawPast() {
   const mode = (g) =>
     (g.mode === "bot"
       ? g.elo
-        ? `vs the Ultimate Deity · ${g.elo} Elo`
+        ? `vs ${g.who === "jester" ? "the Jester" : "the Ultimate Deity"} · ${g.elo} Elo`
         : `vs the Ultimate Deity · level ${g.lvl}`
       : g.mode === "online"
         ? "Online"
-        : "Same screen") + (g.chaos ? " · Chaos" : "");
+        : "Same screen") +
+    (g.chaos ? " · Chaos" : "") +
+    (g.modes ? " · " + modeLabel(g) : "");
   const card = (g) => {
     const w = outcome(g),
       me = g.me,
@@ -252,7 +256,7 @@ function drawReview() {
     const mine = C.filter((x, i) => x && P[i].c === c && x.k !== "claim"),
       acc = mine.length ? mine.reduce((a, x) => a + x.acc, 0) / mine.length : null;
     const cnt = (k) => C.filter((x, i) => x && P[i].c === c && x.k === k).length;
-    return `<div class="rvc"><h3><span class="sw ${c}"></span>${CN[c]}${R.g.mode === "bot" ? (R.g.me === c ? " · you" : ` · Ultimate Deity${R.g.elo ? " " + R.g.elo : ""}`) : R.g.me === c ? " · you" : ""}</h3>
+    return `<div class="rvc"><h3><span class="sw ${c}"></span>${CN[c]}${R.g.mode === "bot" ? (R.g.me === c ? " · you" : ` · ${R.g.who === "jester" ? "the Jester" : "Ultimate Deity"}${R.g.elo ? " " + R.g.elo : ""}`) : R.g.me === c ? " · you" : ""}</h3>
       <div class="acc"><b>${acc == null ? "–" : acc.toFixed(1)}</b><span>accuracy</span></div>
       <ul>${ORDK.concat("claim")
         .map((k) => {
@@ -367,7 +371,7 @@ function drawReview() {
    <div class="rvm"><div class="rvbw"><div class="rvbx"><div class="board rvb">${h}</div><svg class="rva" viewBox="0 0 8 8"><defs>${marks}</defs>${arr}</svg></div>
      <div class="btns rvn"><button class="btn" id="rv0" aria-label="First move">⏮</button><button class="btn" id="rvp" aria-label="Previous move">◀</button><button class="btn" id="rvn" aria-label="Next move">▶</button><button class="btn" id="rve" aria-label="Last move">⏭</button><button class="btn" id="rvf">Flip</button></div></div>
      <div class="rvl"><div class="rvd">${det}</div><ol>${list}</ol></div></div>
-   <p class="note">${R.aware ? `Every position is judged with the deity powers in mind. The engine (Stockfish) searches the ordinary moves; on top of that the review tries the strongest deity moves (Assassin, Horse Smith, Cupid, Joker, Escort), re-checks moves that would hit an armed Martyr or wake the Horse Smith, counts each side’s unused powers (a ready power is worth roughly a pawn or more), and subtracts the deity strikes the opponent could make next. So the best move can be a deity move. <b>Divine</b>: a deity power was the strongest move. <b>Deity sacrifice</b>: ordinary chess says material was given away, but the powers make up for it, like letting a knight go to wake the Horse Smith.` : `This game was saved before the review knew about deity powers, so it is judged as ordinary chess. Games you finish from now on get the deity-aware review.`} Moves are graded by how much they changed the mover’s winning chances.</p></div>`;
+   <p class="note">${R.aware ? `Every position is judged with the deity powers in mind. The engine (Stockfish) searches the ordinary moves; on top of that the review tries the strongest deity moves (Assassin, Horse Smith, Cupid, Jester, Escort), re-checks moves that would hit an armed Martyr or wake the Horse Smith, counts each side’s unused powers (a ready power is worth roughly a pawn or more), and subtracts the deity strikes the opponent could make next. So the best move can be a deity move. <b>Divine</b>: a deity power was the strongest move. <b>Deity sacrifice</b>: ordinary chess says material was given away, but the powers make up for it, like letting a knight go to wake the Horse Smith.` : `This game was saved before the review knew about deity powers, so it is judged as ordinary chess. Games you finish from now on get the deity-aware review.`} Moves are graded by how much they changed the mover’s winning chances.</p></div>`;
   const nl = o.querySelector(".rvl ol");
   if (nl) nl.scrollTop = keep;
   $("#rvx").onclick = closeReview;

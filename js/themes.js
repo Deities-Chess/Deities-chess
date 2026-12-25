@@ -1318,6 +1318,172 @@ const BG = (() => {
         }
       },
     },
+    story: {
+      init() {
+        return {
+          stars: Array.from({ length: count(9000, 40, 140) }, () => ({
+            x: R(0, W),
+            y: R(0, H * 0.5),
+            r: R(0.4, 1.4),
+            p: R(0, PI2),
+          })),
+          clouds: Array.from({ length: 5 }, (_, i) => ({
+            x: R(0, W),
+            y: H * (0.12 + i * 0.07),
+            w: R(W * 0.2, W * 0.45),
+            v: R(4, 12),
+          })),
+          embers: Array.from({ length: count(16000, 30, 90) }, () => ({
+            x: R(0, W),
+            y: R(H * 0.6, H),
+            v: R(16, 46),
+            w: R(0, PI2),
+            s: R(0.8, 2.4),
+          })),
+          smoke: Array.from({ length: 4 }, (_, i) => ({ x: W * (0.12 + i * 0.26), p: R(0, PI2) })),
+        };
+      },
+      burst(s) {
+        for (let i = 0; i < 60; i++)
+          s.embers.push({
+            x: R(W * 0.2, W * 0.8),
+            y: H + 6,
+            v: R(60, 160),
+            w: R(0, PI2),
+            s: R(1, 3),
+            tmp: 1,
+          });
+      },
+      draw(s, dt) {
+        const sk = X.createLinearGradient(0, 0, 0, H);
+        sk.addColorStop(0, "#1c0e3e");
+        sk.addColorStop(0.35, "#6a2266");
+        sk.addColorStop(0.58, "#d8563a");
+        sk.addColorStop(0.74, "#ffb05a");
+        sk.addColorStop(1, "#2a0e14");
+        X.fillStyle = sk;
+        X.fillRect(0, 0, W, H);
+        for (const t of s.stars) {
+          X.globalAlpha = 0.35 + 0.35 * Math.sin(T * 1.3 + t.p);
+          X.fillStyle = "#fff";
+          X.fillRect(t.x, t.y, t.r, t.r);
+        }
+        X.globalAlpha = 1;
+        // the low sun
+        glow(W * 0.5, H * 0.66, Math.max(W, H) * 0.42, "#ffe08a", 0.55 + 0.05 * Math.sin(T * 0.7));
+        // clouds
+        X.fillStyle = "rgba(255,200,220,.18)";
+        for (const c of s.clouds) {
+          c.x += c.v * dt;
+          if (c.x - c.w > W) c.x = -c.w;
+          X.beginPath();
+          X.ellipse(c.x, c.y, c.w / 2, 14, 0, 0, PI2);
+          X.fill();
+        }
+        // Olympus on the right, far hills, the castle on the left
+        X.fillStyle = "#4a3466";
+        X.beginPath();
+        X.moveTo(W * 0.6, H * 0.72);
+        X.lineTo(W * 0.8, H * 0.28);
+        X.lineTo(W * 0.85, H * 0.34);
+        X.lineTo(W * 0.9, H * 0.22);
+        X.lineTo(W * 1.05, H * 0.6);
+        X.lineTo(W, H * 0.72);
+        X.fill();
+        X.fillStyle = "#efe6ff";
+        X.beginPath();
+        X.moveTo(W * 0.8, H * 0.28);
+        X.lineTo(W * 0.83, H * 0.34);
+        X.lineTo(W * 0.85, H * 0.33);
+        X.lineTo(W * 0.88, H * 0.27);
+        X.lineTo(W * 0.9, H * 0.22);
+        X.lineTo(W * 0.93, H * 0.3);
+        X.lineTo(W * 0.85, H * 0.34);
+        X.lineTo(W * 0.82, H * 0.31);
+        X.fill();
+        glow(W * 0.9, H * 0.19, 60, "#ffe9a8", 0.3 + 0.1 * Math.sin(T));
+        X.fillStyle = "#3a1e3c";
+        X.beginPath();
+        X.moveTo(0, H * 0.78);
+        for (let x = 0; x <= W; x += W / 8) X.lineTo(x, H * (0.73 + 0.03 * Math.sin((x / W) * 7 + 1)));
+        X.lineTo(W, H);
+        X.lineTo(0, H);
+        X.fill();
+        const cx = W * 0.18,
+          cy = H * 0.74,
+          u = Math.min(W, H) * 0.007;
+        X.fillStyle = "#1e0e1c";
+        X.fillRect(cx - 12 * u, cy - 10 * u, 24 * u, 10 * u);
+        X.fillRect(cx - 14 * u, cy - 16 * u, 5 * u, 16 * u);
+        X.fillRect(cx + 9 * u, cy - 16 * u, 5 * u, 16 * u);
+        X.fillRect(cx - 3 * u, cy - 22 * u, 6 * u, 22 * u);
+        for (let i = -1; i <= 1; i += 2) {
+          X.fillStyle = i < 0 ? "#c0192d" : "#2d56c8";
+          const fx = cx + i * 11.5 * u,
+            wv = Math.sin(T * 3 + i) * u;
+          X.beginPath();
+          X.moveTo(fx, cy - 22 * u);
+          X.lineTo(fx + 6 * u, cy - 21 * u + wv);
+          X.lineTo(fx, cy - 19 * u);
+          X.fill();
+          X.fillStyle = "#1e0e1c";
+          X.fillRect(fx - 0.3 * u, cy - 22 * u, 0.6 * u, 6 * u);
+        }
+        // smoke of war
+        for (const m of s.smoke) {
+          for (let k = 0; k < 4; k++) {
+            const q = (T * 0.08 + k / 4 + m.p) % 1;
+            X.globalAlpha = 0.22 * (1 - q);
+            X.fillStyle = "#2a1824";
+            X.beginPath();
+            X.arc(m.x + Math.sin(q * 6 + m.p) * 20, H * 0.76 - q * H * 0.4, 20 + q * 60, 0, PI2);
+            X.fill();
+          }
+        }
+        X.globalAlpha = 1;
+        // the ground and the glowing cracks of the underworld
+        X.fillStyle = "#140810";
+        X.beginPath();
+        X.moveTo(0, H * 0.86);
+        X.quadraticCurveTo(W * 0.5, H * 0.8, W, H * 0.86);
+        X.lineTo(W, H);
+        X.lineTo(0, H);
+        X.fill();
+        const hp = 0.6 + 0.4 * Math.sin(T * 1.7);
+        glow(W * 0.5, H * 1.02, Math.max(W, H) * 0.3, "#ff4a1a", 0.45 * hp);
+        X.strokeStyle = `rgba(255,120,40,${0.5 + 0.4 * hp})`;
+        X.lineWidth = 2;
+        X.beginPath();
+        X.moveTo(W * 0.3, H);
+        X.lineTo(W * 0.38, H * 0.93);
+        X.lineTo(W * 0.44, H * 0.95);
+        X.lineTo(W * 0.5, H * 0.9);
+        X.lineTo(W * 0.56, H * 0.94);
+        X.lineTo(W * 0.63, H * 0.91);
+        X.lineTo(W * 0.7, H);
+        X.stroke();
+        X.globalCompositeOperation = "lighter";
+        for (let i = s.embers.length - 1; i >= 0; i--) {
+          const e = s.embers[i];
+          e.y -= e.v * dt;
+          e.w += dt * 2;
+          e.x += Math.sin(e.w) * 10 * dt;
+          if (e.y < H * 0.35) {
+            if (e.tmp) {
+              s.embers.splice(i, 1);
+              continue;
+            }
+            e.y = H + 4;
+            e.x = R(0, W);
+          }
+          X.globalAlpha = Math.min(1, (e.y - H * 0.35) / (H * 0.3));
+          X.fillStyle = "#ffb04a";
+          X.fillRect(e.x, e.y, e.s, e.s);
+        }
+        X.globalAlpha = 1;
+        X.globalCompositeOperation = "source-over";
+      },
+    },
     ascended: {
       init() {
         const n = count(5000, 90, 260);
@@ -1696,6 +1862,248 @@ const BG = (() => {
     X.arcTo(x, y, x + w, y, r);
     X.closePath();
   }
+  // ---- The cinematic pass, drawn over every deity theme ----
+  // Slow light shafts, a moving lens glow, a vignette, letterbox shading and, every 12 to 20 seconds,
+  // a "moment" for that deity: the Assassin's eye opens in the dark, the forge throws a fountain of sparks,
+  // a beam of holy light falls, the guard's beacon sweeps, Cupid's arrow crosses the sky, a giant card turns.
+  const CINE = {
+    assassin: { c: "#b3172b", c2: "#ff4d63", dark: 0.62 },
+    forge: { c: "#ff9a3c", c2: "#ffd27a", dark: 0.5 },
+    martyr: { c: "#fff2c4", c2: "#ffffff", dark: 0.18 },
+    escort: { c: "#f0cf63", c2: "#c5d0e5", dark: 0.45 },
+    cupid: { c: "#ff8fb2", c2: "#fff1f5", dark: 0.25 },
+    joker: { c: "#b98cff", c2: "#7dffb0", dark: 0.5 },
+    story: { c: "#ffb04a", c2: "#ff4a1a", dark: 0.55 },
+  };
+  const cs = { k: null, t: 0, next: 6, m: null, sp: [] };
+  function cinema(k, dt) {
+    const C = CINE[k];
+    if (!C) return;
+    if (cs.k !== k) Object.assign(cs, { k, t: 0, next: R(3, 6), m: null, sp: [] });
+    cs.t += dt;
+    const t = T,
+      big = Math.max(W, H);
+    // light shafts from above, swaying slowly
+    X.save();
+    X.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 4; i++) {
+      const x0 = W * (0.15 + 0.24 * i) + Math.sin(t * 0.13 + i * 1.7) * W * 0.08,
+        w = W * (0.06 + 0.03 * Math.sin(t * 0.21 + i)),
+        a = 0.035 + 0.025 * Math.sin(t * 0.3 + i * 2.1);
+      const g = X.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, C.c);
+      g.addColorStop(1, tz(C.c));
+      X.globalAlpha = Math.max(0, a);
+      X.fillStyle = g;
+      X.beginPath();
+      X.moveTo(x0 - w * 0.3, -10);
+      X.lineTo(x0 + w * 0.3, -10);
+      X.lineTo(x0 + w * 1.6 + W * 0.1, H + 10);
+      X.lineTo(x0 - w * 0.2 + W * 0.1, H + 10);
+      X.closePath();
+      X.fill();
+    }
+    X.globalAlpha = 1;
+    // a soft lens glow drifting across the top
+    glow(
+      W * (0.5 + 0.38 * Math.sin(t * 0.05)),
+      H * (0.16 + 0.05 * Math.sin(t * 0.09)),
+      big * 0.3,
+      C.c2,
+      0.08,
+    );
+    X.globalCompositeOperation = "source-over";
+    // the moment
+    cs.next -= dt;
+    if (!cs.m && cs.next <= 0) {
+      cs.m = { t: 0, x: R(W * 0.25, W * 0.75), y: R(H * 0.25, H * 0.6), dir: Math.random() < 0.5 ? 1 : -1 };
+      cs.next = R(12, 20);
+      if (k === "forge" || k === "story")
+        for (let i = 0; i < 90; i++)
+          cs.sp.push({
+            x: cs.m.x,
+            y: H + 4,
+            vx: R(-160, 160),
+            vy: R(-H * 0.95, -H * 0.45),
+            l: R(1.2, 2.6),
+            L: 2.6,
+          });
+    }
+    if (cs.m) {
+      const m = cs.m;
+      m.t += dt;
+      const p = m.t;
+      if (k === "assassin" || k === "story") {
+        // an eye opens in the dark, looks, blinks and is gone
+        const D = 3.2;
+        if (p < D) {
+          const open = Math.min(1, p / 0.5) * Math.min(1, (D - p) / 0.4) * (p > 1.6 && p < 1.78 ? 0.1 : 1);
+          const ew = Math.min(W, H) * 0.22,
+            eh = ew * 0.42 * open;
+          X.globalAlpha = 0.45 * Math.min(1, p / 0.3) * Math.min(1, (D - p) / 0.4);
+          X.fillStyle = "#000";
+          X.fillRect(0, 0, W, H);
+          X.globalAlpha = 1;
+          glow(m.x, m.y, ew * 1.6, C.c, 0.35 * open);
+          X.save();
+          X.beginPath();
+          X.moveTo(m.x - ew, m.y);
+          X.quadraticCurveTo(m.x, m.y - eh * 1.6, m.x + ew, m.y);
+          X.quadraticCurveTo(m.x, m.y + eh * 1.6, m.x - ew, m.y);
+          X.closePath();
+          X.fillStyle = "#1a0408";
+          X.fill();
+          X.clip();
+          const lx = m.x + Math.sin(p * 1.4) * ew * 0.25;
+          glow(lx, m.y, eh * 1.4 + 1, C.c2, 0.95);
+          X.fillStyle = "#050103";
+          X.beginPath();
+          X.ellipse(lx, m.y, Math.max(1, eh * 0.22), Math.max(1, eh * 0.85), 0, 0, PI2);
+          X.fill();
+          X.restore();
+        } else cs.m = null;
+      } else if (k === "forge") {
+        glow(m.x, H, big * 0.5, C.c, 0.4 * Math.max(0, 1 - p / 1.2));
+        if (p > 2.8) cs.m = null;
+      } else if (k === "martyr") {
+        // a beam of holy light falls and fades
+        const D = 4,
+          a = Math.min(1, p / 0.8) * Math.min(1, (D - p) / 1.2);
+        if (p < D) {
+          X.globalCompositeOperation = "lighter";
+          const g = X.createLinearGradient(m.x - W * 0.08, 0, m.x + W * 0.08, 0);
+          g.addColorStop(0, "rgba(255,240,200,0)");
+          g.addColorStop(0.5, "rgba(255,246,220,.55)");
+          g.addColorStop(1, "rgba(255,240,200,0)");
+          X.globalAlpha = a * 0.6;
+          X.fillStyle = g;
+          X.fillRect(m.x - W * 0.08, 0, W * 0.16, H);
+          X.globalAlpha = 1;
+          glow(m.x, H * 0.82, big * 0.22, "#ffffff", 0.5 * a);
+          X.globalCompositeOperation = "source-over";
+        } else cs.m = null;
+      } else if (k === "escort") {
+        // the beacon of the castle sweeps across the sky
+        const D = 4.5;
+        if (p < D) {
+          const ang = -Math.PI / 2 + m.dir * (-1.1 + (2.2 * p) / D),
+            ox = W / 2,
+            oy = H * 1.05,
+            a = Math.min(1, p / 0.5) * Math.min(1, (D - p) / 0.6);
+          X.globalCompositeOperation = "lighter";
+          X.globalAlpha = 0.22 * a;
+          const g = X.createRadialGradient(ox, oy, 0, ox, oy, big * 1.2);
+          g.addColorStop(0, C.c);
+          g.addColorStop(1, tz(C.c));
+          X.fillStyle = g;
+          X.beginPath();
+          X.moveTo(ox, oy);
+          X.arc(ox, oy, big * 1.2, ang - 0.09, ang + 0.09);
+          X.closePath();
+          X.fill();
+          X.globalAlpha = 1;
+          X.globalCompositeOperation = "source-over";
+        } else cs.m = null;
+      } else if (k === "cupid") {
+        // an arrow streaks across the sky and leaves a ribbon of light
+        const D = 1.6,
+          x = m.dir > 0 ? -80 + (W + 160) * (p / D) : W + 80 - (W + 160) * (p / D),
+          y = m.y - Math.sin((p / D) * Math.PI) * H * 0.12;
+        if (p < D + 1) {
+          X.globalCompositeOperation = "lighter";
+          for (let i = 0; i < 14; i++) {
+            const q = Math.max(0, p - i * 0.05);
+            if (q > D) continue;
+            const xx = m.dir > 0 ? -80 + (W + 160) * (q / D) : W + 80 - (W + 160) * (q / D),
+              yy = m.y - Math.sin((q / D) * Math.PI) * H * 0.12;
+            glow(xx, yy, 26 - i, C.c, 0.5 * (1 - i / 14) * Math.max(0, 1 - (p - D) / 1));
+          }
+          X.globalCompositeOperation = "source-over";
+          if (p < D) {
+            X.save();
+            X.translate(x, y);
+            X.scale(m.dir, 1);
+            X.strokeStyle = "#fff";
+            X.lineWidth = 3;
+            X.beginPath();
+            X.moveTo(-46, 0);
+            X.lineTo(10, 0);
+            X.stroke();
+            X.fillStyle = "#ffd3e1";
+            X.beginPath();
+            X.moveTo(18, 0);
+            X.lineTo(6, -7);
+            X.lineTo(6, 7);
+            X.fill();
+            X.restore();
+          }
+        } else cs.m = null;
+      } else if (k === "joker") {
+        // a giant card turns in the air
+        const D = 3,
+          sc = Math.min(W, H) * 0.3;
+        if (p < D) {
+          const a = Math.min(1, p / 0.4) * Math.min(1, (D - p) / 0.5),
+            fx = Math.cos(p * Math.PI * 1.2);
+          X.save();
+          X.translate(m.x, m.y);
+          X.rotate(Math.sin(p) * 0.2);
+          X.scale(fx, 1);
+          X.globalAlpha = 0.28 * a;
+          X.fillStyle = fx > 0 ? "#fffaf0" : "#3a1468";
+          X.strokeStyle = C.c2;
+          X.lineWidth = 4;
+          X.beginPath();
+          X.roundRect
+            ? X.roundRect(-sc * 0.36, -sc / 2, sc * 0.72, sc, 18)
+            : X.rect(-sc * 0.36, -sc / 2, sc * 0.72, sc);
+          X.fill();
+          X.stroke();
+          X.fillStyle = fx > 0 ? "#d63a76" : C.c2;
+          X.font = `700 ${sc * 0.4}px Georgia,serif`;
+          X.textAlign = "center";
+          X.textBaseline = "middle";
+          X.fillText(fx > 0 ? "♦" : "★", 0, 0);
+          X.restore();
+          X.globalAlpha = 1;
+        } else cs.m = null;
+      } else cs.m = null;
+    }
+    // sparks from the moment
+    if (cs.sp.length) {
+      X.globalCompositeOperation = "lighter";
+      for (let i = cs.sp.length - 1; i >= 0; i--) {
+        const q = cs.sp[i];
+        q.l -= dt;
+        if (q.l <= 0) {
+          cs.sp.splice(i, 1);
+          continue;
+        }
+        q.vy += H * 0.55 * dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        X.globalAlpha = Math.min(1, q.l / 0.8);
+        X.fillStyle = q.l > 1.4 ? "#fff3c4" : C.c;
+        X.fillRect(q.x, q.y, 2.2, 2.2);
+      }
+      X.globalAlpha = 1;
+      X.globalCompositeOperation = "source-over";
+    }
+    // vignette and letterbox shading: the screen feels like a film
+    const v = X.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, big * 0.75);
+    v.addColorStop(0, "rgba(0,0,0,0)");
+    v.addColorStop(1, `rgba(0,0,0,${C.dark})`);
+    X.fillStyle = v;
+    X.fillRect(0, 0, W, H);
+    const lb = X.createLinearGradient(0, 0, 0, H);
+    lb.addColorStop(0, `rgba(0,0,0,${C.dark * 0.6})`);
+    lb.addColorStop(0.09, "rgba(0,0,0,0)");
+    lb.addColorStop(0.91, "rgba(0,0,0,0)");
+    lb.addColorStop(1, `rgba(0,0,0,${C.dark * 0.6})`);
+    X.fillStyle = lb;
+    X.fillRect(0, 0, W, H);
+    X.restore();
+  }
   function frame(now) {
     raf = 0;
     if (!th || document.hidden) {
@@ -1710,6 +2118,7 @@ const BG = (() => {
       T += dt;
       try {
         TH[th].draw(st, dt);
+        cinema(th, dt);
       } catch (e) {}
     }
     if (!RM) raf = requestAnimationFrame(frame);
@@ -1721,6 +2130,7 @@ const BG = (() => {
       T = 7;
       try {
         TH[th].draw(st, 0);
+        cinema(th, 0);
       } catch (e) {}
       return;
     }
@@ -1857,7 +2267,7 @@ const DSKINS = [
     k: "joker",
     d: "joker",
     n: "The Masquerade",
-    t: "The Joker: harlequin diamonds, tumbling suits, confetti and a wild card.",
+    t: "The Jester: harlequin diamonds, tumbling suits, confetti and a wild card.",
     band: "conic-gradient(from 45deg at 50% 50%,#ffffff14 0 25%,#0000 0 50%,#ffffff14 0 75%,#0000 0) 0 0/28px 28px,linear-gradient(135deg,#3a1468,#1b0b33)",
     on: "#f4ecff",
     lt: "#ddcdf5",
@@ -1885,6 +2295,28 @@ const ASKIN = {
   trim: "#ffd36b",
   f: "Cinzel Decorative",
 };
+const STORY = {
+  k: "story",
+  n: "The Pact",
+  t: "Valerie's kingdom at dusk: war smoke, the peaks of Olympus and the glow of the underworld below.",
+  band: "linear-gradient(180deg,#2a1456,#a1307a 45%,#ff7a45 80%,#2a0e14)",
+  on: "#fff0dc",
+  lt: "#e9cfb6",
+  dk: "#7a3a54",
+  pw: "#fff8ee",
+  pwo: "#3a1408",
+  pb: "#1a0a14",
+  pbo: "#ffb04a",
+  trim: "#ffb04a",
+  f: "Cinzel",
+};
+const storyOK2 = () => {
+  try {
+    return localStorage.getItem("dc-story") === "1";
+  } catch (e) {
+    return false;
+  }
+};
 const ascOK = () => {
   try {
     return localStorage.getItem("dc-asc") === "1";
@@ -1892,7 +2324,7 @@ const ascOK = () => {
     return false;
   }
 };
-const ALLSKINS = () => [...SKINS, ...DSKINS, ASKIN];
+const ALLSKINS = () => [...SKINS, ...DSKINS, STORY, ASKIN];
 const allOK = () => {
   try {
     return localStorage.getItem("dc-allth") === "1";
@@ -1902,6 +2334,7 @@ const allOK = () => {
 };
 function skinOK(k) {
   if (k === "ascended") return ascOK();
+  if (k === "story") return storyOK2() || allOK();
   const x = DSKINS.find((s) => s.k === k);
   return !x || allOK() || gLevels()[x.d] >= 5;
 }
@@ -1924,47 +2357,130 @@ function setSkin(k) {
   if (tc && x) tc.content = /^#/.test(x.band) ? x.band : (x.band.match(/#[0-9a-f]{6}/i) || ["#5a1220"])[0];
 }
 setSkin(skin);
-function openThemes() {
-  $("#mt").textContent = "Choose a theme";
-  $(".mo").classList.add("wide");
+// The theme picker: a large preview of the theme in focus, then the themes in groups.
+// Choosing an unlocked theme puts it on at once; a locked one shows what unlocks it.
+let thTab = null;
+function thLockText(x) {
+  if (x.k === "ascended") return "Beat the Ultimate Deity at 3500 Elo to unlock.";
+  if (x.k === "story")
+    return "Read the prologue of the campaign (in the lobby, two slides to the left) to unlock.";
+  if (x.d)
+    return `Reach level 5 in ${SHORT[x.d]} random puzzles to unlock (you are on level ${gLevels()[x.d]}).`;
+  return "";
+}
+function thFig(x) {
+  return x.d
+    ? figSvg(x.d)
+    : x.k === "ascended"
+      ? UDSVG
+      : x.k === "story"
+        ? '<span class="thbk" aria-hidden="true"></span>'
+        : `<span class="thk" style="color:${x.pw};text-shadow:0 0 1px ${x.pwo},0 0 1px ${x.pwo},0 2px 6px #0008">${G("k")}</span>`;
+}
+function openThemes(focus) {
+  $("#mt").textContent = "Themes";
+  $(".mo").classList.add("wide", "thmo");
   $("#mc").textContent = "Done";
   const mb = $("#mb");
   const ol = (c, o) =>
     `text-shadow:0 0 1px ${o},0 0 1px ${o},1px 0 0 ${o},-1px 0 0 ${o},0 1px 0 ${o},0 -1px 0 ${o};color:${c}`;
-  const row = "rnbqkb".split(""),
-    ok = ascOK();
-  const card = (x, cls = "") => `<button class="skin ${cls}" data-k="${x.k}" aria-pressed="${x.k === skin}">
-    <div class="top" style="background:${x.band};color:${x.on};font-family:'${x.f}',Cinzel,Georgia,serif">${x.n}<small>${x.t}</small>${x.d ? figSvg(x.d) : x.k === "ascended" ? UDSVG : ""}${cls.includes("lock") ? `<span class="lk">🔒 ${x.d ? `Reach level 5 in ${SHORT[x.d]} puzzles (you are on level ${gLevels()[x.d]})` : "Beat the Ultimate Deity at 3500 Elo to unlock"}</span>` : ""}</div>
-    <div class="mini" style="border-color:${x.trim}">${row.map((t, i) => `<span style="background:${i % 2 ? x.dk : x.lt}"><span style="${i < 3 ? ol(x.pw, x.pwo) : ol(x.pb, x.pbo)}">${G(t)}</span></span>`).join("")}</div></button>`;
-  mb.innerHTML = `<div class="skins"><div class="skh">Deity themes · animated · unlock each one at level 5 in its deity's puzzles</div>${DSKINS.map((x) => card(x, "dt" + (skinOK(x.k) ? "" : " lock"))).join("")}
-    <div class="skh">Secret</div>${card(ASKIN, "dt asc" + (ok ? "" : " lock"))}
-    <div class="skh">Classic themes · animated</div>${SKINS.map((x) => card(x)).join("")}</div>`;
-  mb.querySelectorAll(".skin").forEach(
-    (b) =>
-      (b.onclick = () => {
-        const k = b.dataset.k;
-        if (!skinOK(k)) {
+  const row = "rnbqkbnr".split("");
+  const groups = [
+    ["dei", "Deities", DSKINS],
+    ["tale", "Story & secret", [STORY, ASKIN]],
+    ["classic", "Classic", SKINS],
+  ];
+  const grpOf = (k) => (groups.find((g) => g[2].some((x) => x.k === k)) || groups[0])[0];
+  let fk = focus || skin;
+  if (!thTab) thTab = grpOf(fk);
+  const hero = (x) => {
+    const ok = skinOK(x.k),
+      on = x.k === skin;
+    return `<div class="thhero${ok ? "" : " lock"}" style="--band:${x.band};--on:${x.on};--trim:${x.trim}">
+      <div class="thhb" style="background:${x.band}"><span class="thhf">${thFig(x)}</span>
+        <div class="thht" style="color:${x.on};font-family:'${x.f}',Cinzel,Georgia,serif"><small>${x.d ? "Deity theme" : x.k === "story" ? "Story theme" : x.k === "ascended" ? "Secret theme" : "Classic theme"} · animated</small><b>${x.n}</b><span>${x.t}</span></div></div>
+      <div class="thhm" style="border-color:${x.trim}">${row.map((t, i) => `<span style="background:${i % 2 ? x.dk : x.lt}"><span style="${i < 4 ? ol(x.pw, x.pwo) : ol(x.pb, x.pbo)}">${G(t)}</span></span>`).join("")}</div>
+      <div class="thhs">${ok ? (on ? '<span class="thon">✓ In use</span>' : `<button class="btn pri" data-use="${x.k}">Use ${x.n}</button>`) : `<span class="thlk">🔒 ${thLockText(x)}</span>`}</div></div>`;
+  };
+  const tile = (x) => {
+    const ok = skinOK(x.k);
+    return `<button class="thtile${ok ? "" : " lock"}${x.k === fk ? " foc" : ""}" data-k="${x.k}" aria-pressed="${x.k === skin}" title="${x.n}">
+      <span class="thsw" style="background:${x.band};border-color:${x.trim}">${thFig(x)}${ok ? "" : '<i class="thl">🔒</i>'}${x.k === skin ? '<i class="thc">✓</i>' : ""}</span><b>${x.n}</b></button>`;
+  };
+  const draw = () => {
+    const x = ALLSKINS().find((y) => y.k === fk) || ALLSKINS()[0];
+    const g = groups.find((q) => q[0] === thTab);
+    const n = (arr) => arr.filter((y) => skinOK(y.k)).length;
+    mb.innerHTML = `<div class="thp">${hero(x)}
+      <div class="thtabs" role="tablist">${groups.map((q) => `<button role="tab" data-tab="${q[0]}" aria-selected="${q[0] === thTab}">${q[1]} <small>${n(q[2])}/${q[2].length}</small></button>`).join("")}</div>
+      <div class="thgrid">${g[2].map(tile).join("")}</div></div>`;
+    mb.querySelectorAll("[data-tab]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          thTab = b.dataset.tab;
           sfx("card");
-          b.animate &&
-            b.animate(
-              [
-                { transform: "translateX(0)" },
-                { transform: "translateX(-6px)" },
-                { transform: "translateX(6px)" },
-                { transform: "translateX(0)" },
-              ],
-              { duration: 260 },
-            );
-          return;
-        }
-        setSkin(k);
+          draw();
+        }),
+    );
+    mb.querySelectorAll(".thtile").forEach(
+      (b) =>
+        (b.onclick = () => {
+          fk = b.dataset.k;
+          if (skinOK(fk)) {
+            setSkin(fk);
+            BG.burst();
+            sfx("chime");
+          } else sfx("card");
+          draw();
+          const t = mb.querySelector(`.thtile[data-k="${fk}"]`);
+          if (t) t.focus();
+        }),
+    );
+    const u = mb.querySelector("[data-use]");
+    if (u)
+      u.onclick = () => {
+        setSkin(u.dataset.use);
         BG.burst();
-        mb.querySelectorAll(".skin").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
         sfx("chime");
-      }),
-  );
+        draw();
+      };
+  };
+  draw();
   $("#ov").hidden = false;
-  (mb.querySelector("[aria-pressed=true]") || mb.querySelector(".skin")).focus();
+  (mb.querySelector(".thtile.foc") || mb.querySelector(".thtile")).focus();
+}
+// The moment a theme is won: a seal breaks open in the theme's colours and the theme is offered at once
+function themeUnlockFx(k) {
+  const x = ALLSKINS().find((y) => y.k === k);
+  if (!x) return;
+  let o = document.getElementById("thunl");
+  if (o) o.remove();
+  o = document.createElement("div");
+  o.id = "thunl";
+  o.className = "thunl" + (RM ? " rm" : "");
+  o.setAttribute("role", "dialog");
+  o.setAttribute("aria-modal", "true");
+  o.setAttribute("aria-label", "Theme unlocked");
+  o.style.setProperty("--band", x.band);
+  o.style.setProperty("--trim", x.trim);
+  o.innerHTML = `<div class="thurays"></div><div class="thuin">
+    <div class="thuseal"><i class="h l"></i><i class="h r"></i><span class="thuf" style="background:${x.band}">${thFig(x)}</span></div>
+    <small>Theme unlocked</small><h2 style="font-family:'${x.f}',Cinzel,Georgia,serif">${x.n}</h2><p>${x.t}</p>
+    <div class="btns"><button class="btn pri" id="thu-use">Use it now</button><button class="btn" id="thu-no">Later</button></div></div>`;
+  document.body.appendChild(o);
+  sfx("ascend");
+  setTimeout(() => sfx("chime"), 900);
+  const close = () => {
+    o.classList.add("out");
+    setTimeout(() => o.remove(), 400);
+  };
+  o.querySelector("#thu-use").onclick = () => {
+    close();
+    setSkin(k);
+    setTimeout(() => BG.burst(), 80);
+  };
+  o.querySelector("#thu-no").onclick = close;
+  setTimeout(() => o.querySelector("#thu-use").focus(), 50);
 }
 function ascUnlock(why) {
   try {
@@ -1992,7 +2508,7 @@ function ascUnlock(why) {
     close();
     setSkin("ascended");
     setTimeout(() => BG.burst(), 60);
-    if (!$("#ov").hidden && $("#mt").textContent === "Choose a theme") openThemes();
+    if (!$("#ov").hidden && $("#mt").textContent === "Themes") openThemes();
   };
   o.querySelector("#asc-no").onclick = close;
   o.querySelector("#asc-use").focus();
