@@ -154,7 +154,13 @@ function gen(S, c) {
             for (const s of sliderLines(B, qi, o))
               if (!seen.has(s) && s !== i) {
                 seen.add(s);
-                M.push({ from: i, to: s, type: "intercept", q: qi });
+                M.push({
+                  from: i,
+                  to: s,
+                  type: "intercept",
+                  q: qi,
+                  promo: R(s) === last ? true : undefined,
+                });
               }
         });
       }
