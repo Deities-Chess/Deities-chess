@@ -45,7 +45,11 @@ const ELN = (e) =>
                 ? "Grandmaster"
                 : "Superhuman";
 const botElo = (b) => (b ? (b.elo ?? lvToElo(b.lvl)) : 1500);
-const botE = () => eloCfg(botElo(S.bot));
+// the bosses of the campaign are no masters: they need less time for a move, so the battle keeps its pace
+const botE = () => {
+  const E = eloCfg(botElo(S.bot));
+  return S.camp ? { ...E, mt: Math.min(E.mt, 160), ev: Math.min(E.ev, 60) } : E;
+};
 let botCfg = { me: "w", elo: 1500, chaos: false, who: "ud", ghost: false, trap: false };
 try {
   const v = JSON.parse(localStorage.getItem("dc-bot") || "null");
@@ -79,8 +83,23 @@ const LVN = (l) =>
             : "Maximum";
 // Stockfish runs in a worker from js/vendor/stockfish.js. A copy opened straight from the disk (file://)
 // may not start workers from files, so there the engine file is read in with a script tag and its code is started in a worker from memory.
+// Some browsers refuse workers altogether, or a worker falls silent. The game never waits long for one: it starts the
+// engine again, then runs it on the page itself, and at last plays without it (sfTry counts the attempts).
+let sfTry = 0;
+const SF_WORKERS = 2; // attempts with a worker before the engine moves to the page
+// the engine's code as a function, for a worker made from memory or for the page itself
+function sfCode(ok, bad) {
+  if (window.dcStockfishEngine) return ok();
+  const t = document.createElement("script");
+  t.src = "js/vendor/stockfish.js";
+  t.onload = ok;
+  t.onerror = bad;
+  document.head.appendChild(t);
+}
 function sfMake() {
-  if (/^https?:$/.test(location.protocol)) return new Worker("js/vendor/stockfish.js?v=" + APPV);
+  const own = sfTry >= SF_WORKERS;
+  if (!own)
+    if (/^https?:$/.test(location.protocol) && !window.dcStockfishEngine) return new Worker("js/vendor/stockfish.js?v=" + APPV);
   let real = null,
     dead = false;
   const q = [],
@@ -90,75 +109,81 @@ function sfMake() {
       postMessage: (m) => (real ? real.postMessage(m) : q.push(m)),
       terminate: () => {
         dead = true;
-        if (real) real.terminate();
+        if (real && real.terminate) real.terminate();
       },
     };
-  const fail = (e) => {
-    if (stub.onerror) stub.onerror(e);
-  };
+  // told later, so that whoever asked for the engine is already listening
+  const fail = (e) => setTimeout(() => !dead && stub.onerror && stub.onerror(e), 0);
   const boot = () => {
     if (dead) return;
     try {
-      const src = `(${window.dcStockfishEngine})()`;
-      real = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
-      real.onmessage = (e) => {
-        if (stub.onmessage) stub.onmessage(e);
-      };
-      real.onerror = fail;
+      if (own) {
+        real = window.dcStockfishEngine()();
+        real.onmessage = (l) => !dead && stub.onmessage && stub.onmessage({ data: l });
+      } else {
+        const src = `(${window.dcStockfishEngine})()`;
+        real = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+        real.onmessage = (e) => !dead && stub.onmessage && stub.onmessage(e);
+        real.onerror = fail;
+      }
       q.splice(0).forEach((m) => real.postMessage(m));
     } catch (e) {
+      real = null;
       fail(e);
     }
   };
-  if (window.dcStockfishEngine) boot();
-  else {
-    const t = document.createElement("script");
-    t.src = "js/vendor/stockfish.js";
-    t.onload = boot;
-    t.onerror = fail;
-    document.head.appendChild(t);
-  }
+  sfCode(boot, fail);
   return stub;
 }
 function sfStart() {
   if (sfw || sfFail) return;
   try {
-    sfw = sfMake();
-    sfw.onmessage = (e) => {
-      if (sfLis) sfLis(String(e.data));
+    const w = (sfw = sfMake());
+    w.onmessage = (e) => {
+      if (w === sfw && sfLis) sfLis(String(e.data));
     };
-    sfw.onerror = () => {
-      sfFail = true;
-      if (sfLis) sfLis("bestmove (none)");
+    w.onerror = () => {
+      if (w === sfw) sfLost();
     };
     sfRun(["uci"], "uciok");
     sfRun(["isready"], "readyok");
   } catch (e) {
-    sfFail = true;
+    sfLost();
   }
 }
+// the engine is gone or silent: whoever waits for it goes on without an answer, and the next way to run it is tried
+function sfLost() {
+  const w = sfw,
+    end = sfEnd;
+  sfw = sfLis = sfEnd = null;
+  try {
+    if (w) w.terminate();
+  } catch (e) {}
+  if (++sfTry > SF_WORKERS) sfFail = true;
+  else sfStart();
+  if (end) end();
+}
+let sfEnd = null;
 function sfRun(cmds, end) {
   if (cmds.some((x) => x.startsWith("go")) && !cmds.some((x) => x.includes("MultiPV")))
     cmds = ["setoption name MultiPV value 1", ...cmds];
   if (sfFail || !sfw) return Promise.resolve([]);
+  const mt = +(/movetime (\d+)/.exec(cmds.join(" ")) || [0, 0])[1];
   return (sfQ = sfQ.then(
     () =>
       new Promise((res) => {
         const lines = [];
-        const to = setTimeout(() => {
-          sfLis = null;
-          try {
-            sfw.postMessage("stop");
-          } catch (e) {}
+        if (sfFail || !sfw) return res(lines);
+        const done = () => {
+          clearTimeout(to);
+          sfLis = sfEnd = null;
           res(lines);
-        }, 25000);
+        };
+        const to = setTimeout(sfLost, mt + 5000);
+        sfEnd = done;
         sfLis = (l) => {
           lines.push(l);
-          if (l.startsWith(end)) {
-            clearTimeout(to);
-            sfLis = null;
-            res(lines);
-          }
+          if (l.startsWith(end)) done();
         };
         for (const c of cmds) sfw.postMessage(c);
       }),
@@ -417,7 +442,7 @@ async function botThink() {
   // below about 1350 Elo, add the kind of random slips a beginner makes
   if (E.blunder && moves.length > 1 && Math.random() < E.blunder) {
     const m = moves[Math.floor(Math.random() * moves.length)];
-    const wait = (window.BOT_FAST ? 0 : 650) - (Date.now() - t0);
+    const wait = (window.BOT_FAST ? 0 : S.camp ? 350 : 650) - (Date.now() - t0);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     return { m, pr: "q" };
   }
@@ -448,6 +473,8 @@ async function botThink() {
       const m = byUci(pv[k]);
       if (m && m !== best && !others.some((o) => o.m === m)) others.push({ m, pr: pv[k][4] || "q" });
     }
+    const g = !best && sfFail && botGlance(c);
+    if (g && isNorm(g.m)) best = g.m;
     if (!best) {
       const sc = normal.map((m) => ({
         m,
@@ -581,8 +608,8 @@ async function botThink() {
       const T = cd.claim ? simClaim(S, c, cd.claim.d, cd.claim.re) : apply(S, cd.m, cd.pr).S;
       const v = await botVal(T, c, w);
       if (gen0 !== botGen) return null;
-      // the campaign's Assassin has no limit on his power, so he likes to use it
-      const keen = cd.m && cd.m.type === "assassin" && S.endless && S.endless[c] ? 120 : 0;
+      // a boss of the campaign has no limit on his power, so he likes to use it
+      const keen = cd.m && ["assassin", "horse"].includes(cd.m.type) && S.endless && S.endless[c] ? 120 : 0;
       const nv = v + gauss() * sd + (cd.tag === "best" ? 25 : 0) + keen;
       if (window.BOT_DEBUG)
         console.log(
@@ -606,9 +633,27 @@ async function botThink() {
   if (!choice || !choice.m)
     choice = moves.length ? { m: moves[0], pr: "q" } : claims.length ? { claim: claims[0] } : null;
   if (choice && choice.claim) return { claim: choice.claim };
-  const wait = (window.BOT_FAST ? 0 : 550) - (Date.now() - t0);
+  const wait = (window.BOT_FAST ? 0 : S.camp ? 280 : 550) - (Date.now() - t0);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   return choice;
+}
+// a move without the engine: what it wins now, less the best the opponent can take back
+function botGlance(c) {
+  let best = null,
+    top = -Infinity;
+  for (const m of cur) {
+    const T = apply(S, m, "q").S,
+      L = legal(T, opp(c));
+    let v;
+    if (!L.length) v = attacked(T.board, kingSq(T.board, opp(c)), c) ? 1e6 : -500;
+    else v = quick(T, c) - Math.max(0, ...L.map((x) => [x.to, x.cap, x.extra].reduce((a, q) => a + (q != null && T.board[q] && T.board[q].c === c ? VAL[T.board[q].t] : 0), 0)));
+    v += Math.random() * 30;
+    if (v > top) {
+      top = v;
+      best = m;
+    }
+  }
+  return best && { m: best, pr: "q" };
 }
 function maybeBot() {
   if (!S.bot || net || botBusy || S.phase === "over") return;
@@ -669,8 +714,16 @@ function maybeBot() {
   if (S.turn === c && !S.drawOffer)
     return go(150, async () => {
       sfStart();
-      const r = await botThink();
-      if (!r || gen !== botGen || S.turn !== c || S.phase !== "play") return;
+      // he may think for a while, but not for ever: after this he plays what he sees at a glance
+      const late = {},
+        r0 = await Promise.race([
+          botThink().catch((e) => (console.error(e), late)),
+          new Promise((ok) => setTimeout(() => ok(late), 9000 + 4 * botE().mt)),
+        ]);
+      if (gen !== botGen || S.turn !== c || S.phase !== "play") return;
+      if (r0 === late) botStop(); // what the engine may still say no longer counts
+      const r = r0 && r0 !== late ? r0 : botGlance(c);
+      if (!r) return;
       botBusy = false;
       if (r.claim) doClaim(c, r.claim.d, r.claim.re);
       else play(r.m, r.pr);

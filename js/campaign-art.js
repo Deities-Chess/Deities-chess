@@ -66,6 +66,13 @@ ${caLin("skin", [[0, "#ffe6d2"], [1, "#f4c9ab"]])}
 ${caLin("wood", [[0, "#a8713f"], [1, "#5f3a1e"]])}
 ${caLin("paper", [[0, "#fbf1d6"], [1, "#e7d1a0"]])}
 ${caRad("sun", [[0, "#fffbe6"], [0.25, "#ffe9b0"], [0.6, "#ffc77a", 0.45], [1, "#ffb060", 0]])}
+${caLin("fth", [[0, "#b9adc6"], [0.35, "#75648c"], [0.72, "#352646"], [1, "#140b1c"]])}
+${caLin("fthL", [[0, "#e6dcea"], [0.5, "#a798b8"], [1, "#54446a"]])}
+${caLin("hairR", [[0, "#f3eef6"], [0.55, "#c3b7d0"], [1, "#6f6086"]])}
+${caLin("robeR", [[0, "#ded3e0"], [0.3, "#a292b0"], [0.68, "#4a3860"], [1, "#160c20"]])}
+${caLin("robeA", [[0, "#ded3e0"], [1, "#8b7a9e"]])}
+${caLin("skinR", [[0, "#f3e6ea"], [1, "#cdb9cb"]])}
+${caRad("emb", [[0, "#ffe2a0", 0.75], [0.45, "#e89a5a", 0.28], [1, "#e89a5a", 0]])}
 ${caRad("glow", [[0, "#ffe7a0", 0.95], [0.4, "#ffb347", 0.45], [1, "#ff8a2a", 0]])}
 ${caRad("moon", [[0, "#e6eeff", 0.9], [0.4, "#a9bbf0", 0.35], [1, "#8fa3e0", 0]])}
 ${caRad("hell", [[0, "#ffd27a", 0.95], [0.35, "#ff5a2a", 0.6], [1, "#a3101c", 0]])}
@@ -283,11 +290,11 @@ const caCrownS = (x, y, s, rot = 0) =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-18 8l-4-22 11 9L0-20l11 15 11-9-4 22z", "url(#k-gold)", CO, 2.4)}<circle cx="0" cy="-2" r="3.2" fill="#5aa8ff" stroke="${CO}" stroke-width="1.4"/></g>`;
 const caCrownK = (x, y, s, rot = 0) =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-26-4Q0-46 26-4z", "#a01f30", CO, 2.6)}${caP("M-30 14l-6-32 16 12L0-30l20 24 16-12-6 32z", "url(#k-gold)", CO, 3)}${caP("M-30 14Q0 22 30 14v9Q0 31-30 23z", "url(#k-gold)", CO, 2.6)}<circle cy="4" r="4.6" fill="#d6304a" stroke="${CO}" stroke-width="1.6"/><circle cx="-16" cy="6" r="3.2" fill="#3a7bd5"/><circle cx="16" cy="6" r="3.2" fill="#2f9e5b"/><circle cy="-33" r="4" fill="url(#k-gold)" stroke="${CO}" stroke-width="1.6"/></g>`;
-// Princess Valerie from the front. mood: calm, fear, brave, plead, sad. arms: down, plead, fists
+// Princess Valerie from the front. mood: calm, still (she feels nothing), fear, brave, plead, sad. arms: down, plead, fists
 function caVal(o = {}) {
   const m = o.mood || "calm";
-  const brow = { calm: "M-19-268q7-4 13 0M6-268q7-4 13 0", fear: "M-20-268q7-6 13-7M7-275q7 1 13 7", brave: "M-20-273l14 5M6-268l14-5", plead: "M-20-267q7-6 13-8M7-275q7 2 13 8", sad: "M-20-266q7-5 13-7M7-273q7 2 13 7" }[m];
-  const mouth = { calm: "M-7-236q7 6 14 0", fear: "M-5-233a5 6 0 1 1 10 0a5 6 0 1 1-10 0", brave: "M-6-234h12", plead: "M-6-232q6-6 12 0", sad: "M-7-231q7-6 14 0" }[m];
+  const brow = { calm: "M-19-268q7-4 13 0M6-268q7-4 13 0", fear: "M-20-268q7-6 13-7M7-275q7 1 13 7", brave: "M-20-273l14 5M6-268l14-5", plead: "M-20-267q7-6 13-8M7-275q7 2 13 8", sad: "M-20-266q7-5 13-7M7-273q7 2 13 7", still: "M-19-267h13M6-267h13" }[m];
+  const mouth = { calm: "M-7-236q7 6 14 0", fear: "M-5-233a5 6 0 1 1 10 0a5 6 0 1 1-10 0", brave: "M-6-234h12", plead: "M-6-232q6-6 12 0", sad: "M-7-231q7-6 14 0", still: "M-6-233h12" }[m];
   const arms = {
     down: caP("M-30-198c-20 16-28 56-24 92l14 2c0-30 6-52 20-66z", "url(#k-dress)", CO, 3) + caP("M30-198c20 16 28 56 24 92l-14 2c0-30-6-52-20-66z", "url(#k-dress)", CO, 3) + caE(-47, -98, 8, 10, "url(#k-skin)") + caE(47, -98, 8, 10, "url(#k-skin)"),
     plead: caP("M-30-198c-22 14-24 44-14 58 14 10 32 0 42-14l-6-12c-10 8-18 10-22 6 0-8 6-16 14-22z", "url(#k-dress)", CO, 3) + caP("M30-198c22 14 24 44 14 58-14 10-32 0-42-14l6-12c10 8 18 10 22 6 0-8-6-16-14-22z", "url(#k-dress)", CO, 3) + caP("M-9-172q9-14 18 0l-2 22H-7z", "url(#k-skin)", CO, 2.6) + caP("M0-178v26", "none", CO, 1.8),
@@ -402,16 +409,96 @@ const caEnvoy = () =>
   `<ellipse cy="-222" rx="30" ry="33" fill="#d9a27c" stroke="${CO}" stroke-width="3"/>` +
   caP("M-32-222q-4-38 32-38t32 38q-8-18-32-18t-32 18z", "#3a2a22", CO, 3) + caP("M-32-246q32-26 64 0l4 8q-36-16-72 0z", "url(#k-envoy)", CO, 2.6) + caP("M20-252q22-28 34-14-10 20-30 20z", "#f4f7fb", CO, 2.2) +
   `<ellipse cx="-11" cy="-224" rx="3.6" ry="4.6" fill="#241012"/><ellipse cx="11" cy="-224" rx="3.6" ry="4.6" fill="#241012"/>` + caP("M-8-206q8 5 16 0", "none", "#6a2f22", 2.6) + caP("M-10-196q10 14 20 0", "#3a2a22");
-// Reficul: a towering shadow of smoke with horns, ember eyes and long hands. Stands on y = 0, about 560 high
+// Reficul: a fallen angel, not a devil. Tall and slender, with silver hair and a tired, gentle face. His halo is broken,
+// his wings were white once and have burnt to black from the tips, and embers glow in the crack over his heart.
+// Stands on y = 0, about 560 high; the wings are about 600 wide
+const caFeather = (x, y, len, a, w, f = "url(#k-fth)") =>
+  `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(a)})">${caP(`M0 0C${n1(-w)} ${n1(len * 0.2)} ${n1(-w * 1.05)} ${n1(len * 0.72)} ${n1(-w * 0.1)} ${n1(len)} ${n1(w * 0.8)} ${n1(len * 0.8)} ${n1(w)} ${n1(len * 0.25)} 0 0z`, f, "#1a1024", 2.6)}${caP(`M0 ${n1(len * 0.12)}L0 ${n1(len * 0.84)}`, "none", "#1a1024", 1.5, 'opacity=".45"')}</g>`;
+// one wing, drawn for his right side (the left of the picture). lost: feathers that are missing; those in torn are short stumps
+function caWing(lost = [], torn = []) {
+  let h = "";
+  const at = (u) => {
+    // along the arm of the wing: shoulder, wrist, tip
+    const v = 1 - u;
+    return [v * v * v * -26 + 3 * v * v * u * -90 + 3 * v * u * u * -150 + u * u * u * -232, v * v * v * -384 + 3 * v * v * u * -500 + 3 * v * u * u * -590 + u * u * u * -500];
+  };
+  for (let i = 12; i >= 0; i--) {
+    if (lost.includes(i)) continue;
+    const u = i / 12,
+      [x, y] = at(0.1 + 0.9 * u),
+      len = (150 + 190 * Math.sin(Math.PI * (0.16 + 0.62 * u))) * (torn.includes(i) ? 0.5 : 1);
+    h += caFeather(x, y, len, 4 + u * u * 30, 17);
+  }
+  // the short, pale feathers along the arm
+  for (let i = 10; i >= 0; i--) {
+    const u = i / 10,
+      [x, y] = at(0.06 + 0.92 * u);
+    h += caFeather(x, y - 2, 72 + 34 * Math.sin(Math.PI * u), 8 + u * 30, 14, "url(#k-fthL)");
+  }
+  return h + caP("M-22-396C-84-506-136-598-236-504-246-494-240-482-226-486-146-556-98-470-30-368z", "url(#k-fthL)", "#1a1024", 3);
+}
 const caRef = () =>
-  caP("M0-470C-90-470-140-390-170-300-220-200-250-90-270 0H270C250-90 220-200 170-300 140-390 90-470 0-470z", "#140a1c", "", 0, 'opacity=".95"') +
-  caP("M-150-280Q-190-130-200 0M-90-330Q-120-150-110 0M90-330q30 180 20 330M150-280q40 150 50 280M0-300V0", "none", "#3a1c40", 6, 'opacity=".55"') +
-  // the horned head, crowned with smoke
-  caP("M-40-506c-36-10-70-46-66-104 10 34 30 50 60 58zM40-506c36-10 70-46 66-104-10 34-30 50-60 58z", "#0d0613", "#4a2048", 4) +
-  caP("M0-564c-50 0-70 40-62 88 6 38 34 66 62 70 28-4 56-32 62-70 8-48-12-88-62-88z", "#0d0613", "#4a2048", 4) +
-  caE(-24, -486, 30, 18, "url(#k-hell)") + caE(24, -486, 30, 18, "url(#k-hell)") +
-  caP("M-42-496q18 0 32 16-24 6-32-16zM42-496q-18 0-32 16 24 6 32-16z", "#ffd27a", "#ff5a2a", 2.6) +
-  caP("M-18-440q18 10 36 0", "none", "#ff5a2a", 3.4, 'opacity=".8"') +
-  // shoulders of smoke and an ember at the heart
-  caP("M-160-316c-20-40 30-60 60-40 10-40 60-50 100-30 40-20 90-10 100 30 30-20 80 0 60 40-100-30-220-30-320 0z", "#1f0f28", "#3a1c40", 4) + caE(0, -260, 60, 60, "url(#k-hell)", 0.5);
-const caRefHand = () => caP("M0 0c40-14 84-10 116 14 20-6 44-2 60 12-18-2-34 2-44 8 20 0 38 8 48 22-18-8-36-8-50-4 14 6 24 18 28 34-14-14-34-22-52-22-40 6-80-2-110-18z", "#140a1c", "#4a2048", 4);
+  caE(0, -300, 250, 250, "url(#k-emb)", 0.5) +
+  caWing([], [9]) + `<g transform="scale(-1 1) translate(0 14) rotate(-7 -30 -384)">${caWing([4, 7, 8], [3, 10])}</g>` +
+  // long silver hair behind him
+  caP("M-32-506C-66-470-44-430-60-392-66-372-80-362-92-358-76-350-64-350-56-354-60-332-70-318-82-308-56-306-40-322-32-344H32C40-322 58-312 80-312 68-322 60-336 58-354 70-350 82-354 92-364 74-368 64-380 58-396 46-430 66-470 32-506z", "url(#k-hairR)", "#241a30", 3.2) +
+  // the robe: white at the shoulders, burnt black at the hem, where it frays into smoke
+  caP("M-44-398C-46-300-62-150-92-22-76-34-68-30-62-6-48-28-36-26-26 2-16-22-4-24 6 0 18-24 30-24 38-2 46-28 60-32 72-10 74-26 82-30 92-22 62-150 46-300 44-398 20-412-20-412-44-398z", "url(#k-robeR)", "#1a1024", 3.4) +
+  caP("M-18-330Q-40-170-52-40M0-296Q-4-150-8-34M18-330Q36-170 46-44", "none", "#1a1024", 2.8, 'opacity=".4"') +
+  caP("M-31-318Q0-304 31-318l2 13Q0-290-33-305z", "url(#k-gold)", "#1a1024", 2.6) + caP("M-6-300L-14-196-4-206 4-186 8-300z", "url(#k-gold)", "#1a1024", 2.4) +
+  // the crack over his heart
+  caE(8, -362, 34, 34, "url(#k-hell)", 0.8) + caP("M14-388l-9 15 10 9-12 14 8 14", "none", "#ff8a3a", 4) + caP("M14-388l-9 15 10 9-12 14 8 14", "none", "#fff0c0", 1.6) +
+  // the arms: one hand held out, the other hangs open; a broken cuff on each wrist
+  caP("M-38-402C-68-396-76-350-84-306-90-286-98-272-108-262L-88-244C-70-262-62-280-54-300-46-322-40-334-30-346z", "url(#k-robeA)", "#1a1024", 3.2) + caP("M-108-264c-14 4-28 6-36 14 10 0 14 2 18 4-8 2-12 6-14 12 20 0 40-2 52-14z", "url(#k-skinR)", "#1a1024", 2.6) + caP("M-112-268l22 24-7 7-22-25z", "url(#k-gold)", "#1a1024", 2.2) +
+  caP("M38-402C68-396 74-350 72-306 74-280 74-262 72-240L48-242C50-268 46-290 42-306 38-326 36-336 30-346z", "url(#k-robeA)", "#1a1024", 3.2) + caP("M49-240c-2 16 0 30 8 42 2-6 3-10 4-14 3 6 7 10 10 12 4-14 4-26 1-40z", "url(#k-skinR)", "#1a1024", 2.6) + caP("M46-249h28v10H46z", "url(#k-gold)", "#1a1024", 2.2) +
+  // neck and head, bowed a little
+  caP("M-10-436h20v30q-10 12-20 0z", "#c9b8cc", "#1a1024", 2.4) + caP("M-46-398q18-16 36-16 10 14 20 0 18 0 36 16-14 6-26 4-10 14-20 18-10-4-20-18-12 2-26-4z", "url(#k-fthL)", "#1a1024", 2.8) +
+  `<g transform="translate(0 -466) rotate(-4)">` +
+  caP("M-34-6C-34-42 34-42 34-6 34 12 28 26 14 38 6 43-6 43-14 38-28 26-34 12-34-6z", "url(#k-skinR)", "#1a1024", 3.2) +
+  caP("M4-34C-10-26-28-20-31 4-33 28-44 40-40 66-46 84-56 92-64 96-62 74-60 60-56 44-52 20-52-10-42-32-30-54-12-58 4-54 22-60 40-46 46-28 54-6 52 20 58 46 60 62 64 72 72 84 56 82 46 72 42 56 42 34 36 20 32 0 26-20 14-28 4-34z", "url(#k-hairR)", "#241a30", 3.2) + caP("M-34-28q10-16 28-18M16-46q16 4 22 20M-46 6q0 24-5 42M46 4q0 22 6 40M4-52q-2 8 0 16", "none", "#fff", 2.4, 'opacity=".65"') +
+  // half-closed eyes of pale gold under sad brows
+  caE(-13, 2, 11, 8, "url(#k-emb)", 0.9) + caE(13, 2, 11, 8, "url(#k-emb)", 0.9) + caP("M-21 1q8-5 16 1-7 8-16-1zM21 1q-8-5-16 1 7 8 16-1z", "#ffe2a0", "#3a2438", 1.8) + caP("M-22-1q9-5 18 2M22-1q-9-5-18 2", "none", "#2a1830", 3) +
+  caP("M-24-9q8-6 17-8M24-9q-8-6-17-8", "none", "#8d7f9c", 3) + caP("M-1 4l-3 12 5 2", "none", "#a08aa6", 2.2) + caP("M-7 26q7-4 14 0", "none", "#7a5468", 2.6) +
+  `</g>` +
+  // the halo: broken, tilted, one piece hanging loose
+  caE(4, -540, 74, 30, "url(#k-emb)", 0.8) +
+  `<g transform="translate(4 -540) rotate(-9)">${["#1a1024|11", "#e6b22e|6", "#fff0c0|2"].map((q) => { const [c, w] = q.split("|"); return caP("M-14 13C-40 11-54 5-54-2-54-10-30-16 0-16 14-16 26-15 35-12M46-7C56 0 46 9 20 12", "none", c, w) + caP("M58 14l9 13", "none", c, w); }).join("")}</g>`;
+
+/* ---------- the forge in the scorched fields, at night (chapter two, and the arena of its battle) ---------- */
+function caSmithy() {
+  const r = caRnd(64),
+    ln = "#1a1016";
+  let h = `<rect width="1200" height="675" fill="url(#k-night)"/>` + caBrush(r, 80, -60, 0, 1150, 360, ["#4a5890", "#0a1028", "#5a4a86"], 0.13, 340);
+  for (let i = 0; i < 90; i++) h += `<circle cx="${n1(r(0, 1200))}" cy="${n1(r(0, 300))}" r="${n1(r(0.7, 2.1))}" fill="#fff" opacity="${n1(r(3, 9)) / 10}"/>`;
+  h += caE(960, 118, 150, 150, "url(#k-moon)") + caE(960, 118, 40, 40, "#eef2ff") + caE(948, 108, 8, 7, "#cdd6f2") + caE(972, 128, 6, 5, "#cdd6f2");
+  h += caP("M0 372L80 330 170 352 290 296 410 346 560 306 700 350 840 300 960 340 1080 296 1200 330V470H0z", "#232c50", "", 0);
+  h += caP("M900 420Q960 352 1060 350T1200 372V440H900z", "#1f2746") + caG(1060, 356, 0.32, caCastle(true)) +
+    // the crest of its hill, in front of the foot of the walls
+    caP("M860 424C920 396 950 362 1000 352 1040 346 1090 346 1124 353 1160 362 1180 384 1200 392V448H860z", "#2c355e", "#151a33", 2.4) + caP("M916 396C950 374 976 360 1006 356M1112 356C1140 360 1158 372 1176 384", "none", "#5b6796", 2.4, 'opacity=".6"') + caP("M1054 350C1048 364 1072 374 1062 388S1090 408 1106 424L1132 424C1114 404 1088 398 1084 386S1074 362 1068 350z", "#56608a", "", 0, 'opacity=".75"') + caP("M0 420Q240 366 520 398T1200 376V520H0z", "#1b2138") + caBrush(r, 40, 0, 390, 1150, 460, ["#34406a", "#121728"], 0.25, 160);
+  // the scorched fields run to the horizon
+  h += caP("M0 446Q400 410 760 424T1200 414V675H0z", "#2d2024", ln, 3);
+  for (let i = -16; i < 34; i++) h += caP(`M${n1(640 + i * 12)} 424L${n1(640 + (i - 7) * 96)} 676`, "none", i % 2 ? "#1c1318" : "#4a342e", 4, 'opacity=".55"');
+  h += caBrush(r, 50, 0, 440, 1150, 660, ["#5a3c30", "#120b10"], 0.25, 150);
+  for (const [x, y, s] of [[760, 440, 0.5], [820, 446, 0.62], [900, 436, 0.42]]) h += caRuin(r, x, y, s);
+  for (const [x, y, s] of [[700, 452, 0.8], [1150, 470, 1.2]]) h += caG(x, y, s, caP("M0 0C-4-30 4-50-2-84M-1-46L-24-70M0-60L20-88M-1-30L18-48", "none", "#120a10", 7));
+  // the light of the forge on the ground
+  h += caE(300, 560, 520, 150, "url(#k-glow)", 0.55);
+  // the smithy: a stone wall, a hearth, posts and a roof of old thatch
+  h += `<rect x="60" y="236" width="400" height="306" fill="#4a3a3c" stroke="${ln}" stroke-width="5"/>`;
+  for (let y = 0; y < 11; y++)
+    for (let x = 0; x < 7; x++) h += `<rect x="${n1(64 + x * 58 - (y % 2) * 26 + r(-2, 2))}" y="${n1(240 + y * 27.5)}" width="${n1(r(48, 55))}" height="24" rx="6" fill="${["#5d484a", "#6e5550", "#4f3d44", "#7a5e52"][(r() * 4) | 0]}"/>`;
+  h += `<rect x="36" y="236" width="24" height="306" fill="#1a1016"/>`;
+  h += caE(262, 430, 300, 220, "url(#k-glow)", 0.8);
+  h += caP("M150 542V400a112 100 0 0 1 224 0V542z", "#8a6a58", ln, 5) + caP("M176 542V406a86 78 0 0 1 172 0V542z", "#1c0c0c", ln, 4);
+  for (let i = 0; i < 9; i++) { const a = Math.PI * (1 - i / 8); h += caP(`M${n1(262 + Math.cos(a) * 88)} ${n1(404 - Math.sin(a) * 80)}L${n1(262 + Math.cos(a) * 111)} ${n1(400 - Math.sin(a) * 99)}`, "none", ln, 3); }
+  h += caE(262, 500, 90, 74, "url(#k-hell)") + caP("M186 542q8-34 26-30 4-34 26-26 8-40 30-22 14-26 32-2 24-6 24 26 18 14 16 54z", "#ff8a2a") + caP("M206 542q10-26 24-20 6-28 24-18 14-28 30-4 20-4 22 18 14 8 12 24z", "#ffe08a");
+  for (let i = 0; i < 14; i++) h += caE(r(186, 340), r(532, 544), r(8, 14), r(5, 8), r() < 0.4 ? "#ff6a2a" : "#2a1416");
+  // a beam with horseshoes and tongs
+  h += `<rect x="40" y="272" width="440" height="20" fill="url(#k-wood)" stroke="${ln}" stroke-width="4"/>`;
+  for (const [x, s] of [[96, 1], [136, 0.9], [398, 1], [436, 0.85]]) h += caG(x, 320, s, caP("M0-28V-18", "none", ln, 3) + caP("M-13 14C-22-4-16-20 0-20S22-4 13 14", "none", ln, 10) + caP("M-13 14C-22-4-16-20 0-20S22-4 13 14", "none", "#a2a8b1", 5));
+  for (const x of [52, 462]) h += `<rect x="${x - 13}" y="230" width="26" height="322" fill="url(#k-wood)" stroke="${ln}" stroke-width="4"/>`;
+  h += caP("M-10 246L110 116Q260 92 420 116L536 246Q260 214-10 246z", "#5b4230", ln, 5);
+  for (let i = 0; i < 70; i++) { const t = r(), x = 0 + t * 520, top = 120 + Math.abs(t - 0.5) * 60; h += caP(`M${n1(x)} ${n1(r(top + 30, 214))}l${n1((t - 0.5) * 26)} ${n1(r(14, 26))}`, "none", r() < 0.5 ? "#7d5c3c" : "#38281f", 3.4); }
+  h += `<rect x="330" y="50" width="62" height="78" fill="#5d484a" stroke="${ln}" stroke-width="4"/><rect x="322" y="42" width="78" height="16" rx="3" fill="#6e5550" stroke="${ln}" stroke-width="4"/>`;
+  return h;
+}

@@ -172,9 +172,9 @@ const CA_SCENES = {
     return (
       caLayer(caHall("night"), "p2") + caLayer(caP("M410 150L250 675H640L490 150z", "#cfdcff", "", 0, 'opacity=".2"'), "a-beam") +
       caTorch(300, 330, true) + caTorch(900, 330, true) +
-      // what rises with Reficul: a red dusk, cracks in the floor, and the shadow itself
+      // what rises with Reficul: a red dusk, cracks in the floor, and the fallen angel himself
       caLayer(`<rect width="1200" height="675" fill="#1a0614" opacity=".62"/>` + caE(850, 520, 460, 230, "url(#k-hell)", 0.5) + caP("M850 520l-90 30-40 40-90 10M850 520l70 44 90 10 60 50M850 520l-20 60 40 50-20 45M850 520l110-10 80-30", "none", "#ff5a2a", 5) + caP("M850 520l-90 30-40 40-90 10M850 520l70 44 90 10 60 50M850 520l-20 60 40 50-20 45M850 520l110-10 80-30", "none", "#ffd27a", 2), "b2 a-dread") +
-      caBit(560, 0, 640, 640, caG(870, 600, 0.88, caRef()), "b2 a-reficul") + `<div class="ly b2 a-steam">${caSmoke(690, 430, 1.1, 0, 7)}${caSmoke(1040, 430, 1.1, 1.1, 7)}${caSmoke(850, 330, 0.9, 2.3, 6)}</div>` +
+      caBit(560, 0, 640, 640, caG(870, 600, 0.88, caRef()), "b2 a-reficul") + `<div class="ly b2 a-steam">${caSmoke(650, 590, 0.9, 0, 6)}${caSmoke(1090, 590, 0.9, 1.1, 6)}</div>` +
       caBit(440, 470, 760, 220, [[640, 600, 110], [760, 620, 130], [900, 616, 150], [1040, 604, 120], [1130, 620, 90], [840, 580, 90]].map(([x, y, q]) => caE(x, y, q, q * 0.5, "url(#k-mist)")).join("") + caE(880, 620, 300, 66, "url(#k-fogR)"), "b2 a-fog") +
       caBit(120, 486, 420, 130, caG(320, 604, 1, caKingLies())) +
       caLayer(caG(470, 590, 0.62, caE(0, 12, 60, 10, "url(#k-shade)") + caCrownK(0, -6, 1.5, 74))) +

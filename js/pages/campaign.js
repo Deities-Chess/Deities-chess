@@ -1,6 +1,6 @@
 // Deities Chess · The campaign (campaign.html): the map of Valerie's road and the storybook
 //   campaign.html           the map
-//   campaign.html?after=1   opens chapter one where the battle ended
+//   campaign.html?after=1   opens chapter one where its battle ended (after=2: chapter two)
 
 /* ---------- the story: one entry for each page of the book ----------
    s: the picture (js/campaign-scenes.js), b: its moment, a: what it shows (read out by screen readers), t: the text,
@@ -39,7 +39,7 @@ const CH1 = [
     s: "duel",
     a: "The Assassin beside a row of squares. His rook slips through his own pawn and captures a white knight behind it.",
     t: "<h3>Your first battle</h3><ul class='goal'><li>You are Princess Valerie and play White. <b>Checkmate the Assassin's king.</b></li><li>You have no deities yet. This battle is won with chess alone.</li><li>His rooks can pass through one piece and strike what stands behind it, <b>as often as he likes</b>. They can never take your king that way.</li></ul>",
-    battle: true,
+    battle: "Face the Assassin",
   },
   {
     s: "award",
@@ -57,7 +57,7 @@ const CH1 = [
   {
     s: "grief",
     b: 1,
-    a: "A towering shadow with horns and burning eyes rises from the fog behind Valerie.",
+    a: "A fallen angel rises from the fog behind Valerie, with silver hair, burnt wings and a broken halo.",
     t: "<p>In her despair she calls on the one power that death obeys: Reficul, the mighty heir of the underworld.</p><p>The torches gutter. The fog rises, and it has eyes.</p>",
     fx: [[100, "wind"], [900, "dread"]],
   },
@@ -97,8 +97,100 @@ const CH1 = [
     end: true,
   },
 ];
-const CH1_FIGHT = CH1.findIndex((p) => p.battle),
-  CH1_AFTER = CH1.findIndex((p) => p.after);
+const CH2 = [
+  {
+    s: "feast",
+    b: 0,
+    a: "A feast in the throne room. People dance under garlands and candles while the king sits on his throne. Princess Valerie is the only one who stands still.",
+    t: "<h3>Chapter Two · The Borrowed Horse</h3><p>The king lives! For three days Hadevlnyia dances, and the bells do not stop ringing.</p><p>In the middle of it all stands Princess Valerie, and she hears the music as if it came from behind a wall.</p>",
+    fx: [[300, "bells"], [2600, "bells"]],
+  },
+  {
+    s: "feast",
+    b: 1,
+    a: "The king smiles at Valerie. A small dark heart glows on her chest.",
+    t: "<p>Her father looks at her across the hall and smiles, the way he did when she was small.</p><p>She remembers that this should make her happy. She waits for it. <b>Nothing comes.</b></p>",
+    fx: [[900, "dread"]],
+  },
+  {
+    s: "minstrel",
+    b: 0,
+    a: "Late at night in the empty hall, a masked minstrel plays a lute for Valerie. Small bells hang from his sleeves.",
+    t: "<p>Late that night only one guest is left, a masked minstrel with small bells on his sleeves. Nobody remembers inviting him.</p>" + say("Minstrel", "You are the only one who did not dance, Your Highness. For you I have saved my last song."),
+    fx: [[200, "lute"], [3400, "jingle"]],
+  },
+  {
+    s: "minstrel",
+    b: 1,
+    a: "The song paints a picture in the air: a pink forest, and Cupid with his bow among the trees.",
+    t: "<p class='song'><i>“There is a wood no map has shown,<br />where every lost heart finds its own.<br />And Cupid, with his golden string,<br />can mend the most unmendable thing.”</i></p><p>When Valerie looks up, the minstrel is gone. Only the bells still ring.</p>",
+    fx: [[100, "lute"], [2600, "chime"], [5200, "jingle"]],
+  },
+  {
+    s: "fields",
+    a: "Night. Valerie, in a hooded cloak, walks a path through scorched fields. Far away a single forge is burning.",
+    t: "<p>Before sunrise she takes a cloak and leaves the castle without a word.</p><p>The fields lie black and silent, as the war has left them. But far out, where no one should be living, one fire is still burning.</p>",
+    fx: [[400, "wind"], [3600, "anvil"], [4700, "anvil"]],
+  },
+  {
+    s: "forge",
+    b: 0,
+    a: "A broad smith with a red beard hammers at his anvil. Beside him stands a black horse with a mane of embers.",
+    t: "<p>It is the forge of the Horse Smith. Beside him stands a horse as dark as coal, with a mane that glows like embers.</p><p>It is the only creature alive that knows the way to the Forest of Love.</p>",
+    fx: [[600, "anvil"], [2100, "anvil"], [3600, "anvil"]],
+  },
+  {
+    s: "forge",
+    b: 1,
+    a: "Valerie steps up to the smith, who goes on working.",
+    t: say("Valerie", "I must find the Forest of Love. Lend me your horse, and name your price.") + say("Horse Smith", "She has no price, princess. And she carries no one who falls at the first blow.", "smi"),
+    fx: [[600, "anvil"], [2100, "anvil"]],
+  },
+  {
+    s: "forge",
+    b: 2,
+    a: "The Horse Smith has put down his hammer and crosses his arms.",
+    t: say("Horse Smith", "A crown does not make a rider. Show me that you can lose a piece and still keep your head.", "smi") + "<p>He clears his anvil and sets up a chessboard.</p>",
+    fx: [[300, "clang"]],
+  },
+  {
+    s: "hammer",
+    a: "The Horse Smith beside a chessboard. A black knight leaps, captures a white bishop and also strikes a white rook next to it.",
+    t: "<h3>The battle at the forge</h3><ul class='goal'><li>You play White. <b>Checkmate the Horse Smith's king.</b></li><li>His power sleeps until you capture one of his knights. Then his other knight strikes <b>two pieces at once, as often as he likes</b>.</li><li>So leave both knights alone, or take the second one quickly.</li><li>The Assassin fights for you now: once, one of your rooks may pass through a piece.</li></ul>",
+    battle: "Challenge the Horse Smith",
+  },
+  {
+    s: "horseshoe",
+    a: "The Horse Smith hangs a glowing horseshoe around Valerie's neck.",
+    t: "<h3>The horse is yours to ride</h3><p>Checkmate. The Horse Smith laughs until the sparks fly. Then he takes a glowing horseshoe from the fire and hangs it around her neck.</p>" + say("Horse Smith", "As long as it is warm, she lives. Bring her back to me.", "smi"),
+    fx: [[200, "recharge"], [1400, "anvil"]],
+    after: true,
+  },
+  {
+    s: "parting",
+    a: "The Horse Smith leads his saddled horse to Valerie. The horseshoe glows on her chest.",
+    t: say("Valerie", "And your art? The two blows from one hammer?") + say("Horse Smith", "My art you must earn another day. Tonight you have earned a horse.", "smi") + "<p>The horse lowers her head and breathes on Valerie's cold hands.</p>",
+    fx: [[600, "neigh"]],
+  },
+  {
+    s: "ride",
+    a: "At first light Valerie gallops across the fields on the horse with the ember mane. On the horizon smoke rises over dark towers.",
+    t: "<p>At first light they ride. The horse needs no reins. She knows the way, and the way leads east.</p><p>But between the fields and the forest lies Placadonis, and over its towers the sky is <b>black with smoke</b>.</p><p class='fin'>End of Chapter Two</p>",
+    fx: [[200, "neigh"], [500, "gallop"], [2500, "gallop"]],
+    end: true,
+  },
+];
+// every written chapter: its name, its place on the map (CAMP_STOPS) is the same as its place in this list
+const CHAPTERS = [
+  { t: "The Fallen Crown", pages: CH1 },
+  { t: "The Borrowed Horse", pages: CH2 },
+];
+for (const c of CHAPTERS) {
+  c.fight = c.pages.findIndex((p) => p.battle);
+  c.after = c.pages.findIndex((p) => p.after);
+}
+// chapters that can be opened: those finished, and the next one if it is written
+const openCh = (i) => i < CHAPTERS.length && i <= campGet().ch;
 
 // sounds that only the story uses
 Object.assign(SFX, {
@@ -120,6 +212,28 @@ Object.assign(SFX, {
     [55, 58.3, 82].forEach((f, i) => tone(f, i * 0.12, 2.8, { type: "sawtooth", g: 0.07, a: 0.7 }));
     noise(0, 2.4, { g: 0.12, type: "lowpass", f: 200, to: 90, q: 1 });
   },
+  bells() {
+    [523, 659, 784, 659, 1047].forEach((f, i) => tone(f, i * 0.26, 1.5, { type: "triangle", g: 0.09 }));
+  },
+  jingle() {
+    for (let i = 0; i < 7; i++) tone(2500 + ((i * 733) % 900), i * 0.09, 0.32, { g: 0.05 });
+  },
+  lute() {
+    [220, 330, 440, 523, 440, 330, 247, 370, 494, 587, 494, 370].forEach((f, i) => tone(f, i * 0.24, 0.9, { type: "triangle", g: 0.1 }));
+  },
+  anvil() {
+    tone(1980, 0, 0.8, { type: "triangle", g: 0.09, to: 1960 });
+    tone(3170, 0, 0.5, { g: 0.04 });
+    noise(0, 0.04, { g: 0.22, f: 3600 });
+  },
+  neigh() {
+    tone(760, 0, 0.9, { type: "sawtooth", g: 0.05, to: 1150 });
+    tone(1100, 0.32, 0.9, { type: "sawtooth", g: 0.05, to: 420 });
+    noise(0.9, 0.4, { g: 0.1, f: 900, to: 400 });
+  },
+  gallop() {
+    for (let i = 0; i < 6; i++) for (const d of [0, 0.1, 0.2]) noise(i * 0.42 + d, 0.07, { g: 0.24, type: "lowpass", f: 320, to: 90 });
+  },
   scratch() {
     for (let i = 0; i < 9; i++) noise(i * 0.2, 0.13, { g: 0.13, f: 2600 + (i % 3) * 700, q: 2.4 });
   },
@@ -131,34 +245,38 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
 const NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 function mapNote(i) {
   const s = CAMP_STOPS[i],
-    done = campGet().ch > 0;
-  $("#mnote").innerHTML =
-    i === 0
-      ? `<div><b>Chapter One · ${s.t}</b><p>${done ? "Finished. Open the book again whenever you like." : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
-      : `<div><b>Chapter ${NUM[i]} · ${s.n}</b><p>${i === 1 && done ? "The road leads on, but this chapter is still being written." : s.d + " This chapter is still locked."}</p></div>`;
-  if (i === 0) $("#mopen").onclick = () => openStory(0);
+    C = CHAPTERS[i],
+    c = campGet(),
+    open = openCh(i);
+  $("#mnote").innerHTML = open
+    ? `<div><b>Chapter ${NUM[i]} · ${C.t}</b><p>${c.ch > i ? "Finished. Open the book again whenever you like." : i ? "The road leads on to the fields. Open the book to continue." : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
+    : `<div><b>Chapter ${NUM[i]} · ${s.n}</b><p>${i === c.ch ? "The road leads on, but this chapter is still being written." : s.d + (C ? " Finish the chapter before it first." : " This chapter is still locked.")}</p></div>`;
+  if (open) $("#mopen").onclick = () => openStory(i, 0);
   document.querySelectorAll("#mlist button").forEach((b, k) => b.setAttribute("aria-current", k === i));
 }
 function pickStop(i) {
   mapNote(i);
-  if (i === 0) return openStory(0);
+  if (openCh(i)) return openStory(i, 0);
   sfx("card");
 }
+// the chapter the road has reached, and where Valerie waits: chapter two ends in the fields, with the horse
+const nextCh = () => Math.min(campGet().ch, CAMP_STOPS.length - 1);
 function drawMap() {
   const c = campGet(),
-    here = 0; // Valerie waits at home until chapter two is written
+    here = c.ch >= 2 ? c.ch - 1 : 0;
   // the land itself is drawn only once
   if (!$("#mover"))
     $("#cmap").innerHTML = campMapSvg() + campMapLife() + `<i class="mshade" style="top:4%"></i><i class="mshade" style="top:56%;animation-delay:-24s"></i><div id="mover"></div>`;
   $("#mover").innerHTML =
     `<svg class="mapnow" viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#c9343f" : "#7a5a2c", i < c.ch ? 8 : 4, `stroke-dasharray="${i < c.ch ? "20 16" : "4 18"}"`)).join("")}</svg>` +
+    (c.ch >= 2 ? `<svg class="mval mhorse" style="left:${CAMP_STOPS[here].x / 32 + 3.4}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-220 -335 420 345" aria-hidden="true">${caHorse2({ saddle: 1 })}</svg>` : "") +
     `<svg class="mval" style="left:${CAMP_STOPS[here].x / 32 - 2.6}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-80 -325 160 335" aria-hidden="true">${caVal()}</svg>` +
-    CAMP_STOPS.map(
-      (s, i) =>
-        `<button class="mstop ${i ? "lock" : "open"}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="Chapter ${i + 1}: ${s.n}${i ? ", locked" : ""}"><i>${i ? LOCK : ROMAN[0]}</i><b>${s.n}</b></button>`,
-    ).join("");
+    CAMP_STOPS.map((s, i) => {
+      const o = openCh(i);
+      return `<button class="mstop ${o ? "open" : "lock"}${o && i === c.ch ? " next" : ""}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="Chapter ${i + 1}: ${s.n}${o ? "" : ", locked"}"><i>${o ? ROMAN[i] : LOCK}</i><b>${s.n}</b></button>`;
+    }).join("");
   $("#mlist").innerHTML = CAMP_STOPS.map(
-    (s, i) => `<li><button type="button" class="${i ? "lock" : ""}" title="${s.n}" aria-label="Show chapter ${i + 1} on the map: ${s.n}">${ROMAN[i]}</button></li>`,
+    (s, i) => `<li><button type="button" class="${openCh(i) ? "" : "lock"}" title="${s.n}" aria-label="Show chapter ${i + 1} on the map: ${s.n}">${ROMAN[i]}</button></li>`,
   ).join("");
   document.querySelectorAll("[data-stop]").forEach((b) => (b.onclick = () => pickStop(+b.dataset.stop)));
   // the numbers below the map take you to a place
@@ -340,7 +458,7 @@ const VIEW = (() => {
     if (matchMedia("(hover: none)").matches) $("#mhint").textContent = "Drag the map to look around";
     setTimeout(() => $("#mhint").classList.add("gone"), 12000);
     fit();
-    show(0, true);
+    show(nextCh(), true);
     stir();
   }
   return { boot, fit, show, stop, stir };
@@ -365,15 +483,18 @@ function fullBoot() {
 }
 
 /* ---------- the storybook ---------- */
-let stAt = -1,
+let stCh = 0,
+  stAt = -1,
   stTimers = [];
 const stLater = (ms, fn) => stTimers.push(setTimeout(fn, ms));
 function stClear() {
   stTimers.forEach(clearTimeout);
   stTimers = [];
 }
-function openStory(i) {
+function openStory(ch, i) {
+  stCh = ch;
   $("#sb").hidden = false;
+  $("#sb").setAttribute("aria-label", `Chapter ${NUM[ch]}: ${CHAPTERS[ch].t}`);
   document.body.style.overflow = "hidden";
   VIEW.stop();
   document.querySelector(".cmp").setAttribute("inert", "");
@@ -390,19 +511,22 @@ function closeStory() {
   document.querySelector(".cmp").removeAttribute("inert");
   drawMap();
   VIEW.fit();
-  VIEW.show(0, true);
+  // a finished chapter shows where the road leads next
+  const at = campGet().ch > stCh ? Math.min(stCh + 1, nextCh()) : stCh;
+  VIEW.show(at, true);
   VIEW.stir();
-  mapNote(campGet().ch > 0 ? 1 : 0);
-  document.querySelector(".mstop.open").focus({ preventScroll: true });
+  mapNote(at);
+  document.querySelector(`[data-stop="${at}"]`).focus({ preventScroll: true });
 }
 function showPage(i) {
-  const P = CH1[i],
+  const C = CHAPTERS[stCh],
+    P = C.pages[i],
     pic = $("#sbpic"),
     was = stAt,
     c = campGet();
   if (!P) return closeStory();
-  // the second half of the chapter is only open once the Assassin is beaten
-  if (i >= CH1_AFTER && c.won < 1) return showPage(CH1_FIGHT);
+  // the second half of the chapter is only open once its boss is beaten
+  if (i >= C.after && c.won <= stCh) return showPage(C.fight);
   stAt = i;
   stClear();
   // the same picture moves on to its next moment; any other page brings a new picture
@@ -420,24 +544,26 @@ function showPage(i) {
   t.classList.remove("in");
   void t.offsetWidth;
   t.classList.add("in");
-  $("#sbn").textContent = `${i + 1} / ${CH1.length}`;
+  $("#sbn").textContent = `${i + 1} / ${C.pages.length}`;
   $("#sbprev").disabled = i === 0;
   const r = $("#sbr");
   if (P.battle) {
-    const g = S && S.camp && S.phase === "play" && S.log.length;
+    const n = stCh + 1,
+      won = c.won >= n,
+      g = S && S.camp === n && S.phase === "play" && S.log.length;
     r.innerHTML =
-      (c.won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : "") +
-      (g ? '<a class="btn" href="play.html?battle=1">Start again</a><a class="btn pri" href="play.html" id="sbnext">Return to the battle</a>' : '<a class="btn pri" href="play.html?battle=1" id="sbnext">Face the Assassin</a>');
-    if (c.won) $("#sbskip").onclick = () => showPage(CH1_AFTER);
+      (won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : "") +
+      (g ? `<a class="btn" href="play.html?battle=${n}">Start again</a><a class="btn pri" href="play.html" id="sbnext">Return to the battle</a>` : `<a class="btn pri" href="play.html?battle=${n}" id="sbnext">${P.battle}</a>`);
+    if (won) $("#sbskip").onclick = () => showPage(C.after);
   } else {
     r.innerHTML =
-      (i < CH1_FIGHT - 1 ? '<button class="btn" type="button" id="sbskip">Skip to the battle</button>' : "") +
+      (i < C.fight - 1 ? '<button class="btn" type="button" id="sbskip">Skip to the battle</button>' : "") +
       `<button class="btn pri" type="button" id="sbnext">${P.end ? "Return to the map" : "Turn the page →"}</button>`;
-    if (i < CH1_FIGHT - 1) $("#sbskip").onclick = () => showPage(CH1_FIGHT);
+    if (i < C.fight - 1) $("#sbskip").onclick = () => showPage(C.fight);
     $("#sbnext").onclick = () => (P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
   }
   $("#sbnext").focus({ preventScroll: true });
-  if (P.end && c.ch < 1) campSet({ ch: 1 });
+  if (P.end && c.ch <= stCh) campSet({ ch: stCh + 1 });
   for (const [ms, k] of P.fx || []) stLater(ms, () => sfx(k));
   // once everything has happened the picture rests, so an open book costs no battery
   stLater(15000, () => pic.classList.add("rest"));
@@ -461,16 +587,16 @@ document.addEventListener("keydown", (e) => {
   if (stAt < 0 || !$("#ov").hidden) return;
   if (e.key === "Escape") closeStory();
   if (e.key === "ArrowLeft" && stAt > 0) showPage(stAt - 1);
-  if (e.key === "ArrowRight" && !CH1[stAt].battle) $("#sbnext").click();
+  if (e.key === "ArrowRight" && !CHAPTERS[stCh].pages[stAt].battle) $("#sbnext").click();
 });
 
 function pageBoot() {
   // the map has its own look: the theme's moving background stays off here
   BG.set(null);
   BG.set = () => {};
-  document.body.insertAdjacentHTML("beforeend", CA_DEFS);
+  document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA2_DEFS);
   drawMap();
-  mapNote(campGet().ch > 0 ? 1 : 0);
+  mapNote(nextCh());
   VIEW.boot();
   fullBoot();
   $("#sbx").onclick = closeStory;
@@ -478,11 +604,12 @@ function pageBoot() {
     sfx("card");
     showPage(stAt - 1);
   };
-  if (new URLSearchParams(location.search).get("after")) {
+  const after = +new URLSearchParams(location.search).get("after");
+  if (after && openCh(after - 1)) {
     try {
       history.replaceState(null, "", PAGES.camp);
     } catch (e) {}
-    openStory(CH1_AFTER);
+    openStory(after - 1, CHAPTERS[after - 1].after);
   }
 }
 function pageRender() {}

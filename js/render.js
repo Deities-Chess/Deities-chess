@@ -1,6 +1,6 @@
 // Deities Chess · Drawing the game
 /* ---------- render ---------- */
-const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin" };
+const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin", smith: "the Horse Smith" };
 const foeName = (who) => FOES[who] || FOES.ud;
 const botName = () => foeName(S.bot && S.bot.who);
 const BotName = () => botName().replace(/^the /, "The ");
@@ -10,7 +10,9 @@ function statusLine(c) {
     assassin: pw.assassin
       ? "Spent"
       : `<span class="ok">${S.endless && S.endless[c] ? "Without limit" : "Ready"}</span>`,
-    horse: !pw.horse.act
+    horse: S.endless && S.endless[c] && pw.horse.act
+      ? S.board.some((p) => p && p.c === c && p.t === "n") ? '<span class="ok">Without limit</span>' : "Silenced (no knights left)"
+      : !pw.horse.act
       ? "Asleep until a knight falls"
       : pw.horse.ch > 0
         ? `<span class="ok">${pw.horse.kid == null ? "Ready" : "Recharged"}</span>`
@@ -45,7 +47,8 @@ function spent(c, d) {
   return d === "assassin"
     ? p.assassin
     : d === "horse"
-      ? p.horse.ch === 0 && (p.horse.ret || !S.board.some((x) => x && x.id === p.horse.kid))
+      ? (p.horse.ch === 0 && (p.horse.ret || !S.board.some((x) => x && x.id === p.horse.kid))) ||
+        !!(S.endless && S.endless[c] && p.horse.act && !S.board.some((x) => x && x.c === c && x.t === "n"))
       : d === "martyr"
         ? p.martyr
         : d === "escort"
@@ -207,8 +210,8 @@ function panelHTML() {
       ? "Start a new game to play again."
       : S.camp
         ? campWon()
-          ? "The Assassin has fallen."
-          : "Only checkmate avenges the king."
+          ? campB().fell + "."
+          : campB().lost
         : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
     head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
@@ -270,7 +273,7 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : "Face him again") : S.bot ? "Rematch" : "Play again"}</button>`
+      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : "Face him again") : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
       : "",
     net || S.phase === "draft"
       ? ""
@@ -397,6 +400,7 @@ function render() {
   wireDraft();
   wireLesson();
   on0("again", again);
+  on0("ease", campEasier);
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();
@@ -461,6 +465,7 @@ function render() {
     const f = S.fx;
     if (f.k === "end") BG.burst();
     requestAnimationFrame(() => playFx(f));
+    if (S.camp && typeof bossReact === "function") setTimeout(() => bossReact(f), 250);
     if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" || f.k === "chaos" ? 2600 : 650);
   }
   {
