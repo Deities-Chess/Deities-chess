@@ -306,7 +306,7 @@ function apply(S0, m, promo) {
     t.c = c;
     t.conv = true;
     t.moved = true;
-    pw.cupid = true;
+    if (!(S.endless && S.endless[c])) pw.cupid = true; // endless: the campaign's Cupid
     info.conv = m.to;
     info.convd = { ...t, c: opp(c) };
     S.cap[c].push({ t: "p", h: "c" });
@@ -360,18 +360,18 @@ function apply(S0, m, promo) {
       pw.horse.ch = 1;
       info.recharged = true;
     }
-    if (m.type === "escort") pw.escort = true;
+    if (m.type === "escort" && !(S.endless && S.endless[c])) pw.escort = true;
     if (m.type === "ghost") S.ghost[c]--;
     if (m.type === "intercept") pw.cshield = true;
     if (m.type === "joker" || m.type === "jstep") {
-      pw.joker.left--;
+      if (!(S.endless && S.endless[c])) pw.joker.left--;
       pw.joker.rev = true;
     }
     if (p.t !== "k")
       for (const v of info.victims) {
         const vp = S.pw[v.c];
         if (v.t === "b" && v.caps > 0 && has(S, v.c, "martyr") && !vp.martyr) {
-          vp.martyr = true;
+          if (!(S.endless && S.endless[v.c])) vp.martyr = true;
           B[m.to] = null;
           info.martyr = p;
           S.cap[opp(c)].push({ t: p.t, h: "m" });
@@ -415,8 +415,10 @@ function apply(S0, m, promo) {
     if (info.martyr) lost.push({ ...info.martyr, sq: m.to });
     if (info.convd) lost.push({ ...info.convd, sq: m.to });
     if (S.modes && S.modes.ghost) for (const v of lost) if (v.t === "r") S.rookDead[v.c] = true;
-    if (S.modes && S.modes.trap)
+    // the campaign's Jester does the same, without the trap mode
+    if ((S.modes && S.modes.trap) || S.endless)
       for (const v of lost) {
+        if (!(S.modes && S.modes.trap) && !S.endless[v.c]) continue;
         const jp = S.pw[v.c].joker;
         if (!has(S, v.c, "joker") || jp.id == null || v.id !== jp.id) continue;
         const cand = [];

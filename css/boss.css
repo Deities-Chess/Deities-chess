@@ -192,6 +192,15 @@ body.bossfight .rail .fig i.pc {
   position: static;
   font-size: 16px;
 }
+/* all six at once, in the last battle */
+body.bossfight .rail:has(.fig:nth-of-type(5)) .fig {
+  gap: 3px;
+  padding: 0 6px 0 2px;
+  font-size: 11px;
+}
+body.bossfight .rail:has(.fig:nth-of-type(5)) .fig i.pc {
+  display: none;
+}
 .bossf {
   position: absolute;
   top: 0;
@@ -818,6 +827,382 @@ body.bjolt .bwrap {
   to {
     opacity: 0;
     transform: translate(var(--dx), calc(var(--bh) * -0.95));
+  }
+}
+
+/* ---------- the bosses of chapters three to eight (js/boss-figures.js) ---------- */
+/* where the arms turn: at each boss's shoulders */
+.b-escort .bal {
+  transform-origin: 34.6% 70%;
+}
+.b-escort .bar {
+  transform-origin: 65.4% 70%;
+}
+.b-martyr .bal,
+.b-mask .bal {
+  transform-origin: 37.5% 72%;
+}
+.b-martyr .bar,
+.b-mask .bar {
+  transform-origin: 62.5% 72%;
+}
+:is(.b-cupid, .b-mirror) .bal {
+  transform-origin: 42% 66%;
+}
+:is(.b-cupid, .b-mirror) .bar {
+  transform-origin: 58% 66%;
+}
+.b-reficul .bal {
+  transform-origin: 44.8% 66%;
+}
+.b-reficul .bar {
+  transform-origin: 55.2% 66%;
+}
+.b-escort .bledge {
+  background: linear-gradient(#a08a80, #6d5a55 55%, #3f3032);
+}
+:is(.b-martyr, .b-mirror) .bledge {
+  background: linear-gradient(#e6ecfa, #a9b5d6 55%, #5f6c98);
+}
+.b-cupid .bledge {
+  background: linear-gradient(#c98aa8, #8a4a6e 55%, #4a2040);
+}
+.b-mask .bledge {
+  background: linear-gradient(#a8505e, #6b1f30 55%, #35101c);
+}
+.b-reficul .bledge {
+  background: linear-gradient(#6a4a5c, #3a2434 55%, #140a12);
+}
+.b-martyr :is(.bspark, .bburst i) {
+  background: #fff0c0;
+}
+.b-cupid :is(.bspark, .bburst i) {
+  background: #ff8fbe;
+}
+:is(.b-mask, .b-mirror) :is(.bspark, .bburst i) {
+  background: #c9a2ff;
+}
+.b-reficul :is(.bspark, .bburst i) {
+  background: #ff7a3a;
+}
+:is(.ar-martyr, .ar-mirror) .adim {
+  background: radial-gradient(ellipse 70% 80% at 40% 40%, #0b081040, #0b0818a8 70%, #0b0818d9);
+}
+.ar-cupid .adim {
+  background: radial-gradient(ellipse 70% 80% at 40% 40%, #1a081826, #1a081899 70%, #1a0818cc);
+}
+.b-escort .beyes > *,
+.b-reficul .beyes > * {
+  transform: translate(calc(var(--ex, 0) * 5px), calc(var(--ey, 0) * 3px - 1px));
+}
+.b-escort .beyes {
+  transform-origin: 50% 34%;
+  animation: bossNarrow 5.3s infinite;
+}
+.b-reficul .beyes {
+  animation: arGlow 2.2s ease-in-out infinite alternate;
+}
+/* those who float: Cupid and Reficul. Their wings never rest */
+:is(.b-cupid, .b-reficul) .bsway {
+  animation: bossFloat 4.6s ease-in-out infinite alternate;
+}
+:is(.b-cupid, .b-reficul) .bback {
+  transform-origin: 50% 62%;
+  animation: bossWings 2.1s ease-in-out infinite alternate;
+}
+.b-reficul .bback {
+  animation-duration: 3.4s;
+}
+@keyframes bossWings {
+  from {
+    transform: scale(0.93, 1.03) translateY(-1%);
+  }
+  to {
+    transform: scale(1.05, 0.96) translateY(1.5%);
+  }
+}
+.b-martyr .bback {
+  transform-origin: 50% 33%;
+  animation: bossHalo 2.8s ease-in-out infinite alternate;
+}
+@keyframes bossHalo {
+  from {
+    transform: rotate(-9deg) scale(0.98);
+  }
+  to {
+    transform: rotate(9deg) scale(1.04);
+  }
+}
+/* the Jester cannot keep still; two of his masks wait behind the first */
+.b-mask .bsway {
+  animation: bossJig 1.7s ease-in-out infinite alternate;
+}
+@keyframes bossJig {
+  from {
+    transform: translateX(-2.2%) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-2%);
+  }
+  to {
+    transform: translateX(2.2%) rotate(3deg);
+  }
+}
+.b-mask :is(.beyes, .bpup) {
+  opacity: 0;
+}
+.b-mask .bpup > *,
+.b-mask .beyes > * {
+  transform: none;
+}
+.b-mask .bbrow {
+  translate: -50% 0 !important;
+}
+.act-mask .bhead,
+.act-weep .bhead {
+  animation: actMaskTurn 2.9s ease-in-out;
+}
+@keyframes actMaskTurn {
+  0%,
+  28%,
+  72%,
+  100% {
+    transform: none;
+  }
+  10%,
+  86% {
+    transform: scaleX(0.06);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+.act-mask .beyes,
+.act-weep .bpup {
+  animation: actMaskOn 2.9s step-end;
+}
+@keyframes actMaskOn {
+  10% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 0;
+  }
+}
+.act-duck .blean {
+  animation: actDuck 2.3s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes actDuck {
+  22%,
+  42% {
+    transform: translateY(84%);
+  }
+  58% {
+    transform: translate(9%, -5%) rotate(5deg);
+  }
+  76% {
+    transform: translate(3%, 0) rotate(-3deg);
+  }
+}
+.act-wiggle .blean {
+  animation: actWiggle 0.45s ease-in-out 4;
+}
+@keyframes actWiggle {
+  25% {
+    transform: translateX(-3%) rotate(-5deg);
+  }
+  75% {
+    transform: translateX(3%) rotate(5deg);
+  }
+}
+/* the Escort strikes the table with the end of his halberd */
+.act-stamp .bal {
+  animation: actStamp 1.7s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes actStamp {
+  0%,
+  34%,
+  44%,
+  78%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-13%);
+  }
+  62% {
+    transform: translateY(-9%);
+  }
+}
+.act-salute .bar {
+  animation: actSalute 2.3s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes actSalute {
+  28%,
+  68% {
+    transform: rotate(-52deg);
+  }
+}
+.act-salute .bhead {
+  transform: translateY(3%) rotate(5deg);
+}
+.act-bless .barm {
+  animation: actBless 2.7s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes actBless {
+  32%,
+  66% {
+    transform: rotate(calc(var(--sd, 1) * 27deg));
+  }
+}
+.act-bow .bhead {
+  transform: translateY(8%) rotate(4deg);
+}
+.act-bow .blean {
+  transform: translateY(5%) scale(1.04);
+}
+.act-halo .bback {
+  animation: actHalo 2.5s ease-in-out;
+}
+@keyframes actHalo {
+  50% {
+    transform: rotate(180deg) scale(1.22);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.act-flap .bback {
+  animation: actFlap 0.5s ease-in-out 4;
+}
+@keyframes actFlap {
+  50% {
+    transform: scale(0.8, 1.14) translateY(-5%);
+  }
+}
+.act-flap .blean {
+  transform: translateY(-5%);
+}
+.act-lift .blean {
+  transform: translateY(-9%) rotate(-3deg);
+}
+.act-wings .bback {
+  animation: actCloak 2.9s ease-in-out;
+}
+.act-wink .bhead {
+  animation: actWink 1.6s ease-in-out;
+}
+@keyframes actWink {
+  35%,
+  70% {
+    transform: translateY(2%) rotate(-11deg);
+  }
+}
+.act-wink .blid {
+  animation: actWinkLid 1.6s step-end;
+  clip-path: inset(0 50% 0 0);
+}
+@keyframes actWinkLid {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+}
+/* how they leave */
+:is(.b-escort, .b-martyr, .b-cupid).fell .blean {
+  transform: translateY(8%) scale(0.98);
+}
+:is(.b-escort, .b-martyr, .b-cupid).fell .bhead {
+  animation: none;
+  transform: translateY(6%) rotate(6deg);
+}
+.b-mask.fell .bhead {
+  animation: bossMaskFall 2.6s cubic-bezier(0.5, 0, 0.8, 0.6) both;
+}
+@keyframes bossMaskFall {
+  30% {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: translateY(26%) rotate(16deg);
+  }
+}
+#boss:is(.b-mirror, .b-reficul).fell .bin,
+#bosshands:is(.b-mirror, .b-reficul).fell .bhands {
+  animation: bossSmoke 3.6s ease-in both;
+}
+/* what moves in their arenas */
+.ar-snow,
+.ar-petal,
+.ar-ember {
+  animation: arSnow 9s calc(var(--i) * -1.3s) linear infinite;
+}
+@keyframes arSnow {
+  0% {
+    opacity: 0;
+    transform: translate(300%, -1500%);
+  }
+  20%,
+  80% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-400%, 1500%);
+  }
+}
+.ar-petal {
+  animation-name: arPetal;
+}
+@keyframes arPetal {
+  0% {
+    opacity: 0;
+    transform: translate(200%, -900%);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-200%, 100%) rotate(200deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(200%, 1000%) rotate(420deg);
+  }
+}
+.ar-ember {
+  animation-name: arEmber;
+}
+@keyframes arEmber {
+  0% {
+    opacity: 0;
+    transform: translateY(600%);
+  }
+  25%,
+  60% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: translate(200%, -1200%);
+  }
+}
+.ar-mask {
+  transform-origin: 50% -60%;
+  animation: arMask 3.4s calc(var(--i) * -0.9s) ease-in-out infinite alternate;
+}
+@keyframes arMask {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
   }
 }
 

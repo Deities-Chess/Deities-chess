@@ -1,11 +1,13 @@
 // Deities Chess · Drawing the game
 /* ---------- render ---------- */
-const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin", smith: "the Horse Smith" };
+const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin", smith: "the Horse Smith", escort: "the Royal Escort", martyr: "the Martyr", cupid: "Cupid", mask: "the Jester", mirror: "the Reflection", reficul: "Reficul" };
 const foeName = (who) => FOES[who] || FOES.ud;
 const botName = () => foeName(S.bot && S.bot.who);
 const BotName = () => botName().replace(/^the /, "The ");
 function statusLine(c) {
-  const pw = S.pw[c];
+  const pw = S.pw[c],
+    ever = !!(S.endless && S.endless[c]),
+    free = '<span class="ok">Without limit</span>';
   return {
     assassin: pw.assassin
       ? "Spent"
@@ -25,15 +27,19 @@ function statusLine(c) {
     martyr: pw.martyr
       ? "Spent"
       : S.board.some((p) => p && p.c === c && p.t === "b" && p.caps > 0)
-        ? '<span class="ok">Armed</span>'
+        ? `<span class="ok">Armed${ever ? ", without limit" : ""}</span>`
         : "Bishop must capture first",
-    escort: pw.escort ? "Spent" : '<span class="ok">Ready</span>',
-    cupid: pw.cupid
+    escort: ever ? (S.board.some((p) => p && p.c === c && p.t === "r") ? free : "No rook left to ride with") : pw.escort ? "Spent" : '<span class="ok">Ready</span>',
+    cupid: ever
+      ? S.board.some((p) => p && p.c === c && p.t === "q") ? free : "Silenced (no queen left)"
+      : pw.cupid
       ? pw.cshield
         ? "Pawn converted · shield used"
         : 'Pawn converted · <span class="ok">shield ready</span>'
       : '<span class="ok">Ready</span>',
-    joker: `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
+    joker: ever
+      ? !jokerAlive(c) ? "Unmasked" : `${free} · ${pw.joker.rev ? "revealed" : "hidden"}`
+      : `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
   };
 }
 // Ghost Escort mode: how many glides the king has left
@@ -231,7 +237,7 @@ function panelHTML() {
     return `<div class="pl ${S.turn === c && S.phase === "play" ? "on" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` (${botName()}, ${botElo(S.bot)} Elo)` : " (you)") : net ? (net.me === c ? " (you)" : " (opponent)") : ""}</h3>
     ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${DEI[d].n}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
     ${ghostHTML(c)}
-    <div class="third">Third deity: ${S.modes && S.modes.trap ? "none in Jester's Trap" : S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
+    <div class="third">Third deity: ${S.camp ? "none in this battle" : S.modes && S.modes.trap ? "none in Jester's Trap" : S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
   };
   const canClaim =
     S.phase === "play" &&
@@ -273,7 +279,7 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : "Face him again") : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
+      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : `Face ${campB().her ? "her" : "him"} again`) : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
       : "",
     net || S.phase === "draft"
       ? ""

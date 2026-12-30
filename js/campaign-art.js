@@ -290,15 +290,16 @@ const caCrownS = (x, y, s, rot = 0) =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-18 8l-4-22 11 9L0-20l11 15 11-9-4 22z", "url(#k-gold)", CO, 2.4)}<circle cx="0" cy="-2" r="3.2" fill="#5aa8ff" stroke="${CO}" stroke-width="1.4"/></g>`;
 const caCrownK = (x, y, s, rot = 0) =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-26-4Q0-46 26-4z", "#a01f30", CO, 2.6)}${caP("M-30 14l-6-32 16 12L0-30l20 24 16-12-6 32z", "url(#k-gold)", CO, 3)}${caP("M-30 14Q0 22 30 14v9Q0 31-30 23z", "url(#k-gold)", CO, 2.6)}<circle cy="4" r="4.6" fill="#d6304a" stroke="${CO}" stroke-width="1.6"/><circle cx="-16" cy="6" r="3.2" fill="#3a7bd5"/><circle cx="16" cy="6" r="3.2" fill="#2f9e5b"/><circle cy="-33" r="4" fill="url(#k-gold)" stroke="${CO}" stroke-width="1.6"/></g>`;
-// Princess Valerie from the front. mood: calm, still (she feels nothing), fear, brave, plead, sad. arms: down, plead, fists
+// Princess Valerie from the front. mood: calm, still (she feels nothing), fear, brave, plead, sad, joy, love. arms: down, plead, fists, reach (one hand held out to the left)
 function caVal(o = {}) {
   const m = o.mood || "calm";
-  const brow = { calm: "M-19-268q7-4 13 0M6-268q7-4 13 0", fear: "M-20-268q7-6 13-7M7-275q7 1 13 7", brave: "M-20-273l14 5M6-268l14-5", plead: "M-20-267q7-6 13-8M7-275q7 2 13 8", sad: "M-20-266q7-5 13-7M7-273q7 2 13 7", still: "M-19-267h13M6-267h13" }[m];
-  const mouth = { calm: "M-7-236q7 6 14 0", fear: "M-5-233a5 6 0 1 1 10 0a5 6 0 1 1-10 0", brave: "M-6-234h12", plead: "M-6-232q6-6 12 0", sad: "M-7-231q7-6 14 0", still: "M-6-233h12" }[m];
+  const brow = { calm: "M-19-268q7-4 13 0M6-268q7-4 13 0", fear: "M-20-268q7-6 13-7M7-275q7 1 13 7", brave: "M-20-273l14 5M6-268l14-5", plead: "M-20-267q7-6 13-8M7-275q7 2 13 8", sad: "M-20-266q7-5 13-7M7-273q7 2 13 7", still: "M-19-267h13M6-267h13", joy: "M-19-270q7-6 13-1M6-271q7-5 13 1", love: "M-19-269q7-5 13-1M6-270q7-4 13 1" }[m];
+  const mouth = { calm: "M-7-236q7 6 14 0", fear: "M-5-233a5 6 0 1 1 10 0a5 6 0 1 1-10 0", brave: "M-6-234h12", plead: "M-6-232q6-6 12 0", sad: "M-7-231q7-6 14 0", still: "M-6-233h12", joy: "M-10-238q10 16 20 0z", love: "M-8-236q8 8 16 0" }[m];
   const arms = {
     down: caP("M-30-198c-20 16-28 56-24 92l14 2c0-30 6-52 20-66z", "url(#k-dress)", CO, 3) + caP("M30-198c20 16 28 56 24 92l-14 2c0-30-6-52-20-66z", "url(#k-dress)", CO, 3) + caE(-47, -98, 8, 10, "url(#k-skin)") + caE(47, -98, 8, 10, "url(#k-skin)"),
     plead: caP("M-30-198c-22 14-24 44-14 58 14 10 32 0 42-14l-6-12c-10 8-18 10-22 6 0-8 6-16 14-22z", "url(#k-dress)", CO, 3) + caP("M30-198c22 14 24 44 14 58-14 10-32 0-42-14l6-12c10 8 18 10 22 6 0-8-6-16-14-22z", "url(#k-dress)", CO, 3) + caP("M-9-172q9-14 18 0l-2 22H-7z", "url(#k-skin)", CO, 2.6) + caP("M0-178v26", "none", CO, 1.8),
     fists: caP("M-30-198c-26 12-38 44-32 74l15 0c-2-24 6-42 24-52z", "url(#k-dress)", CO, 3) + caP("M30-198c26 12 38 44 32 74l-15 0c2-24-6-42-24-52z", "url(#k-dress)", CO, 3) + `<circle cx="-54" cy="-118" r="10" fill="url(#k-skin)" stroke="${CO}" stroke-width="2.6"/><circle cx="54" cy="-118" r="10" fill="url(#k-skin)" stroke="${CO}" stroke-width="2.6"/>`,
+    reach: caP("M-30-198c-30 2-58 14-80 32l10 16c20-14 42-20 66-20z", "url(#k-dress)", CO, 3) + caE(-112, -156, 9, 8, "url(#k-skin)") + caP("M30-198c20 16 28 56 24 92l-14 2c0-30-6-52-20-66z", "url(#k-dress)", CO, 3) + caE(47, -98, 8, 10, "url(#k-skin)"),
   }[o.arms || "down"];
   return (
     caE(0, 2, 92, 11, "url(#k-shade)") +
@@ -318,7 +319,7 @@ function caVal(o = {}) {
     `<ellipse cx="-12" cy="-253" rx="${m === "fear" ? 5 : 4}" ry="${m === "fear" ? 6.4 : 5}" fill="#241012"/><ellipse cx="12" cy="-253" rx="${m === "fear" ? 5 : 4}" ry="${m === "fear" ? 6.4 : 5}" fill="#241012"/><circle cx="-10.6" cy="-255" r="1.6" fill="#fff"/><circle cx="13.4" cy="-255" r="1.6" fill="#fff"/>` +
     caE(-20, -242, 6, 4, "#ff8f8f", 0.5) + caE(20, -242, 6, 4, "#ff8f8f", 0.5) +
     caP(brow, "none", "#7a2e14", 3) +
-    caP(mouth, m === "fear" ? "#8a2f3a" : "none", "#8a2f3a", 2.6) +
+    caP(mouth, m === "fear" || m === "joy" ? "#8a2f3a" : "none", "#8a2f3a", 2.6) +
     (o.tear ? caP("M-13-246q-5 9 0 12 5-3 0-12zM14-244q-5 9 0 12 5-3 0-12z", "#a9d4ff", "#5a8fd0", 1) : "")
   );
 }

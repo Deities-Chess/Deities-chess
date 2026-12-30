@@ -372,6 +372,112 @@ const HSL = {
   loss: ["Ha! You lost pieces and kept your head. The horse is yours to ride.", "Well struck. I have nothing more to teach you tonight."],
   draw: ["Neither of us broke. Again, some other night."],
 };
+// the bosses of chapters three to eight
+const CSL = {
+  escort: {
+    start: ["No one crosses. Set up your pieces.", "I have a king to protect. So do you, it seems.", "Thirty years on this bridge, princess."],
+    take: ["Your {p} was out of line.", "One {p} fewer on my bridge.", "Halt. That was your {p}."],
+    takeBig: ["Your {p} has fallen. Will you turn back now?", "That {p} deserved a better commander."],
+    check: ["Your king is under arrest.", "Check. Stand still.", "I see your king, princess."],
+    power: { escort: "My king rides with me!" },
+    lose: ["My {p}! Hold the line!", "That {p} served with honour."],
+    loseSmall: ["A {p} knows his duty.", "One man down. The gate holds."],
+    gotCheck: ["To me, sire! Mount up!", "You will not touch the king."],
+    theirPower: ["Whose power is that? It does not look like yours.", "I have seen that trick once before. It killed a king."],
+    sac: "You give up your own so easily?",
+    quiet: ["I can stand here all night.", "The bridge is closed.", "Hm. A soldier's move.", "My rooks are my king's horses."],
+    win: ["Go home, princess. Tell them the bridge held.", "You fought fairly. The gate stays shut."],
+    loss: ["You fight like somebody who tells the truth. Pass."],
+    draw: ["Neither of us yields. I can respect that."],
+  },
+  martyr: {
+    start: ["Sit down, child. The candles have time.", "What are you ready to give up?", "Everything on this board will be mourned."],
+    take: ["Your {p}. I shall light a candle for it.", "It did not suffer.", "Rest now, little {p}."],
+    takeBig: ["Your {p}. That one hurt you. Good.", "To lose a {p} is only the beginning of wisdom."],
+    check: ["Your king is afraid. So was I, once.", "Check. Breathe, child."],
+    power: { martyr: "He knew what it would cost, and he went." },
+    lose: ["My {p} gave itself gladly.", "Take the {p}. Somebody always must be the first."],
+    loseSmall: ["A {p}. A small flame, but a flame.", "It is all right."],
+    gotCheck: ["Now you are asking the right question.", "Check. You have warm hands again."],
+    theirPower: ["Careful. Every power is borrowed.", "What is given can be taken back."],
+    sac: "You let it go on purpose. You begin to understand.",
+    took: ["Whoever strikes the martyr falls with him.", "He took you with him, child. They always do.", "Never take an armed bishop lightly."],
+    quiet: ["Snow is falling. Do you hear it?", "Patience is also a sacrifice.", "Look at my bishops before you look at my king."],
+    win: ["Not today. Warm yourself, and try again.", "The candle can wait. So can I."],
+    loss: ["You gave up what you loved and went on. The flame is yours."],
+    draw: ["Two candles, burnt down evenly."],
+  },
+  cupid: {
+    start: ["Ready? This will tickle.", "I never miss. I only sometimes regret.", "Let us see what is under those thorns!"],
+    take: ["Your {p}! Heartbreaking.", "It was not meant to be, little {p}.", "Oh dear, your {p}."],
+    takeBig: ["Your {p}! That is what I call a crush.", "A {p}! Be still, my heart."],
+    check: ["Your king is blushing.", "Check! He cannot run from love.", "Look out, little king!"],
+    power: { cupid: "Love at first sight! That pawn is mine now." },
+    lose: ["My {p}! You cruel thing.", "Ouch. My {p}! Did that make you angry? Good!"],
+    loseSmall: ["Plenty more where that {p} came from.", "Ah well. First loves never last."],
+    gotCheck: ["Oh! You are chasing me now?", "Check? How forward of you."],
+    theirPower: ["Was that yours? How delightful!", "Ooh, a present from an old friend."],
+    sac: "You gave that away? That is almost romantic.",
+    quiet: ["My queen has her eye on somebody.", "I can hear your heart from here. A little.", "Pawns fall in love so easily."],
+    win: ["You were not really trying. Come back when it hurts.", "Love wins! Well, I do."],
+    loss: ["There it is! You wanted that. Now hold still."],
+    draw: ["It is complicated between us."],
+  },
+  mask: {
+    start: ["Ladies and gentlemen: the princess and the fool!", "Guess which pawn I am. Go on, guess!", "One of us is pretending. Oh, wait. That is me."],
+    take: ["Your {p} has left the stage!", "A {p}! And the crowd goes wild.", "Ta-da! No more {p}."],
+    takeBig: ["Your {p}! What a finale!", "The {p} dies in the second act. It always does."],
+    check: ["Peekaboo, little king!", "Check! Cue the thunder.", "Why so pale, Your Majesty?"],
+    power: { joker: "Surprise! It was me all along.", jstep: "Now you see me..." },
+    trapMe: ["Did you think that was my face?"],
+    trapYou: ["Oh, very good. That one stung."],
+    lose: ["My {p}! That was not in the script.", "Not the {p}! It knew all my songs."],
+    loseSmall: ["Wrong pawn! Or was it?", "I have plenty of masks left."],
+    gotCheck: ["You are supposed to laugh, not to attack.", "Check? Who wrote this?"],
+    theirPower: ["You learned that from me, did you not?", "Oh, bravo! Encore!"],
+    sac: "You gave it away. I know the feeling.",
+    quiet: ["You laughed at the campfire. I did not.", "Shh. Listen. Bells.", "It was easier when you did not know.", "Do not look at me like that."],
+    win: ["Curtain! No applause, please.", "And she lived sadly ever after."],
+    loss: ["Not the mask. Please. Not the last one."],
+    draw: ["An open ending. How modern."],
+  },
+  mirror: {
+    start: ["I know every move you will make.", "Look at me. You never look at me.", "Shall we play for what you did?"],
+    take: ["You let your {p} die. You are good at that.", "Your {p}. Did you even notice?", "Gone, like the others."],
+    takeBig: ["Your {p}. Whose fault was that?", "You always lose what you hold most tightly."],
+    check: ["You cannot protect a king. You never could.", "Check. Remember that night?"],
+    power: { assassin: "You remember this blade.", horse: "She died for you. Twice, now.", martyr: "This is what your friends are for, is it not?", escort: "Run, father. Run.", cupid: "You call this love?", joker: "He fooled you once. I shall do it again.", jstep: "Still guessing?" },
+    trapYou: ["You knew that trick. Of course you did."],
+    trapMe: ["You believed in him, too."],
+    lose: ["Go on. Take my {p}. I deserve it.", "My {p}. That is only fair."],
+    loseSmall: ["Take it. It does not matter.", "That will not make it better."],
+    gotCheck: ["Do it, then.", "Why do you not hate me?"],
+    theirPower: ["That was mine first.", "We won that together. Does that not shame you?"],
+    sac: "Another one who paid for you.",
+    quiet: ["You signed it. Your hand did not even shake.", "I am what you left behind.", "It is cold in the mirror.", "What would he say, if he knew?"],
+    win: ["You see? You cannot get past me.", "Stay here. It is quiet here."],
+    loss: ["Go on, then. I deserve it."],
+    draw: ["We are even. We always are."],
+  },
+  reficul: {
+    start: ["All six, then. You have been busy, princess.", "I was an angel once. I shall play like one.", "Take care of him. If he falls, he is mine."],
+    take: ["Your {p} will be looked after down here.", "One more window with a light in it.", "Do not weep for a {p}. I have done enough of that."],
+    takeBig: ["Your {p}. It fell as I did: from very high.", "Another feather gone, princess. Your {p}."],
+    check: ["Kneel, old king.", "Check. I can already feel the crown.", "Your father is tired. Let him rest."],
+    power: { assassin: "He served me first.", horse: "Even fire comes home to me.", martyr: "A saint, in my service. Is it not sad?", escort: "Every king runs in the end.", cupid: "Love is only another way to fall.", joker: "He still has a mask with my name on it.", jstep: "He knows his way in the dark." },
+    trapMe: ["You trusted a pawn. You do not learn."],
+    trapYou: ["So he really has left me."],
+    lose: ["My {p}. It has been a long time since something hurt.", "You are taking my kingdom apart, piece by piece."],
+    loseSmall: ["Take it. I have waited longer than you have lived.", "A {p}. A grain of ash."],
+    gotCheck: ["You would strike a fallen angel?", "Check. You have your mother's courage."],
+    theirPower: ["I gave the world that power, and it is used against me.", "They stand with you. Nobody ever stood with me."],
+    sac: "You still give things away as if there were always more.",
+    quiet: ["Do you hear the bells? They ring for a coronation.", "It never snows down here. I miss it.", "I do not hate you, princess.", "One king. That is all I ask."],
+    win: ["Kneel, old man. It will not hurt.", "It is done. Bring me the crown."],
+    loss: ["So close. I could already feel the weight of it."],
+    draw: ["Then I shall wait. I am good at waiting."],
+  },
+};
 let udN = 0,
   udQuiet = 0,
   udHide = 0;
@@ -381,7 +487,7 @@ function udLine(f) {
     mine = f.c === me,
     pn = (t) => VPN[t] || "piece";
   const big = (f.victims || []).reduce((a, v) => (VVAL[v.t] > VVAL[a] ? v.t : a), "p");
-  const L = { jester: JSL, assassin: ASL, smith: HSL }[S.bot.who] || UDL;
+  const L = { jester: JSL, assassin: ASL, smith: HSL, ...CSL }[S.bot.who] || UDL;
   const r = (a) => a[Math.floor(Math.random() * a.length)].replace("{p}", pn(big));
   if (f.k === "start" || f.k === "chaos") return r(L.start);
   if (f.over || f.k === "end") {
@@ -391,6 +497,7 @@ function udLine(f) {
     return w ? r(L.win) : l ? r(L.loss) : r(L.draw);
   }
   if (["draft", "offer", "jpick"].includes(f.k)) return null;
+  if (f.martyr && f.martyr.vc === me && (L.took || L.power.martyr)) return L.took ? r(L.took) : L.power.martyr;
   if (f.jtrap && L.trapMe) return r(f.jtrap.c === me ? L.trapMe : L.trapYou);
   if (mine) {
     if (L.power[f.k]) return L.power[f.k];
@@ -419,7 +526,7 @@ function udSay(text) {
     // a boss of the campaign speaks from his place behind the board
     ((S.camp && document.querySelector("#boss") && $(".game")) || document.body).appendChild(el);
   }
-  const fig = { jester: "joker", assassin: "assassin", smith: "horse" }[S.bot && S.bot.who];
+  const fig = { jester: "joker", assassin: "assassin", smith: "horse", escort: "escort", martyr: "martyr", cupid: "cupid", mask: "joker" }[S.bot && S.bot.who];
   el.innerHTML = `<span class="udsi${fig ? " jst" : ""}">${fig ? figSvg(fig) : typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>${BotName()}</small>${hx(text)}</span>`;
   el.classList.remove("on");
   void el.offsetWidth;

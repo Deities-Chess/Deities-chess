@@ -19,6 +19,9 @@ ${caLin("blinen", [[0, "#d8c4a0"], [1, "#8e7552"]])}
 ${caLin("biron", [[0, "#8f96a1"], [0.45, "#5a606b"], [1, "#2c3038"]])}
 ${caLin("bhorse", [[0, "#3a2a30"], [1, "#150d12"]])}
 ${caLin("bember", [[0, "#ffe08a"], [0.45, "#ff8a2a"], [1, "#c0301a"]])}
+${caRad("coal", [[0, "#ffb347", 0.75], [0.5, "#ff6a2a", 0.3], [1, "#ff6a2a", 0]])}
+${caRad("rose", [[0, "#ffc2de", 0.95], [0.45, "#ff7fb4", 0.5], [1, "#c23a86", 0]])}
+${caLin("plum", [[0, "#7a4a86"], [0.6, "#553066"], [1, "#331b42"]])}
 </defs></svg>`;
 // both sides of something symmetrical
 const bMir = (h) => h + `<g transform="scale(-1 1)">${h}</g>`;
@@ -171,7 +174,7 @@ function bossStage() {
   }
 }
 function bossUp(who) {
-  if (!$("#bossdefs")) document.body.insertAdjacentHTML("beforeend", CA_DEFS + BOSS_DEFS);
+  if (!$("#bossdefs")) document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA3_DEFS + BOSS_DEFS);
   const f = BOSS_FIG[who],
     r = caRnd(9),
     lay = (cls, k) => (f[k] ? bossSvg(cls, f[k]()) : ""),
@@ -236,7 +239,8 @@ function bossReact(f) {
   if (!$("#boss") || !f || S.phase === "over") return;
   const me = S.bot.c;
   let k = null;
-  if (["assassin", "horse"].includes(f.k) && f.c === me) k = "strike";
+  if (["assassin", "horse", "escort", "cupid", "joker"].includes(f.k) && f.c === me) k = "strike";
+  else if (f.martyr && f.martyr.vc === me) k = "strike"; // his armed bishop took its killer along
   else if (f.c === me && f.check) k = "threat";
   else if (f.c === me && f.captured) k = "gloat";
   else if (f.c && f.c !== me && f.check) k = "slam";

@@ -609,7 +609,7 @@ async function botThink() {
       const v = await botVal(T, c, w);
       if (gen0 !== botGen) return null;
       // a boss of the campaign has no limit on his power, so he likes to use it
-      const keen = cd.m && ["assassin", "horse"].includes(cd.m.type) && S.endless && S.endless[c] ? 120 : 0;
+      const keen = cd.m && ["assassin", "horse", "cupid", "joker", "escort"].includes(cd.m.type) && S.endless && S.endless[c] ? (cd.m.type === "cupid" ? 220 : 120) : 0;
       const nv = v + gauss() * sd + (cd.tag === "best" ? 25 : 0) + keen;
       if (window.BOT_DEBUG)
         console.log(
