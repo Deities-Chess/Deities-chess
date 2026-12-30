@@ -1,7 +1,7 @@
-// Deities Chess · Princess Valerie (the game reviewer) and the Ultimate Deity's comments
+// Deities Chess · Princess Valerie (the game reviewer) and Reficul's comments
 //
 // Princess Valerie reviews your games: what you did, how it turned out and what would have been better.
-// (Her story is still to be written, so she has no backstory here yet.) The Ultimate Deity comments on your moves while you play him.
+// (Her story is still to be written, so she has no backstory here yet.) Reficul comments on your moves while you play him.
 
 /* ---------- portrait ---------- */
 const VALERIE_SVG = (cls = "") =>
@@ -49,10 +49,10 @@ function vWho(R, c, cap) {
     ? cap
       ? R.g.who === "jester"
         ? "The Jester"
-        : "The Ultimate Deity"
+        : "Reficul"
       : R.g.who === "jester"
         ? "the Jester"
-        : "the Ultimate Deity"
+        : "Reficul"
     : cap
       ? "Your opponent"
       : "your opponent";
@@ -160,7 +160,7 @@ function valerieSays(R, i, C) {
         parts.push(
           /White wins|Black wins/.test(res) &&
             new RegExp((me === "w" ? "White" : "Black") + " wins").test(res)
-            ? `You beat ${R.g.who === "jester" ? "the Jester" : "the Ultimate Deity"}! Well played.`
+            ? `You beat ${R.g.who === "jester" ? "the Jester" : "Reficul"}! Well played.`
             : /draw|Draw|Stalemate/.test(res)
               ? "A draw against the Deity himself. That is no small thing."
               : "He won this time, but I saw where you can beat him. Step through the moves with me.",
@@ -247,7 +247,7 @@ function valerieWire() {
   udN++;
 }
 
-/* ---------- the Ultimate Deity talks while you play him ---------- */
+/* ---------- Reficul talks while you play him ---------- */
 const UDL = {
   start: [
     "Another challenger. Watch closely as I crush you.",

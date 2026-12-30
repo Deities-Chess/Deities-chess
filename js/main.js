@@ -5,7 +5,7 @@ function start(data) {
   lastFx = S.fx ? S.fx.n : null;
   settle();
 }
-$("#themes").onclick = openThemes;
+$("#themes").onclick = () => openThemes();
 // The logo and the home icon are plain links to the menu. On a board they go through goMenu,
 // which keeps the game for later and asks before leaving an online game.
 for (const id of ["blogo", "menub"]) {

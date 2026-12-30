@@ -467,7 +467,7 @@ function lessonHTML(pcol) {
   return `<div class="lesson" style="--col:${DCOL[L.d]}"><div class="lhd"><span class="lfig">${figSvg(L.d)}</span><div><span class="note">${gn ? `Random puzzle · ${DEI[L.d].n} · level ${L.lv || 1}` : `${tut ? "Tutorial" : "Puzzle"} ${Ls.i + 1} of ${list.length}`}</span><h2>${L.t}</h2></div></div>
     <div class="ltext">${L.text}</div><div class="lgoal"><b>Goal:</b> ${L.goal}</div>${hint}${res}
     <div class="btns">${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
-    ${Ls.state === "done" && last && !gn ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge the Ultimate Deity." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
+    ${Ls.state === "done" && last && !gn ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge Reficul." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
     <div class="pl dei2">${pcol("w")}${pcol("b")}</div>`;
 }
 function wireLesson() {

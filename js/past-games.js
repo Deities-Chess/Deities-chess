@@ -35,6 +35,7 @@ function gameRecord() {
     who: S.bot && S.bot.who === "jester" ? "jester" : null,
     modes: S.modes && (S.modes.trap || S.modes.ghost) ? { ...S.modes } : null,
     chaos: !!S.chaos,
+    undone: !!S.undone,
     dei: S.dei,
     log: S.log
       .filter((l) => l.fen && l.mv)
@@ -86,8 +87,8 @@ function drawPast() {
   const mode = (g) =>
     (g.mode === "bot"
       ? g.elo
-        ? `vs ${g.who === "jester" ? "the Jester" : "the Ultimate Deity"} · ${g.elo} Elo`
-        : `vs the Ultimate Deity · level ${g.lvl}`
+        ? `vs ${g.who === "jester" ? "the Jester" : "Reficul"} · ${g.elo} Elo`
+        : `vs Reficul · level ${g.lvl}`
       : g.mode === "online"
         ? "Online"
         : "Same screen") +
@@ -256,7 +257,7 @@ function drawReview() {
     const mine = C.filter((x, i) => x && P[i].c === c && x.k !== "claim"),
       acc = mine.length ? mine.reduce((a, x) => a + x.acc, 0) / mine.length : null;
     const cnt = (k) => C.filter((x, i) => x && P[i].c === c && x.k === k).length;
-    return `<div class="rvc"><h3><span class="sw ${c}"></span>${CN[c]}${R.g.mode === "bot" ? (R.g.me === c ? " · you" : ` · ${R.g.who === "jester" ? "the Jester" : "Ultimate Deity"}${R.g.elo ? " " + R.g.elo : ""}`) : R.g.me === c ? " · you" : ""}</h3>
+    return `<div class="rvc"><h3><span class="sw ${c}"></span>${CN[c]}${R.g.mode === "bot" ? (R.g.me === c ? " · you" : ` · ${R.g.who === "jester" ? "the Jester" : "Reficul"}${R.g.elo ? " " + R.g.elo : ""}`) : R.g.me === c ? " · you" : ""}</h3>
       <div class="acc"><b>${acc == null ? "–" : acc.toFixed(1)}</b><span>accuracy</span></div>
       <ul>${ORDK.concat("claim")
         .map((k) => {
@@ -362,8 +363,8 @@ function drawReview() {
   const busy = R.done < n && !R.fail;
   const val = valerieCard(R, C);
   o.innerHTML = `<div class="rv" role="dialog" aria-modal="true" aria-labelledby="rvt">
-   <div class="rvh"><div><h2 id="rvt">Game review with Princess Valerie</h2><div class="note">${R.res} · checked by the Ultimate Deity at full strength${R.aware ? ", deity powers included" : ""}</div></div><button class="btn" id="rvx">${R.fromPast ? "Back to past games" : "Close"}</button></div>
-   ${R.fail ? '<div class="warn"><h3>The Ultimate Deity could not start in this browser</h3><p class="note">Open Deities Chess in Chrome, Edge, Firefox or Safari to review the game.</p></div>' : ""}
+   <div class="rvh"><div><h2 id="rvt">Game review with Princess Valerie</h2><div class="note">${R.res} · checked by Reficul at full strength${R.aware ? ", deity powers included" : ""}</div></div><button class="btn" id="rvx">${R.fromPast ? "Back to past games" : "Close"}</button></div>
+   ${R.fail ? '<div class="warn"><h3>Reficul could not start in this browser</h3><p class="note">Open Deities Chess in Chrome, Edge, Firefox or Safari to review the game.</p></div>' : ""}
    ${busy ? `<div class="rvp"><div style="width:${((R.done / n) * 100).toFixed(1)}%"></div></div><div class="note" role="status">Analysing position ${R.done + 1} of ${n}… you can browse while it works.</div>` : ""}
    <div class="rvs">${side("w")}${side("b")}</div>
    ${graph}

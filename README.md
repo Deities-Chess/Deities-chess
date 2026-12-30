@@ -12,7 +12,7 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 
 - **Play on this device:** two players, one screen.
 - **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version. If a direct connection between your networks is not possible, the game switches to a relay automatically).
-- **Challenge the Ultimate Deity:** play the computer at 500 to 3500 Elo.
+- **Challenge Reficul:** play the computer at 500 to 3500 Elo.
 - **Challenge the Jester:** a trickster computer opponent who always plays Jester's Trap.
 - **Tutorial and puzzles:** one lesson per deity, 10 puzzles that can only be solved with a deity power, and random puzzles for all six deities that get harder as you solve them (levels 1 to 12).
 
@@ -38,7 +38,7 @@ Full rules are in the game under **How to play**.
 
 ## Features
 
-Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an Ultimate Deity who comments on your moves, a royal leaderboard, ambient medieval music ("Misty Morning"), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fifteen themes: seven classic and six cinematic deity themes, the Story theme (unlocked by reading the campaign's prologue) and a secret one, all with animated backgrounds. Achievements earn titles that players can carry on the leaderboard.
+Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an opponent called Reficul who comments on your moves, a royal leaderboard, ambient medieval music ("Misty Morning"), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fourteen themes: seven story themes (one of them, The Pact, is unlocked by reading the campaign's prologue), six cinematic deity themes and a secret one, all with animated backgrounds. Achievements earn titles that players can carry on the leaderboard.
 
 The lobby slides: right to the leaderboard, left to Learn & Puzzles, and further left to the campaign, which is coming soon (its prologue can already be read).
 
@@ -49,7 +49,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | Page | What it is |
 |---|---|
 | `index.html` | The lobby: main menu, leaderboard, Learn & Puzzles and the campaign, side by side |
-| `play.html` | The board: a game on one screen, against the Ultimate Deity, or a lesson or puzzle |
+| `play.html` | The board: a game on one screen, against Reficul, or a lesson or puzzle |
 | `online.html` | Play online: host or join, then the game |
 | `ultimate-deity.html` | Settings for a game against the computer |
 | `tutorial.html`, `puzzles.html` | Learn: lessons, puzzles and random puzzles |
@@ -61,13 +61,13 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | Folder | What is in it |
 |---|---|
 | `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
-| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the classic ones). `valerie.js` is Princess Valerie and the Ultimate Deity's comments, `music.js` plays the ambient music from `assets/audio/`. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `achievements.js` the achievements and titles. `main.js` starts each page |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, Reficul, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the story themes). `valerie.js` is Princess Valerie and Reficul's comments, `music.js` plays the ambient music from `assets/audio/`. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `achievements.js` the achievements and titles. `main.js` starts each page |
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
-| `assets/img/` | Logo, browser icons and the Ultimate Deity emblem |
+| `assets/img/` | Logo, browser icons and the Reficul emblem |
 | `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql` and `update-1.6.sql` to update one) |
 
-The game in progress on one screen or against the Ultimate Deity is kept in the browser (`localStorage`), so you can leave the board and continue it from the menu.
+The game in progress on one screen or against Reficul is kept in the browser (`localStorage`), so you can leave the board and continue it from the menu.
 
 ## License
 

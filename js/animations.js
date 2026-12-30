@@ -1604,7 +1604,7 @@ try {
 } catch (e) {}
 let lastFx = null;
 
-/* the Ultimate Deity awakens */
+/* Reficul awakens */
 function udFx(cb) {
   sfx("ascend");
   setTimeout(() => sfx("joker"), 900);
@@ -1612,7 +1612,7 @@ function udFx(cb) {
   const J = botCfg.who === "jester";
   o.className = "udfx" + (J ? " jfx" : "") + (RM ? " rm" : "");
   o.setAttribute("aria-hidden", "true");
-  o.innerHTML = `<div class="udrays"></div><div class="udeye">${J ? figSvg("joker") : UDSVG}</div><div class="udt"><small>You challenge</small><b>${J ? "The Jester" : "The Ultimate Deity"}</b><span>${botCfg.elo} Elo · ${ELN(botCfg.elo)}${J ? " · Jester's Trap" : ""}</span></div>`;
+  o.innerHTML = `<div class="udrays"></div><div class="udeye">${J ? figSvg("joker") : UDSVG}</div><div class="udt"><small>You challenge</small><b>${J ? "The Jester" : "Reficul"}</b><span>${botCfg.elo} Elo · ${ELN(botCfg.elo)}${J ? " · Jester's Trap" : ""}</span></div>`;
   document.body.appendChild(o);
   const D = RM ? 1300 : 2700;
   setTimeout(() => {
