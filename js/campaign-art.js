@@ -456,9 +456,9 @@ const caRef = () =>
   `<g transform="translate(0 -466) rotate(-4)">` +
   caP("M-34-6C-34-42 34-42 34-6 34 12 28 26 14 38 6 43-6 43-14 38-28 26-34 12-34-6z", "url(#k-skinR)", "#1a1024", 3.2) +
   caP("M4-34C-10-26-28-20-31 4-33 28-44 40-40 66-46 84-56 92-64 96-62 74-60 60-56 44-52 20-52-10-42-32-30-54-12-58 4-54 22-60 40-46 46-28 54-6 52 20 58 46 60 62 64 72 72 84 56 82 46 72 42 56 42 34 36 20 32 0 26-20 14-28 4-34z", "url(#k-hairR)", "#241a30", 3.2) + caP("M-34-28q10-16 28-18M16-46q16 4 22 20M-46 6q0 24-5 42M46 4q0 22 6 40M4-52q-2 8 0 16", "none", "#fff", 2.4, 'opacity=".65"') +
-  // half-closed eyes of pale gold under sad brows, and one tear of light
+  // half-closed eyes of pale gold under sad brows
   caE(-13, 2, 11, 8, "url(#k-emb)", 0.9) + caE(13, 2, 11, 8, "url(#k-emb)", 0.9) + caP("M-21 1q8-5 16 1-7 8-16-1zM21 1q-8-5-16 1 7 8 16-1z", "#ffe2a0", "#3a2438", 1.8) + caP("M-22-1q9-5 18 2M22-1q-9-5-18 2", "none", "#2a1830", 3) +
-  caP("M-24-9q8-6 17-8M24-9q-8-6-17-8", "none", "#8d7f9c", 3) + caP("M-1 4l-3 12 5 2", "none", "#a08aa6", 2.2) + caP("M-7 26q7-4 14 0", "none", "#7a5468", 2.6) + caP("M-15 8q-5 10 0 13 5-3 0-13z", "#ffd98a", "#d98a3a", 1) +
+  caP("M-24-9q8-6 17-8M24-9q-8-6-17-8", "none", "#8d7f9c", 3) + caP("M-1 4l-3 12 5 2", "none", "#a08aa6", 2.2) + caP("M-7 26q7-4 14 0", "none", "#7a5468", 2.6) +
   `</g>` +
   // the halo: broken, tilted, one piece hanging loose
   caE(4, -540, 74, 30, "url(#k-emb)", 0.8) +
