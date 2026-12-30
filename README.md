@@ -54,6 +54,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `ultimate-deity.html` | Settings for a game against the computer |
 | `tutorial.html`, `puzzles.html` | Learn: lessons, puzzles and random puzzles |
 | `login.html`, `account.html` | Log in or create an account; your profile, username and favourite deity |
+| `friends.html` | Friend list: requests, who is online, and invitations to a game |
 | `leaderboard.html` | Ratings of all players with a rated game |
 | `past-games.html` | Finished games on this device, with game review |
 | `how-to-play.html` | The deity powers and table rules |
@@ -61,11 +62,11 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | Folder | What is in it |
 |---|---|
 | `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
-| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the classic ones). `valerie.js` is Princess Valerie and the Ultimate Deity's comments, `music.js` plays the ambient music from `assets/audio/`. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `achievements.js` the achievements and titles. `main.js` starts each page |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the classic ones). `valerie.js` is Princess Valerie and the Ultimate Deity's comments, `music.js` plays the ambient music from `assets/audio/`. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `achievements.js` the achievements and titles. `friends.js` is the friend list and game invitations. `main.js` starts each page |
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
 | `assets/img/` | Logo, browser icons and the Ultimate Deity emblem |
-| `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql` and `update-1.6.sql` to update one) |
+| `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql`, `update-1.6.sql` and `update-friends.sql` to update one) |
 
 The game in progress on one screen or against the Ultimate Deity is kept in the browser (`localStorage`), so you can leave the board and continue it from the menu.
 
