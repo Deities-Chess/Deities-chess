@@ -64,7 +64,8 @@ function musPick() {
     return MUS.mood === "dark" && !(T.el && !T.el.ended && DARK.includes(T.song)) ? "dark" : "menu";
   }
   const s = musGame();
-  if (s && s.camp > 0 && !s.lesson) return s.phase === "over" ? null : "boss";
+  if (!s) return null; // the page is still loading its game
+  if (s.camp > 0 && !s.lesson) return s.phase === "over" ? null : "boss";
   return "calm";
 }
 // the next song of a kind: taken from the shuffled queue (dc-music-q), which is refilled once it is empty
