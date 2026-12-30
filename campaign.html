@@ -83,6 +83,7 @@
               <circle cx="15" cy="7.5" r="1.2" fill="currentColor" />
             </svg>
           </button>
+          <button class="hib" data-full type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
         </div>
       </div>
     </header>
@@ -90,20 +91,21 @@
 
     <main id="home" class="band home">
       <div class="cmp">
+        <div class="cmap" id="cmapv" tabindex="-1"><div class="cmapin" id="cmap"></div></div>
         <div class="cmph">
-          <div>
-            <a class="btn hback" href="index.html#campaign">← Menu</a>
-            <h2>The Campaign</h2>
-            <p>Follow Princess Valerie's road. Choose a place to open its chapter.</p>
-          </div>
-          <div class="cmpd" id="cmpd"></div>
+          <a class="btn hback" href="index.html#campaign">← Menu</a>
+          <h2>The Campaign</h2>
         </div>
-        <div class="cmap" tabindex="-1"><div class="cmapin" id="cmap"></div></div>
-        <p class="mnote" id="mnote" aria-live="polite"></p>
-        <ol class="mlist" id="mlist" aria-label="Chapters"></ol>
+        <div class="cmpd" id="cmpd"></div>
+        <div class="cmpf">
+          <p class="mhint" id="mhint">Move the mouse to an edge to look around</p>
+          <div class="mnote" id="mnote" aria-live="polite"></div>
+          <ol class="mlist" id="mlist" aria-label="Chapters"></ol>
+        </div>
       </div>
       <div class="sb" id="sb" role="dialog" aria-modal="true" aria-label="Chapter One: The Fallen Crown" hidden>
         <div class="sbin">
+          <button class="sbx sbfull" data-full type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
           <button class="sbx" id="sbx" type="button" aria-label="Close the book">×</button>
           <div class="sbpage">
             <div class="pic" id="sbpic" role="img"></div>

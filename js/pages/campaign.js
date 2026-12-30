@@ -128,15 +128,16 @@ Object.assign(SFX, {
 /* ---------- the map ---------- */
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
   LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+const NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 function mapNote(i) {
   const s = CAMP_STOPS[i],
     done = campGet().ch > 0;
   $("#mnote").innerHTML =
     i === 0
-      ? `<b>Chapter One · ${s.t}</b><br>${done ? "Finished. Open the book again whenever you like." : "Hadevlnyia is waiting. Open the book to begin."}`
-      : i === 1 && done
-        ? `<b>Chapter Two · ${s.n}</b><br>The road leads on, but this chapter is still being written.`
-        : `<b>Chapter ${["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][i]} · ${s.n}</b><br>${s.d} This chapter is still locked.`;
+      ? `<div><b>Chapter One · ${s.t}</b><p>${done ? "Finished. Open the book again whenever you like." : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
+      : `<div><b>Chapter ${NUM[i]} · ${s.n}</b><p>${i === 1 && done ? "The road leads on, but this chapter is still being written." : s.d + " This chapter is still locked."}</p></div>`;
+  if (i === 0) $("#mopen").onclick = () => openStory(0);
+  document.querySelectorAll("#mlist button").forEach((b, k) => b.setAttribute("aria-current", k === i));
 }
 function pickStop(i) {
   mapNote(i);
@@ -146,22 +147,221 @@ function pickStop(i) {
 function drawMap() {
   const c = campGet(),
     here = 0; // Valerie waits at home until chapter two is written
-  $("#cmap").innerHTML =
-    campMapSvg() +
-    `<svg class="mapnow" viewBox="0 0 1600 1000" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#c9343f" : "#7a5a2c", i < c.ch ? 5 : 3, `stroke-dasharray="${i < c.ch ? "14 11" : "3 13"}"`)).join("")}</svg><i class="mshade" style="top:4%"></i><i class="mshade" style="top:56%;animation-delay:-24s"></i>` +
-    `<svg class="mval" style="left:${CAMP_STOPS[here].x / 16 - 4.6}%;top:${CAMP_STOPS[here].y / 10 + 2.2}%" viewBox="-80 -325 160 335" aria-hidden="true">${caVal()}</svg>` +
+  // the land itself is drawn only once
+  if (!$("#mover"))
+    $("#cmap").innerHTML = campMapSvg() + campMapLife() + `<i class="mshade" style="top:4%"></i><i class="mshade" style="top:56%;animation-delay:-24s"></i><div id="mover"></div>`;
+  $("#mover").innerHTML =
+    `<svg class="mapnow" viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#c9343f" : "#7a5a2c", i < c.ch ? 8 : 4, `stroke-dasharray="${i < c.ch ? "20 16" : "4 18"}"`)).join("")}</svg>` +
+    `<svg class="mval" style="left:${CAMP_STOPS[here].x / 32 - 2.6}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-80 -325 160 335" aria-hidden="true">${caVal()}</svg>` +
     CAMP_STOPS.map(
       (s, i) =>
-        `<button class="mstop ${i ? "lock" : "open"}" data-stop="${i}" type="button" style="left:${s.x / 16}%;top:${s.y / 10}%" aria-label="Chapter ${i + 1}: ${s.n}${i ? ", locked" : ""}"><i>${i ? LOCK : ROMAN[0]}</i><b>${s.n}</b></button>`,
+        `<button class="mstop ${i ? "lock" : "open"}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="Chapter ${i + 1}: ${s.n}${i ? ", locked" : ""}"><i>${i ? LOCK : ROMAN[0]}</i><b>${s.n}</b></button>`,
     ).join("");
   $("#mlist").innerHTML = CAMP_STOPS.map(
-    (s, i) =>
-      `<li><button type="button" class="${i ? "lock" : ""}" data-stop="${i}"><b>${ROMAN[i]} · ${s.n}</b><small>${i ? "Locked" : c.ch ? "Finished · read it again" : s.t}</small></button></li>`,
+    (s, i) => `<li><button type="button" class="${i ? "lock" : ""}" title="${s.n}" aria-label="Show chapter ${i + 1} on the map: ${s.n}">${ROMAN[i]}</button></li>`,
   ).join("");
   document.querySelectorAll("[data-stop]").forEach((b) => (b.onclick = () => pickStop(+b.dataset.stop)));
+  // the numbers below the map take you to a place
+  document.querySelectorAll("#mlist button").forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        mapNote(i);
+        VIEW.show(i);
+        sfx("card");
+      }),
+  );
   $("#cmpd").innerHTML = c.dei.length
     ? `<span>Valerie's deities</span>${c.dei.map((d) => `<span title="${DEI[d].n}">${figSvg(d)}</span>`).join("")}`
     : "<span>Valerie has no deities yet</span>";
+}
+
+/* ---------- looking around ----------
+   The map is about twice as wide and high as the window. With a mouse it moves when the pointer nears an edge;
+   it can also be dragged (that is how phones do it), scrolled, or moved with the arrow keys.
+   The loop below only runs while something is really moving. */
+const VIEW = (() => {
+  const EDGE = 0.24, // how much of the window, from each side, moves the map
+    FAST = 1100; // pixels a second at the very edge
+  let x = 0,
+    y = 0,
+    s = 1,
+    W = 0,
+    H = 0,
+    vx = 0,
+    vy = 0,
+    tx = 0,
+    ty = 0,
+    goal = null,
+    drag = null,
+    raf = 0,
+    last = 0,
+    idle = 0;
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function put(a, b) {
+    x = cl(a, 0, Math.max(0, CAMP_W * s - W));
+    y = cl(b, 0, Math.max(0, CAMP_H * s - H));
+    $("#cmap").style.transform = `translate3d(${-x}px,${-y}px,0)`;
+  }
+  function fit() {
+    const v = $("#cmapv"),
+      cx = (x + W / 2) / s,
+      cy = (y + H / 2) / s;
+    if (!v.clientWidth) return;
+    W = v.clientWidth;
+    H = v.clientHeight;
+    s = Math.max(W / 1600, H / (W < H ? 1200 : 1000));
+    $("#cmap").style.width = `${CAMP_W * s}px`;
+    $("#cmap").style.height = `${CAMP_H * s}px`;
+    put(cx * s - W / 2, cy * s - H / 2);
+  }
+  function tick(t) {
+    raf = 0;
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    last = t;
+    if (goal) {
+      const k = 1 - Math.exp(-dt * 5);
+      put(x + (goal[0] - x) * k, y + (goal[1] - y) * k);
+      if (Math.hypot(goal[0] - x, goal[1] - y) < 0.6) goal = null;
+    } else if (!drag) {
+      const k = 1 - Math.exp(-dt * 7),
+        ox = x,
+        oy = y;
+      vx += (tx - vx) * k;
+      vy += (ty - vy) * k;
+      put(x + vx * dt, y + vy * dt);
+      if (Math.abs(x - ox) + Math.abs(y - oy) < 0.02 && Math.hypot(tx - vx, ty - vy) < 40) return void (vx = vy = 0); // at the border, or standing still
+    }
+    if (goal || (!drag && Math.hypot(vx, vy, tx, ty) > 4)) go();
+  }
+  function go() {
+    if (raf) return;
+    if (!last || performance.now() - last > 100) last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  function stop() {
+    tx = ty = vx = vy = 0;
+  }
+  // the small moving pieces rest when nobody has touched the map for a while
+  function stir() {
+    $("#cmapv").classList.remove("rest");
+    clearTimeout(idle);
+    idle = setTimeout(() => $("#cmapv").classList.add("rest"), 20000);
+  }
+  function to(a, b, now) {
+    stop();
+    a = cl(a, 0, Math.max(0, CAMP_W * s - W));
+    b = cl(b, 0, Math.max(0, CAMP_H * s - H));
+    if (now || still()) return put(a, b);
+    goal = [a, b];
+    go();
+  }
+  const show = (i, now) => to(CAMP_STOPS[i].x * s - W / 2, CAMP_STOPS[i].y * s - H * 0.46, now);
+  function boot() {
+    const v = $("#cmapv"),
+      push = (p, size) => {
+        const e = Math.min(280, size * EDGE),
+          d = p < e ? p / e - 1 : p > size - e ? 1 - (size - p) / e : 0;
+        return Math.sign(d) * Math.abs(d) ** 1.5 * FAST;
+      };
+    document.querySelector(".cmp").addEventListener("pointermove", (e) => {
+      stir();
+      if (drag) {
+        const dx = e.clientX - drag.x,
+          dy = e.clientY - drag.y;
+        if (!drag.on && Math.hypot(dx, dy) < 7) return;
+        if (!drag.on) (drag.on = true), v.setPointerCapture(e.pointerId), v.classList.add("drag");
+        const t = performance.now(),
+          k = Math.max(8, t - drag.t);
+        vx = (-(e.clientX - drag.lx) / k) * 1000;
+        vy = (-(e.clientY - drag.ly) / k) * 1000;
+        Object.assign(drag, { lx: e.clientX, ly: e.clientY, t });
+        return put(drag.a - dx, drag.b - dy);
+      }
+      if (e.pointerType !== "mouse") return;
+      // over a button or a place the map holds still, so it can be clicked
+      const hold = e.target.closest("button, a, .mnote");
+      tx = hold ? 0 : push(e.clientX, innerWidth);
+      ty = hold ? 0 : push(e.clientY, innerHeight);
+      if (tx || ty) (goal = null), $("#mhint").classList.add("gone");
+      if (tx || ty || vx || vy) go();
+    });
+    v.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      goal = null;
+      stop();
+      drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, a: x, b: y, t: performance.now(), on: false };
+    });
+    const up = () => {
+      if (!drag) return;
+      const was = drag;
+      drag = null;
+      v.classList.remove("drag");
+      if (!was.on || performance.now() - was.t > 80) vx = vy = 0;
+      if (was.on) {
+        $("#mhint").classList.add("gone");
+        // letting go over a place is not a click on it
+        const no = (e) => (e.stopPropagation(), e.preventDefault());
+        v.addEventListener("click", no, { capture: true, once: true });
+        setTimeout(() => v.removeEventListener("click", no, true), 60);
+        go();
+      }
+    };
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
+    v.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        goal = null;
+        const k = e.deltaMode ? 30 : 1;
+        put(x + (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k, y + (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * k);
+        stir();
+      },
+      { passive: false },
+    );
+    document.documentElement.addEventListener("mouseleave", () => (tx = ty = 0));
+    addEventListener("blur", () => {
+      stop();
+      goal = null;
+    });
+    addEventListener("keydown", (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d || stAt >= 0 || !$("#ov").hidden) return;
+      e.preventDefault();
+      stir();
+      const g = goal || [x, y];
+      to(g[0] + d[0] * 220, g[1] + d[1] * 220);
+    });
+    // a place reached with the Tab key comes into view
+    v.addEventListener("focusin", (e) => e.target.matches(".mstop:focus-visible") && show(+e.target.dataset.stop));
+    addEventListener("resize", fit);
+    if (matchMedia("(hover: none)").matches) $("#mhint").textContent = "Drag the map to look around";
+    setTimeout(() => $("#mhint").classList.add("gone"), 12000);
+    fit();
+    show(0, true);
+    stir();
+  }
+  return { boot, fit, show, stop, stir };
+})();
+// the real full screen, without the browser's own bars
+function fullBoot() {
+  const d = document,
+    on = () => d.fullscreenElement || d.webkitFullscreenElement,
+    can = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+  d.querySelectorAll("[data-full]").forEach((b) => {
+    b.hidden = !can;
+    b.onclick = () => {
+      if (on()) return void (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      const e = d.documentElement,
+        p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e);
+      if (p && p.catch) p.catch(() => {});
+    };
+  });
+  const mark = () => d.querySelectorAll("[data-full]").forEach((b) => ((b.title = on() ? "Leave full screen" : "Full screen"), b.setAttribute("aria-label", b.title)));
+  d.addEventListener("fullscreenchange", mark);
+  d.addEventListener("webkitfullscreenchange", mark);
 }
 
 /* ---------- the storybook ---------- */
@@ -175,6 +375,7 @@ function stClear() {
 function openStory(i) {
   $("#sb").hidden = false;
   document.body.style.overflow = "hidden";
+  VIEW.stop();
   document.querySelector(".cmp").setAttribute("inert", "");
   stAt = -1;
   showPage(i);
@@ -187,8 +388,10 @@ function closeStory() {
   $("#sbpic").dataset.scene = "";
   document.body.style.overflow = "";
   document.querySelector(".cmp").removeAttribute("inert");
-  scrollTo(0, 0);
   drawMap();
+  VIEW.fit();
+  VIEW.show(0, true);
+  VIEW.stir();
   mapNote(campGet().ch > 0 ? 1 : 0);
   document.querySelector(".mstop.open").focus({ preventScroll: true });
 }
@@ -268,6 +471,8 @@ function pageBoot() {
   document.body.insertAdjacentHTML("beforeend", CA_DEFS);
   drawMap();
   mapNote(campGet().ch > 0 ? 1 : 0);
+  VIEW.boot();
+  fullBoot();
   $("#sbx").onclick = closeStory;
   $("#sbprev").onclick = () => {
     sfx("card");
