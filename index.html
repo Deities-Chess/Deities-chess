@@ -17,19 +17,20 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="css/base.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/board.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/draft.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/dialogs.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/layout.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/deity-themes.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/modern.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/animations.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/pages.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/royal.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/friends.css?v=1.7.0" />
-    <link rel="stylesheet" href="css/lobby.css?v=1.7.0" />
-    <script src="js/theme-init.js?v=1.7.0"></script>
+    <link rel="stylesheet" href="css/base.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/board.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/draft.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/dialogs.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/layout.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/modern.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/animations.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/pages.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/royal.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/friends.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/lobby.css?v=2.0.0" />
+    <link rel="stylesheet" href="css/menu.css?v=2.0.0" />
+    <script src="js/theme-init.js?v=2.0.0"></script>
   </head>
   <body data-page="menu">
     <header class="band">
@@ -89,42 +90,26 @@
     <div id="netpop" class="netpop" role="dialog" aria-label="Online game" hidden></div>
 
     <main id="home" class="band home lobby">
-      <div class="lstage" id="stage" style="--at: 2">
-        <section class="lp camp" data-p="camp" aria-label="Campaign">
+      <div class="lstage" id="stage" style="--at: 0">
+        <section class="lp storyp" data-p="story" aria-label="Story">
+          <div class="mscene" id="mscene" aria-hidden="true"></div>
           <div class="lpin">
-            <div class="campwrap">
-              <div class="campscene" id="campscene"></div>
-              <div class="campfg">
-                <span class="campsoon">Chapter One</span>
-                <h2 class="camph">The Campaign</h2>
-                <p class="campdesc">
-                  A kingdom at war, the peaks of Olympus, the forge of the Horse Smith, and something stirring
-                  far below.
-                </p>
-                <div class="campbtns">
-                <a class="bookbtn campgo" href="campaign.html">
-                  <span class="bookic" aria-hidden="true"></span><b>Enter the campaign</b
-                  ><small id="campgo-d">Chapter One: The Fallen Crown</small>
-                </a>
-                <button class="bookbtn" id="bookgo" type="button">
-                  <span class="bookic" aria-hidden="true"></span><b>Read the prologue</b
-                  ><small>Read it to unlock The Pact theme</small>
-                </button>
-                </div>
+            <div class="mfront">
+              <h2 class="mtitle">Deities Chess</h2>
+              <p class="mline">Princess Valerie's road</p>
+              <a class="mcamp" id="m-camp" href="campaign.html"
+                ><small id="m-camp-k">The campaign</small><b id="m-camp-t">The Fallen Crown</b
+                ><span class="mroad" id="m-camp-r" aria-hidden="true"></span
+                ><span class="mgo" id="m-camp-go">Begin the story</span></a
+              >
+              <div class="mstory">
+                <a class="mpro" id="m-battle" href="play.html" hidden>Return to your battle</a>
+                <button class="mpro" id="bookgo" type="button">Read the prologue</button>
               </div>
             </div>
           </div>
         </section>
-        <section class="lp learn" data-p="learn" aria-label="Learn and puzzles">
-          <div class="lpin">
-            <div class="lhead">
-              <h2>Learn &amp; Puzzles</h2>
-              <p class="note">Learn each deity, then prove it.</p>
-            </div>
-            <div id="learnbody"></div>
-          </div>
-        </section>
-        <section class="lp mainp" data-p="main" aria-label="Main menu">
+        <section class="lp playp" data-p="play" aria-label="Play">
           <div class="lpin" id="homein">
             <div class="hero">
               <div class="crown" id="crown" aria-hidden="true"></div>
@@ -154,11 +139,11 @@
                 >
                 <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
                   ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
-                  ><b>Challenge Reficul</b><small id="m-ai-d">The computer, from 500 to 3500 Elo</small></a
+                  ><b>Challenge Reficul</b><small id="m-ai-d">From 500 to 3500 Elo</small></a
                 >
                 <a class="mbtn jst" id="m-jester" href="ultimate-deity.html?jester=1"
                   ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
-                  ><small>New game mode: Jester's Trap</small></a
+                  ><small>He plays Jester's Trap</small></a
                 >
                 <div class="mmodes" aria-label="Game modes">
                   <span class="mmh">Game modes</span>
@@ -197,6 +182,15 @@
             </div>
           </div>
         </section>
+        <section class="lp learn" data-p="learn" aria-label="Learn and puzzles">
+          <div class="lpin">
+            <div class="lhead">
+              <h2>Learn &amp; Puzzles</h2>
+              <p class="note">Learn each deity, then prove it.</p>
+            </div>
+            <div id="learnbody"></div>
+          </div>
+        </section>
         <section class="lp lbp" data-p="lb" aria-label="Leaderboard">
           <div class="lpin">
             <div class="hcard lbcard">
@@ -212,13 +206,12 @@
           </div>
         </section>
       </div>
-      <button class="lgo l" id="lgo-l" type="button">
-        <i aria-hidden="true">‹</i><span>Learn &amp; Puzzles</span>
-      </button>
-      <button class="lgo r" id="lgo-r" type="button">
-        <span>Leaderboard</span><i aria-hidden="true">›</i>
-      </button>
-      <div class="ldots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i></div>
+      <nav class="lnav" aria-label="Screens">
+        <button type="button" data-lgo="story">Story</button
+        ><button type="button" data-lgo="play">Play</button
+        ><button type="button" data-lgo="learn">Learn<span> &amp; Puzzles</span></button
+        ><button type="button" data-lgo="lb"><span>Leaderboard</span><i aria-hidden="true">Ranks</i></button>
+      </nav>
       <div class="book" id="book" role="dialog" aria-modal="true" aria-label="The prologue" hidden>
         <div class="bkin">
           <div class="bkpage"></div>
@@ -247,32 +240,37 @@
       </div>
     </div>
 
-    <script src="js/rules.js?v=1.7.0"></script>
-    <script src="js/figures.js?v=1.7.0"></script>
-    <script src="js/sound.js?v=1.7.0"></script>
-    <script src="js/music.js?v=1.7.0"></script>
-    <script src="js/animations.js?v=1.7.0"></script>
-    <script src="js/engine.js?v=1.7.0"></script>
-    <script src="js/state.js?v=1.7.0"></script>
-    <script src="js/actions.js?v=1.7.0"></script>
-    <script src="js/online.js?v=1.7.0"></script>
-    <script src="js/ultimate-deity.js?v=1.7.0"></script>
-    <script src="js/review.js?v=1.7.0"></script>
-    <script src="js/valerie.js?v=1.7.0"></script>
-    <script src="js/past-games.js?v=1.7.0"></script>
-    <script src="js/navigation.js?v=1.7.0"></script>
-    <script src="js/accounts.js?v=1.7.0"></script>
-    <script src="js/friends.js?v=1.7.0"></script>
-    <script src="js/draft.js?v=1.7.0"></script>
-    <script src="js/lessons.js?v=1.7.0"></script>
-    <script src="js/campaign.js?v=1.7.0"></script>
-    <script src="js/puzzle-generator.js?v=1.7.0"></script>
-    <script src="js/achievements.js?v=1.7.0"></script>
-    <script src="js/render.js?v=1.7.0"></script>
-    <script src="js/themes.js?v=1.7.0"></script>
-    <script src="js/classic-themes.js?v=1.7.0"></script>
-    <script src="js/pages/menu.js?v=1.7.0"></script>
-    <script src="js/lobby.js?v=1.7.0"></script>
-    <script src="js/main.js?v=1.7.0"></script>
+    <script src="js/rules.js?v=2.0.0"></script>
+    <script src="js/figures.js?v=2.0.0"></script>
+    <script src="js/sound.js?v=2.0.0"></script>
+    <script src="js/music.js?v=2.0.0"></script>
+    <script src="js/animations.js?v=2.0.0"></script>
+    <script src="js/engine.js?v=2.0.0"></script>
+    <script src="js/state.js?v=2.0.0"></script>
+    <script src="js/actions.js?v=2.0.0"></script>
+    <script src="js/online.js?v=2.0.0"></script>
+    <script src="js/ultimate-deity.js?v=2.0.0"></script>
+    <script src="js/review.js?v=2.0.0"></script>
+    <script src="js/valerie.js?v=2.0.0"></script>
+    <script src="js/past-games.js?v=2.0.0"></script>
+    <script src="js/navigation.js?v=2.0.0"></script>
+    <script src="js/accounts.js?v=2.0.0"></script>
+    <script src="js/friends.js?v=2.0.0"></script>
+    <script src="js/draft.js?v=2.0.0"></script>
+    <script src="js/lessons.js?v=2.0.0"></script>
+    <script src="js/campaign.js?v=2.0.0"></script>
+    <script src="js/puzzle-generator.js?v=2.0.0"></script>
+    <script src="js/achievements.js?v=2.0.0"></script>
+    <script src="js/render.js?v=2.0.0"></script>
+    <script src="js/themes.js?v=2.0.0"></script>
+    <script src="js/classic-themes.js?v=2.0.0"></script>
+    <script src="js/campaign-art.js?v=2.0.0"></script>
+    <script src="js/campaign-scenes.js?v=2.0.0"></script>
+    <script src="js/campaign-scenes-2.js?v=2.0.0"></script>
+    <script src="js/campaign-cast.js?v=2.0.0"></script>
+    <script src="js/menu-scene.js?v=2.0.0"></script>
+    <script src="js/pages/menu.js?v=2.0.0"></script>
+    <script src="js/lobby.js?v=2.0.0"></script>
+    <script src="js/main.js?v=2.0.0"></script>
   </body>
 </html>

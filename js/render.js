@@ -1,16 +1,20 @@
 // Deities Chess · Drawing the game
 /* ---------- render ---------- */
-const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin" };
+const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin", smith: "the Horse Smith", escort: "the Royal Escort", martyr: "the Martyr", cupid: "Cupid", mask: "the Jester", mirror: "the Reflection", reficul: "Reficul" };
 const foeName = (who) => FOES[who] || FOES.ud;
 const botName = () => foeName(S.bot && S.bot.who);
 const BotName = () => botName().replace(/^the /, "The ");
 function statusLine(c) {
-  const pw = S.pw[c];
+  const pw = S.pw[c],
+    ever = !!(S.endless && S.endless[c]),
+    free = '<span class="ok">Without limit</span>';
   return {
     assassin: pw.assassin
       ? "Spent"
       : `<span class="ok">${S.endless && S.endless[c] ? "Without limit" : "Ready"}</span>`,
-    horse: !pw.horse.act
+    horse: S.endless && S.endless[c] && pw.horse.act
+      ? S.board.some((p) => p && p.c === c && p.t === "n") ? '<span class="ok">Without limit</span>' : "Silenced (no knights left)"
+      : !pw.horse.act
       ? "Asleep until a knight falls"
       : pw.horse.ch > 0
         ? `<span class="ok">${pw.horse.kid == null ? "Ready" : "Recharged"}</span>`
@@ -23,15 +27,19 @@ function statusLine(c) {
     martyr: pw.martyr
       ? "Spent"
       : S.board.some((p) => p && p.c === c && p.t === "b" && p.caps > 0)
-        ? '<span class="ok">Armed</span>'
+        ? `<span class="ok">Armed${ever ? ", without limit" : ""}</span>`
         : "Bishop must capture first",
-    escort: pw.escort ? "Spent" : '<span class="ok">Ready</span>',
-    cupid: pw.cupid
+    escort: pw.escort ? "Spent" : ever ? (S.board.some((p) => p && p.c === c && p.t === "r") ? `<span class="ok">${ESC_RIDES - (pw.rides | 0)}/${ESC_RIDES} rides left</span>` : "No rook left to ride with") : '<span class="ok">Ready</span>',
+    cupid: ever
+      ? S.board.some((p) => p && p.c === c && p.t === "q") ? free : "Silenced (no queen left)"
+      : pw.cupid
       ? pw.cshield
         ? "Pawn converted · shield used"
         : 'Pawn converted · <span class="ok">shield ready</span>'
       : '<span class="ok">Ready</span>',
-    joker: `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
+    joker: ever
+      ? !jokerAlive(c) ? "Unmasked" : `${free} · ${pw.joker.rev ? "revealed" : "hidden"}`
+      : `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
   };
 }
 // Ghost Escort mode: how many glides the king has left
@@ -45,7 +53,8 @@ function spent(c, d) {
   return d === "assassin"
     ? p.assassin
     : d === "horse"
-      ? p.horse.ch === 0 && (p.horse.ret || !S.board.some((x) => x && x.id === p.horse.kid))
+      ? (p.horse.ch === 0 && (p.horse.ret || !S.board.some((x) => x && x.id === p.horse.kid))) ||
+        !!(S.endless && S.endless[c] && p.horse.act && !S.board.some((x) => x && x.c === c && x.t === "n"))
       : d === "martyr"
         ? p.martyr
         : d === "escort"
@@ -207,8 +216,8 @@ function panelHTML() {
       ? "Start a new game to play again."
       : S.camp
         ? campWon()
-          ? "The Assassin has fallen."
-          : "Only checkmate avenges the king."
+          ? campB().fell + "."
+          : campB().lost
         : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
     head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
@@ -228,7 +237,7 @@ function panelHTML() {
     return `<div class="pl ${S.turn === c && S.phase === "play" ? "on" : ""}"><h3><span class="sw ${c}"></span>${CN[c]}${S.bot ? (S.bot.c === c ? ` (${botName()}, ${botElo(S.bot)} Elo)` : " (you)") : net ? (net.me === c ? " (you)" : " (opponent)") : ""}</h3>
     ${S.dei[c].length ? S.dei[c].map((d) => `<div class="dr">${svg(d)}<span>${DEI[d].n}</span><small>${d === "joker" && !S.pw[c].joker.rev ? ((viewer() ? viewer() === c : S.turn === c) ? st[d] : "hidden") : st[d]}</small></div>`).join("") : '<div class="note">No deities yet</div>'}
     ${ghostHTML(c)}
-    <div class="third">Third deity: ${S.modes && S.modes.trap ? "none in Jester's Trap" : S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
+    <div class="third">Third deity: ${S.camp ? "none in this battle" : S.modes && S.modes.trap ? "none in Jester's Trap" : S.third[c] === "locked" ? "unlocks when the king reaches the far rank" : S.third[c] === "avail" ? "<b>available: claim or recharge</b>" : "claimed"}</div></div>`;
   };
   const canClaim =
     S.phase === "play" &&
@@ -270,11 +279,11 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : "Face him again") : S.bot ? "Rematch" : "Play again"}</button>`
+      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : `Face ${campB().her ? "her" : "him"} again`) : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
       : "",
     net || S.phase === "draft"
       ? ""
-      : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
+      : (S.camp && S.phase === "play" && skipOn() ? '<button class="btn" id="skipb">Win this battle</button>' : "") + `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
     live
       ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",
@@ -361,6 +370,9 @@ function render() {
     campHook();
   } catch (e) {}
   try {
+    musSync();
+  } catch (e) {}
+  try {
     if (
       S.bot &&
       S.phase === "over" &&
@@ -394,6 +406,8 @@ function render() {
   wireDraft();
   wireLesson();
   on0("again", again);
+  on0("ease", campEasier);
+  on0("skipb", campSkip);
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();
@@ -458,6 +472,7 @@ function render() {
     const f = S.fx;
     if (f.k === "end") BG.burst();
     requestAnimationFrame(() => playFx(f));
+    if (S.camp && typeof bossReact === "function") setTimeout(() => bossReact(f), 250);
     if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" || f.k === "chaos" ? 2600 : 650);
   }
   {

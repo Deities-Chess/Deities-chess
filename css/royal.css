@@ -1459,10 +1459,8 @@
 .thhf .thk {
   font-size: 84px;
 }
-body:has(#ov:not([hidden])) .lgo,
-body:has(#ov:not([hidden])) .ldots,
-body:has(#thunl) .lgo,
-body:has(#thunl) .ldots {
+body:has(#ov:not([hidden])) .lnav,
+body:has(#thunl) .lnav {
   visibility: hidden;
 }
 .draftopts .skipb {

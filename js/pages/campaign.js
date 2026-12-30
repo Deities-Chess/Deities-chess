@@ -1,104 +1,14 @@
 // Deities Chess · The campaign (campaign.html): the map of Valerie's road and the storybook
 //   campaign.html           the map
-//   campaign.html?after=1   opens chapter one where the battle ended
+//   campaign.html?after=1   opens chapter one where its battle ended (after=2: chapter two)
 
-/* ---------- the story: one entry for each page of the book ----------
-   s: the picture (js/campaign-scenes.js), b: its moment, a: what it shows (read out by screen readers), t: the text,
-   fx: [milliseconds, sound] pairs. The text is the makers' own; it lives here so they can rewrite it. */
-const say = (who, text, cls = "") => `<p class="say ${cls}"><b>${who}:</b> “${text}”</p>`;
-const CH1 = [
-  {
-    s: "kingdom",
-    a: "A castle on a green hill at dusk. Before it lie burnt cottages, scorched fields and a broken trebuchet.",
-    t: "<h3>Chapter One · The Fallen Crown</h3><p>The kingdom of Hadevlnyia stands on a knife's edge. Years of war have scorched its fields and emptied its villages, and its peace hangs by a single thread.</p>",
-  },
-  {
-    s: "treaty",
-    a: "The king sits at a long table with a quill in his hand. Princess Valerie and an envoy in green stand beside him.",
-    t: "<p>In the throne room the king, who has fought all his life for his people, is about to sign a treaty of peace with the neighbouring kingdom of Placadonis.</p><p>One stroke of the quill, and the war is over.</p>",
-  },
-  {
-    s: "storm",
-    a: "Night. A thunderstorm rolls towards the castle, and a black shadow winds between its towers.",
-    t: "<p>But a storm is gathering over the castle, and something is moving inside it. A shadow slips from tower to tower, closer and closer to the king.</p>",
-    fx: [[1700, "thunder"], [2300, "wind"], [9700, "thunder"]],
-  },
-  {
-    s: "strike",
-    a: "A hooded figure strikes. Then the king's crown lies on the chequered floor beside the torn treaty.",
-    t: "<p>A flash of steel. The quill falls.</p><p><b>The king is murdered.</b></p>",
-    fx: [[120, "slash"], [620, "thunder"], [1850, "clang"], [2550, "clang"]],
-  },
-  {
-    s: "face",
-    a: "Seen from low behind Princess Valerie: across the hall stands the Assassin, a blade in each hand.",
-    t: "<p>Princess Valerie, heir to the throne, stood at her father's side. It was over before she could move.</p><p>Now she raises her head and stares the Assassin in the eye. She could run. She chooses to fight.</p>",
-    fx: [[1700, "thunder"]],
-  },
-  {
-    s: "duel",
-    a: "The Assassin beside a row of squares. His rook slips through his own pawn and captures a white knight behind it.",
-    t: "<h3>Your first battle</h3><ul class='goal'><li>You are Princess Valerie and play White. <b>Checkmate the Assassin's king.</b></li><li>You have no deities yet. This battle is won with chess alone.</li><li>His rooks can pass through one piece and strike what stands behind it, <b>as often as he likes</b>. They can never take your king that way.</li></ul>",
-    battle: true,
-  },
-  {
-    s: "award",
-    a: "A golden card with the figure of the Assassin.",
-    t: "<h3>The Assassin is yours</h3><p>Checkmate. The Assassin comes apart like smoke, and his art passes to the one who bested him.</p><p>Once in a battle, one of your rooks may pass through a piece and strike behind it.</p>",
-    fx: [[200, "recharge"]],
-    after: true,
-  },
-  {
-    s: "grief",
-    b: 0,
-    a: "Valerie kneels in the dark throne room beside her father, who lies still.",
-    t: "<p>Valerie runs to her father, but he is long gone.</p><p>Without him the treaty is only paper, and the kingdom will fall. Bringing him back is the only way to save it.</p>",
-  },
-  {
-    s: "grief",
-    b: 1,
-    a: "A towering shadow with horns and burning eyes rises from the fog behind Valerie.",
-    t: "<p>In her despair she calls on the one power that death obeys: Reficul, the mighty heir of the underworld.</p><p>The torches gutter. The fog rises, and it has eyes.</p>",
-    fx: [[100, "wind"], [900, "dread"]],
-  },
-  {
-    s: "grief",
-    b: 2,
-    a: "Valerie stands before Reficul in tears, her hands folded.",
-    t: say("Valerie", "Please, bring him back. I will do anything, for the sake of my kingdom."),
-  },
-  {
-    s: "grief",
-    b: 3,
-    a: "Reficul looks down at Valerie.",
-    t:
-      say("Reficul", "Anything? Then hear my price, princess. Your father shall live, but you will never be able to love again.", "ref") +
-      say("Reficul", "Sign, and it is done.", "ref"),
-    fx: [[100, "dread"]],
-  },
-  {
-    s: "pact",
-    a: "A hand signs a glowing contract. Above it a red heart turns cold as thorns close around it.",
-    t: "<p>With no other choice, Valerie signs.</p><p>The ink burns like fire. Thorns close around her heart, and the curse is sealed for ever.</p>",
-    fx: [[500, "scratch"], [2300, "dread"]],
-  },
-  {
-    s: "dawn",
-    b: 0,
-    a: "Morning light fills the throne room. The king sits up, and Valerie can hardly believe it.",
-    t: "<p>At first light, the king opens his eyes.</p>",
-    fx: [[500, "chime"]],
-  },
-  {
-    s: "dawn",
-    b: 1,
-    a: "Valerie kneels and holds her father. A small dark heart glows on her chest.",
-    t: "<p>Valerie runs into her father's arms. He is warm. He is alive. And deep in her chest, where joy should be, something stays cold.</p><p class='fin'>End of Chapter One</p>",
-    end: true,
-  },
-];
-const CH1_FIGHT = CH1.findIndex((p) => p.battle),
-  CH1_AFTER = CH1.findIndex((p) => p.after);
+/* ---------- the story itself is in js/campaign-story.js ---------- */
+for (const c of CHAPTERS) {
+  c.fight = c.pages.findIndex((p) => p.battle);
+  c.after = c.pages.findIndex((p) => p.after);
+}
+// chapters that can be opened: those finished, and the next one if it is written
+const openCh = (i) => i < CHAPTERS.length && i <= campGet().ch;
 
 // sounds that only the story uses
 Object.assign(SFX, {
@@ -120,6 +30,53 @@ Object.assign(SFX, {
     [55, 58.3, 82].forEach((f, i) => tone(f, i * 0.12, 2.8, { type: "sawtooth", g: 0.07, a: 0.7 }));
     noise(0, 2.4, { g: 0.12, type: "lowpass", f: 200, to: 90, q: 1 });
   },
+  bells() {
+    [523, 659, 784, 659, 1047].forEach((f, i) => tone(f, i * 0.26, 1.5, { type: "triangle", g: 0.09 }));
+  },
+  jingle() {
+    for (let i = 0; i < 7; i++) tone(2500 + ((i * 733) % 900), i * 0.09, 0.32, { g: 0.05 });
+  },
+  lute() {
+    [220, 330, 440, 523, 440, 330, 247, 370, 494, 587, 494, 370].forEach((f, i) => tone(f, i * 0.24, 0.9, { type: "triangle", g: 0.1 }));
+  },
+  anvil() {
+    tone(1980, 0, 0.8, { type: "triangle", g: 0.09, to: 1960 });
+    tone(3170, 0, 0.5, { g: 0.04 });
+    noise(0, 0.04, { g: 0.22, f: 3600 });
+  },
+  neigh() {
+    tone(760, 0, 0.9, { type: "sawtooth", g: 0.05, to: 1150 });
+    tone(1100, 0.32, 0.9, { type: "sawtooth", g: 0.05, to: 420 });
+    noise(0.9, 0.4, { g: 0.1, f: 900, to: 400 });
+  },
+  gallop() {
+    for (let i = 0; i < 6; i++) for (const d of [0, 0.1, 0.2]) noise(i * 0.42 + d, 0.07, { g: 0.24, type: "lowpass", f: 320, to: 90 });
+  },
+  arrow() {
+    noise(0, 0.5, { g: 0.2, f: 2600, to: 700, q: 3 });
+  },
+  arrows() {
+    for (let i = 0; i < 6; i++) noise(i * 0.17, 0.4, { g: 0.12, f: 2400 - i * 120, to: 700, q: 3 });
+  },
+  thud() {
+    noise(0, 0.35, { g: 0.5, type: "lowpass", f: 260, to: 60, q: 0.7 });
+    tone(90, 0, 0.4, { g: 0.16, to: 48 });
+  },
+  gate() {
+    for (let i = 0; i < 6; i++) noise(i * 0.11, 0.09, { g: 0.16, f: 700, q: 2 });
+    noise(0.7, 0.8, { g: 0.6, type: "lowpass", f: 200, to: 50, q: 0.6 });
+    tone(130, 0.7, 0.9, { type: "triangle", g: 0.12, to: 118 });
+  },
+  steps() {
+    for (let i = 0; i < 4; i++) {
+      noise(i * 0.42, 0.09, { g: 0.26, type: "lowpass", f: 420, to: 120 });
+      tone(1900 + (i % 2) * 240, i * 0.42, 0.18, { type: "triangle", g: 0.025 });
+    }
+  },
+  clap() {
+    noise(0, 0.07, { g: 0.4, f: 1500, q: 0.9 });
+    noise(0.05, 0.5, { g: 0.07, f: 900, q: 0.8 });
+  },
   scratch() {
     for (let i = 0; i < 9; i++) noise(i * 0.2, 0.13, { g: 0.13, f: 2600 + (i % 3) * 700, q: 2.4 });
   },
@@ -131,34 +88,40 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
 const NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 function mapNote(i) {
   const s = CAMP_STOPS[i],
-    done = campGet().ch > 0;
-  $("#mnote").innerHTML =
-    i === 0
-      ? `<div><b>Chapter One · ${s.t}</b><p>${done ? "Finished. Open the book again whenever you like." : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
-      : `<div><b>Chapter ${NUM[i]} · ${s.n}</b><p>${i === 1 && done ? "The road leads on, but this chapter is still being written." : s.d + " This chapter is still locked."}</p></div>`;
-  if (i === 0) $("#mopen").onclick = () => openStory(0);
+    C = CHAPTERS[i],
+    c = campGet(),
+    open = openCh(i);
+  $("#mnote").innerHTML = open
+    ? `<div><b>Chapter ${NUM[i]} · ${C.t}</b><p>${c.ch > i ? "Finished. Open the book again whenever you like." : i ? `The road leads on: ${s.n}. Open the book to continue.` : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
+    : `<div><b>Chapter ${NUM[i]} · ${s.n}</b><p>${i === c.ch ? "The road leads on, but this chapter is still being written." : s.d + (C ? " Finish the chapter before it first." : " This chapter is still locked.")}</p></div>`;
+  if (open) $("#mopen").onclick = () => openStory(i, 0);
   document.querySelectorAll("#mlist button").forEach((b, k) => b.setAttribute("aria-current", k === i));
 }
 function pickStop(i) {
   mapNote(i);
-  if (i === 0) return openStory(0);
+  if (openCh(i)) return openStory(i, 0);
   sfx("card");
 }
+// where Valerie waits after so many chapters: [the stop on the map, is the horse with her]. After the last she is home again
+const CAMP_AT = [[0], [0], [1, 1], [2], [3, 1], [4, 1], [5, 1], [6], [0, 1]];
+// the chapter the road has reached
+const nextCh = () => Math.min(campGet().ch, CAMP_STOPS.length - 1);
 function drawMap() {
   const c = campGet(),
-    here = 0; // Valerie waits at home until chapter two is written
+    [here, horse] = CAMP_AT[Math.min(c.ch, 8)];
   // the land itself is drawn only once
   if (!$("#mover"))
     $("#cmap").innerHTML = campMapSvg() + campMapLife() + `<i class="mshade" style="top:4%"></i><i class="mshade" style="top:56%;animation-delay:-24s"></i><div id="mover"></div>`;
   $("#mover").innerHTML =
     `<svg class="mapnow" viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#c9343f" : "#7a5a2c", i < c.ch ? 8 : 4, `stroke-dasharray="${i < c.ch ? "20 16" : "4 18"}"`)).join("")}</svg>` +
+    (horse ? `<svg class="mval mhorse" style="left:${CAMP_STOPS[here].x / 32 + 3.4}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-220 -335 420 345" aria-hidden="true">${caHorse2({ saddle: 1 })}</svg>` : "") +
     `<svg class="mval" style="left:${CAMP_STOPS[here].x / 32 - 2.6}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-80 -325 160 335" aria-hidden="true">${caVal()}</svg>` +
-    CAMP_STOPS.map(
-      (s, i) =>
-        `<button class="mstop ${i ? "lock" : "open"}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="Chapter ${i + 1}: ${s.n}${i ? ", locked" : ""}"><i>${i ? LOCK : ROMAN[0]}</i><b>${s.n}</b></button>`,
-    ).join("");
+    CAMP_STOPS.map((s, i) => {
+      const o = openCh(i);
+      return `<button class="mstop ${o ? "open" : "lock"}${o && i === c.ch ? " next" : ""}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="Chapter ${i + 1}: ${s.n}${o ? "" : ", locked"}"><i>${o ? ROMAN[i] : LOCK}</i><b>${s.n}</b></button>`;
+    }).join("");
   $("#mlist").innerHTML = CAMP_STOPS.map(
-    (s, i) => `<li><button type="button" class="${i ? "lock" : ""}" title="${s.n}" aria-label="Show chapter ${i + 1} on the map: ${s.n}">${ROMAN[i]}</button></li>`,
+    (s, i) => `<li><button type="button" class="${openCh(i) ? "" : "lock"}" title="${s.n}" aria-label="Show chapter ${i + 1} on the map: ${s.n}">${ROMAN[i]}</button></li>`,
   ).join("");
   document.querySelectorAll("[data-stop]").forEach((b) => (b.onclick = () => pickStop(+b.dataset.stop)));
   // the numbers below the map take you to a place
@@ -340,7 +303,7 @@ const VIEW = (() => {
     if (matchMedia("(hover: none)").matches) $("#mhint").textContent = "Drag the map to look around";
     setTimeout(() => $("#mhint").classList.add("gone"), 12000);
     fit();
-    show(0, true);
+    show(nextCh(), true);
     stir();
   }
   return { boot, fit, show, stop, stir };
@@ -365,15 +328,18 @@ function fullBoot() {
 }
 
 /* ---------- the storybook ---------- */
-let stAt = -1,
+let stCh = 0,
+  stAt = -1,
   stTimers = [];
 const stLater = (ms, fn) => stTimers.push(setTimeout(fn, ms));
 function stClear() {
   stTimers.forEach(clearTimeout);
   stTimers = [];
 }
-function openStory(i) {
+function openStory(ch, i) {
+  stCh = ch;
   $("#sb").hidden = false;
+  $("#sb").setAttribute("aria-label", `Chapter ${NUM[ch]}: ${CHAPTERS[ch].t}`);
   document.body.style.overflow = "hidden";
   VIEW.stop();
   document.querySelector(".cmp").setAttribute("inert", "");
@@ -382,6 +348,7 @@ function openStory(i) {
 }
 function closeStory() {
   stClear();
+  bookMood("");
   stAt = -1;
   $("#sb").hidden = true;
   $("#sbpic").innerHTML = "";
@@ -390,21 +357,33 @@ function closeStory() {
   document.querySelector(".cmp").removeAttribute("inert");
   drawMap();
   VIEW.fit();
-  VIEW.show(0, true);
+  // a finished chapter shows where the road leads next
+  const at = campGet().ch > stCh ? Math.min(stCh + 1, nextCh()) : stCh;
+  VIEW.show(at, true);
   VIEW.stir();
-  mapNote(campGet().ch > 0 ? 1 : 0);
-  document.querySelector(".mstop.open").focus({ preventScroll: true });
+  mapNote(at);
+  document.querySelector(`[data-stop="${at}"]`).focus({ preventScroll: true });
+}
+// the dark pages have their own music (musMood in js/music.js); it only changes when the mood does
+const DARK_PAGES = new Set("storm strike face grief pact contract taken empty masks rule6 noface vow mirror rule7 gate7 descent drowned throne8 soul allies rule8 crownbreak holdgate".split(" "));
+let stMood = "";
+function bookMood(m) {
+  if (m === stMood || typeof musMood !== "function") return;
+  stMood = m;
+  musMood(m);
 }
 function showPage(i) {
-  const P = CH1[i],
+  const C = CHAPTERS[stCh],
+    P = C.pages[i],
     pic = $("#sbpic"),
     was = stAt,
     c = campGet();
   if (!P) return closeStory();
-  // the second half of the chapter is only open once the Assassin is beaten
-  if (i >= CH1_AFTER && c.won < 1) return showPage(CH1_FIGHT);
+  // the second half of the chapter is only open once its boss is beaten
+  if (i >= C.after && c.won <= stCh) return showPage(C.fight);
   stAt = i;
   stClear();
+  bookMood(DARK_PAGES.has(P.s) ? "dark" : "");
   // the same picture moves on to its next moment; any other page brings a new picture
   const same = pic.dataset.scene === P.s && i === was + 1;
   pic.className = `pic s-${P.s}`;
@@ -420,27 +399,90 @@ function showPage(i) {
   t.classList.remove("in");
   void t.offsetWidth;
   t.classList.add("in");
-  $("#sbn").textContent = `${i + 1} / ${CH1.length}`;
+  if (P.choose) stChoose(P);
+  if (P.battle) stTeam(stCh + 1);
+  $("#sbn").textContent = `${i + 1} / ${C.pages.length}`;
   $("#sbprev").disabled = i === 0;
   const r = $("#sbr");
   if (P.battle) {
-    const g = S && S.camp && S.phase === "play" && S.log.length;
+    const n = stCh + 1,
+      won = c.won >= n,
+      g = S && S.camp === n && S.phase === "play" && S.log.length;
     r.innerHTML =
-      (c.won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : "") +
-      (g ? '<a class="btn" href="play.html?battle=1">Start again</a><a class="btn pri" href="play.html" id="sbnext">Return to the battle</a>' : '<a class="btn pri" href="play.html?battle=1" id="sbnext">Face the Assassin</a>');
-    if (c.won) $("#sbskip").onclick = () => showPage(CH1_AFTER);
+      (won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : skipOn() ? '<button class="btn" type="button" id="sbskip">Win without a fight</button>' : "") +
+      (g ? `<a class="btn" href="play.html?battle=${n}">Start again</a><a class="btn pri" href="play.html" id="sbnext">Return to the battle</a>` : `<a class="btn pri" href="play.html?battle=${n}" id="sbnext">${P.battle}</a>`);
+    if (won) $("#sbskip").onclick = () => showPage(C.after);
+    else if (skipOn())
+      $("#sbskip").onclick = () => {
+        campWin(n);
+        showPage(C.after);
+      };
   } else {
     r.innerHTML =
-      (i < CH1_FIGHT - 1 ? '<button class="btn" type="button" id="sbskip">Skip to the battle</button>' : "") +
+      (i < C.fight - 1 ? '<button class="btn" type="button" id="sbskip">Skip to the battle</button>' : "") +
       `<button class="btn pri" type="button" id="sbnext">${P.end ? "Return to the map" : "Turn the page →"}</button>`;
-    if (i < CH1_FIGHT - 1) $("#sbskip").onclick = () => showPage(CH1_FIGHT);
+    if (i < C.fight - 1) $("#sbskip").onclick = () => showPage(C.fight);
+    // a page with a choice can only be turned once she has chosen
+    if (P.choose && !P.choose.some((d) => c.dei.includes(d))) $("#sbnext").disabled = true;
     $("#sbnext").onclick = () => (P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
   }
   $("#sbnext").focus({ preventScroll: true });
-  if (P.end && c.ch < 1) campSet({ ch: 1 });
+  if (P.end && c.ch <= stCh) campSet({ ch: stCh + 1 });
   for (const [ms, k] of P.fx || []) stLater(ms, () => sfx(k));
   // once everything has happened the picture rests, so an open book costs no battery
   stLater(15000, () => pic.classList.add("rest"));
+}
+// two golden cards, of which she takes one. Reading the chapter again lets her choose anew
+function stChoose(P) {
+  const t = $("#sbt"),
+    own = () => campGet().dei;
+  t.insertAdjacentHTML(
+    "beforeend",
+    `<div class="pickc" role="group" aria-label="Choose one">${P.choose.map((d) => `<button type="button" data-d="${d}" aria-pressed="${own().includes(d)}">${figSvg(d)}<span><b>${DEI[d].n}</b><small>${CHOICE_TXT[d]}</small></span></button>`).join("")}</div>`,
+  );
+  t.querySelectorAll("[data-d]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        campSet({ dei: [...own().filter((x) => !P.choose.includes(x)), b.dataset.d] });
+        t.querySelectorAll("[data-d]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        $("#sbnext").disabled = false;
+        sfx("recharge");
+      }),
+  );
+}
+const CHOICE_TXT = {
+  horse: "When one of your knights has fallen, the other strikes two pieces at once.",
+  martyr: "Your bishop is armed once it has captured. Whatever takes it falls with it.",
+};
+// before a battle: the two deities she takes along. The Royal Escort does not serve beside the Assassin or Cupid
+function stTeam(n) {
+  if (!campPicks(n)) return;
+  const t = $("#sbt"),
+    all = campGet().dei;
+  t.insertAdjacentHTML("beforeend", `<div class="team" role="group" aria-label="The deities you take along"><p id="teamt"></p>${all.map((d) => `<button type="button" data-d="${d}" title="${DEI[d].t}">${figSvg(d)}<span>${SHORT[d]}</span></button>`).join("")}</div>`);
+  const draw = (note) => {
+    const team = campTeam(n);
+    t.querySelectorAll(".team [data-d]").forEach((b) => b.setAttribute("aria-pressed", team.includes(b.dataset.d)));
+    $("#teamt").textContent = note || "Choose up to two deities to take along:";
+  };
+  t.querySelectorAll(".team [data-d]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const d = b.dataset.d,
+          team = campTeam(n);
+        let next, note;
+        if (team.includes(d)) next = team.filter((x) => x !== d);
+        else {
+          const fit = team.filter((x) => campFit(x, d));
+          if (fit.length < team.length) note = `The ${SHORT.escort === SHORT[d] ? "Escort" : SHORT[d]} and the ${team.filter((x) => !fit.includes(x)).map((x) => SHORT[x]).join(" and the ")} do not fight side by side.`.replace(/([Tt])he Cupid/g, "Cupid");
+          next = [...fit.slice(-1), d];
+        }
+        campSet({ team: { ...campGet().team, [n]: next } });
+        sfx("card");
+        draw(note);
+      }),
+  );
+  draw();
 }
 // a fine paper grain over the picture
 function grain(cv) {
@@ -461,16 +503,16 @@ document.addEventListener("keydown", (e) => {
   if (stAt < 0 || !$("#ov").hidden) return;
   if (e.key === "Escape") closeStory();
   if (e.key === "ArrowLeft" && stAt > 0) showPage(stAt - 1);
-  if (e.key === "ArrowRight" && !CH1[stAt].battle) $("#sbnext").click();
+  if (e.key === "ArrowRight" && !CHAPTERS[stCh].pages[stAt].battle) $("#sbnext").click();
 });
 
 function pageBoot() {
   // the map has its own look: the theme's moving background stays off here
   BG.set(null);
   BG.set = () => {};
-  document.body.insertAdjacentHTML("beforeend", CA_DEFS);
+  document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA2_DEFS + CA3_DEFS);
   drawMap();
-  mapNote(campGet().ch > 0 ? 1 : 0);
+  mapNote(nextCh());
   VIEW.boot();
   fullBoot();
   $("#sbx").onclick = closeStory;
@@ -478,11 +520,12 @@ function pageBoot() {
     sfx("card");
     showPage(stAt - 1);
   };
-  if (new URLSearchParams(location.search).get("after")) {
+  const after = +new URLSearchParams(location.search).get("after");
+  if (after && openCh(after - 1)) {
     try {
       history.replaceState(null, "", PAGES.camp);
     } catch (e) {}
-    openStory(CH1_AFTER);
+    openStory(after - 1, CHAPTERS[after - 1].after);
   }
 }
 function pageRender() {}
