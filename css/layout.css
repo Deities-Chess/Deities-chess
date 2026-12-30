@@ -34,6 +34,7 @@ header .in {
 }
 #themes.hib,
 #past.hib,
+#frbtn.hib,
 #menub.hib,
 #musb.hib {
   width: 38px;
@@ -316,7 +317,6 @@ body[data-screen="menu"] .hib {
   color: var(--ink) !important;
   border-color: var(--edge) !important;
   background: var(--glass) !important;
-  backdrop-filter: blur(6px);
 }
 body[data-screen="menu"] .hchip .hr {
   color: var(--gold);
@@ -663,6 +663,7 @@ body[data-screen="menu"] .home.band {
   }
   #themes.hib,
   #past.hib,
+  #frbtn.hib,
   #menub.hib,
   #musb.hib {
     width: 34px;

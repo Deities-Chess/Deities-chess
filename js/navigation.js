@@ -1,10 +1,11 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "1.6.2";
+const APPV = "1.7.0";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
+  camp: "campaign.html",
   play: "play.html",
   online: "online.html",
   ai: "ultimate-deity.html",
@@ -13,6 +14,7 @@ const PAGES = {
   login: "login.html",
   acct: "account.html",
   lb: "leaderboard.html",
+  friends: "friends.html",
   past: "past-games.html",
   rules: "how-to-play.html",
 };
@@ -40,7 +42,7 @@ const UDRAYS = Array.from({ length: 16 }, (_, i) => {
 }).join("");
 const UDSVG = `<svg class="udsvg" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="udg"><stop offset="0" stop-color="#fff7d6"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#c47a00"/></radialGradient></defs><g stroke="#ffd65a" stroke-width="3.2" stroke-linecap="round">${UDRAYS}</g><circle cx="60" cy="60" r="30" fill="url(#udg)" stroke="#fff3c0" stroke-width="1.5"/><path d="M36 60q24-22 48 0q-24 22-48 0z" fill="#2a0f1a"/><circle cx="60" cy="60" r="9" fill="#ff5a3a"/><circle cx="60" cy="60" r="4" fill="#1a0508"/><circle cx="57" cy="57" r="2" fill="#fff"/></svg>`;
 
-// ---- the game in progress (same screen or against the Ultimate Deity) is kept between pages ----
+// ---- the game in progress (same screen or against Reficul) is kept between pages ----
 const CKEY = "dc-cur";
 function loadCur() {
   try {
@@ -100,6 +102,7 @@ function startLocal() {
   goGame();
 }
 function again() {
+  if (S.camp) return campWon() ? go("camp", "?after=1") : startBattle();
   if (S.bot) {
     botCfg.elo = botElo(S.bot);
     botCfg.me = opp(S.bot.c);
@@ -148,10 +151,10 @@ function botSetupHTML() {
       ["true", "Ghost Escort"],
     ])}
     <div class="note">Clock</div><div class="seg" role="group">${TCS.map(([v, l]) => `<button data-tc="${v}" aria-pressed="${clkPref === v}">${l}</button>`).join("")}</div>
-    <label for="lvl" class="note" style="min-height:0">Strength of ${J ? "the Jester" : "the Ultimate Deity"}: <b id="lvlv" style="color:var(--ink)">${botCfg.elo} Elo · ${ELN(botCfg.elo)}</b></label>
+    <label for="lvl" class="note" style="min-height:0">Strength of ${J ? "the Jester" : "Reficul"}: <b id="lvlv" style="color:var(--ink)">${botCfg.elo} Elo · ${ELN(botCfg.elo)}</b></label>
     <input type="range" id="lvl" min="500" max="3500" step="100" value="${botCfg.elo}" aria-valuetext="${botCfg.elo} Elo">
-    <div class="lv"><span>500 · beginner</span><span>3500 · superhuman</span></div><div class="note" style="font-size:12px">Elo is an estimate for ordinary chess; deity powers aren't part of it.</div>
-    <div class="btns" style="margin-top:10px"><button class="btn pri udbtn${J ? " jbtn" : ""}" id="udgo">${J ? "Challenge the Jester" : "Challenge the Ultimate Deity"}</button></div></div>`;
+    ${J ? "" : udLadderHTML()}<div class="lv"><span>500 · beginner</span><span>3500 · superhuman</span></div><div class="note" style="font-size:12px">Elo is an estimate for ordinary chess; deity powers aren't part of it.</div>
+    <div class="btns" style="margin-top:10px"><button class="btn pri udbtn${J ? " jbtn" : ""}" id="udgo">${J ? "Challenge the Jester" : "Challenge Reficul"}</button></div></div>`;
 }
 // A link inside the page header: during an online game, ask before leaving it
 function guardLinks() {

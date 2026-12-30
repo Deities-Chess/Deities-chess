@@ -28,6 +28,12 @@ body[data-screen="menu"] .home.band.lobby {
 .lp.on {
   opacity: 1;
 }
+/* the scenes on the screens beside the one shown stand still */
+.lp:not(.on) *,
+.lp:not(.on) *::before,
+.lp:not(.on) *::after {
+  animation-play-state: paused !important;
+}
 .lpin {
   width: 100%;
   max-width: 960px;
@@ -47,8 +53,7 @@ body[data-screen="menu"] .home.band.lobby {
   padding: 10px 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   color: var(--ink);
   font: 700 13px/1 var(--ui);
   letter-spacing: 0.04em;
@@ -85,8 +90,7 @@ body[data-screen="menu"] .home.band.lobby {
   transform: translateX(-50%);
   padding: 7px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 70%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--card) 84%, transparent);
 }
 .ldots i {
   width: 8px;
@@ -446,7 +450,7 @@ body[data-screen="menu"] .home.band.lobby {
   position: relative;
   padding: clamp(20px, 4vw, 40px);
   color: #fff8ea;
-  max-width: 620px;
+  max-width: 640px;
   background: radial-gradient(120% 100% at 0% 0%, #1a0a2ecc, #1a0a2e66 55%, transparent 80%);
   display: grid;
   gap: 8px;
@@ -500,6 +504,18 @@ body[data-screen="menu"] .home.band.lobby {
   cursor: pointer;
   box-shadow: 0 10px 24px -10px #000c;
   transition: transform 0.2s;
+}
+.campbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+a.bookbtn {
+  text-decoration: none;
+}
+.campgo {
+  background: linear-gradient(180deg, #ffe9a8, #e6b22e);
+  border-color: #7a5208;
 }
 .bookbtn:hover {
   transform: translateY(-2px) rotate(-0.5deg);

@@ -1,4 +1,4 @@
-/* Deities Chess 1.5.2 · Princess Valerie, the Ultimate Deity's comments, the draft options and the royal leaderboard */
+/* Deities Chess 1.5.2 · Princess Valerie, Reficul's comments, the draft options and the royal leaderboard */
 
 /* ---------- Princess Valerie in the game review ---------- */
 .valc {
@@ -80,7 +80,7 @@
   }
 }
 
-/* ---------- the Ultimate Deity comments on your moves ---------- */
+/* ---------- Reficul comments on your moves ---------- */
 .udsay {
   position: fixed;
   z-index: 90;

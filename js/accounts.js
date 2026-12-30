@@ -300,7 +300,7 @@ function acctOut() {
   render();
 }
 function acctDelete() {
-  modal("Delete your account? Your username, rating and rated games are removed for good.", [
+  modal("Delete your account? Your username, rating, friends and rated games are removed for good.", [
     [
       "Delete my account",
       () =>

@@ -1,4 +1,4 @@
-/* Deities Chess · Colours, fonts and the seven classic themes; page basics */
+/* Deities Chess · Colours, fonts and the story themes; page basics */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f5f0eb, #170a0d);
@@ -65,59 +65,6 @@
     transparent 77%
   );
 }
-:root[data-skin="imperial"] {
-  color-scheme: dark;
-  --bg: #170d21;
-  --ink: #f4eafc;
-  --mute: #b8a5cb;
-  --card: #23142f;
-  --line: #3d2752;
-  --ox: #4b1d6b;
-  --ox2: #e0b84a;
-  --lap: #e6bf55;
-  --gold: #e6bf55;
-  --tf: "Cormorant SC", Cinzel, Georgia, serif;
-  --hdr: radial-gradient(circle at 82% -10%, #8c46bd 0, transparent 58%), #3a1452;
-  --onb: #fff3d6;
-  --onb2: #e7d2a6;
-  --frame: #2a0f3b;
-  --trim: #d4a937;
-  --onpri: #2a1300;
-  --lt: #efe2c7;
-  --dk: #6f3f90;
-  --pw: #fff6df;
-  --pwo: #5a2a12;
-  --pb: #1d0b28;
-  --pbo: #e6bf55;
-  --tex: none;
-}
-:root[data-skin="pharaoh"] {
-  color-scheme: light;
-  --bg: #f1e6c9;
-  --ink: #2a1e0c;
-  --mute: #6e5c3c;
-  --card: #fbf4e1;
-  --line: #dcc79c;
-  --ox: #1c3f94;
-  --ox2: #1c3f94;
-  --lap: #1c3f94;
-  --gold: #d4a017;
-  --tf: "Marcellus SC", Cinzel, Georgia, serif;
-  --hdr:
-    repeating-linear-gradient(90deg, #d4a01700 0 46px, #d4a01733 46px 50px),
-    radial-gradient(circle at 85% 0%, #2f5fd0 0, transparent 55%), #1a3a8a;
-  --onb: #f6d77a;
-  --onb2: #e9dcb4;
-  --frame: #1a3a8a;
-  --trim: #d4a017;
-  --lt: #efdcaa;
-  --dk: #b9853a;
-  --pw: #fff8e3;
-  --pwo: #5c3d0e;
-  --pb: #14286a;
-  --pbo: #f6d77a;
-  --tex: linear-gradient(0deg, #00000008 0 2px, transparent 2px);
-}
 :root[data-skin="hades"] {
   color-scheme: dark;
   --bg: #0c0a0b;
@@ -175,6 +122,34 @@
   --pb: #0f1535;
   --pbo: #c8d0f0;
   --tex: none;
+}
+:root[data-skin="forest"] {
+  color-scheme: dark;
+  --bg: #071a1b;
+  --ink: #eefae9;
+  --mute: #a5c4b4;
+  --card: #0f2a29;
+  --line: #24494a;
+  --ox: #12403a;
+  --ox2: #f08bb8;
+  --lap: #ff9cc6;
+  --gold: #ffd98a;
+  --tf: "Marcellus SC", Cinzel, Georgia, serif;
+  --hdr:
+    radial-gradient(circle at 82% -10%, #b8477f 0, transparent 52%),
+    radial-gradient(circle at 12% 130%, #2f8a6a 0, transparent 60%), #0c2f2f;
+  --onb: #f6ffe9;
+  --onb2: #ffcfe2;
+  --frame: #0a2624;
+  --trim: #f08bb8;
+  --onpri: #2a0a1a;
+  --lt: #dcebcf;
+  --dk: #3f7a62;
+  --pw: #fffaf4;
+  --pwo: #17382c;
+  --pb: #0a1f1c;
+  --pbo: #ff9cc6;
+  --tex: radial-gradient(circle at 25% 15%, #ffffff1c, transparent 55%);
 }
 :root[data-skin="jade"] {
   color-scheme: light;
@@ -237,6 +212,7 @@ header .in {
 }
 #themes,
 #past,
+#frbtn,
 #menub,
 #musb {
   background: #ffffff1f;

@@ -17,18 +17,19 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="css/base.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/board.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/draft.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/dialogs.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/layout.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/deity-themes.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/modern.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/animations.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/pages.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/royal.css?v=1.6.2" />
-    <link rel="stylesheet" href="css/lobby.css?v=1.6.2" />
-    <script src="js/theme-init.js?v=1.6.2"></script>
+    <link rel="stylesheet" href="css/base.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/board.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/draft.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/dialogs.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/layout.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/modern.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/animations.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/pages.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/royal.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/friends.css?v=1.7.0" />
+    <link rel="stylesheet" href="css/lobby.css?v=1.7.0" />
+    <script src="js/theme-init.js?v=1.7.0"></script>
   </head>
   <body data-page="menu">
     <header class="band">
@@ -94,16 +95,22 @@
             <div class="campwrap">
               <div class="campscene" id="campscene"></div>
               <div class="campfg">
-                <span class="campsoon">Coming soon</span>
+                <span class="campsoon">Chapter One</span>
                 <h2 class="camph">The Campaign</h2>
                 <p class="campdesc">
                   A kingdom at war, the peaks of Olympus, the forge of the Horse Smith, and something stirring
                   far below.
                 </p>
+                <div class="campbtns">
+                <a class="bookbtn campgo" href="campaign.html">
+                  <span class="bookic" aria-hidden="true"></span><b>Enter the campaign</b
+                  ><small id="campgo-d">Chapter One: The Fallen Crown</small>
+                </a>
                 <button class="bookbtn" id="bookgo" type="button">
                   <span class="bookic" aria-hidden="true"></span><b>Read the prologue</b
-                  ><small>Read it to unlock the Story theme</small>
+                  ><small>Read it to unlock The Pact theme</small>
                 </button>
+                </div>
               </div>
             </div>
           </div>
@@ -143,11 +150,11 @@
                     ><svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg></span
-                  ><b>Play online</b><small>Send a code to a friend</small></a
+                  ><b>Play online</b><small>Invite a friend or send a code</small></a
                 >
                 <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
                   ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
-                  ><b>Challenge the Ultimate Deity</b><small>The computer, from 500 to 3500 Elo</small></a
+                  ><b>Challenge Reficul</b><small id="m-ai-d">The computer, from 500 to 3500 Elo</small></a
                 >
                 <a class="mbtn jst" id="m-jester" href="ultimate-deity.html?jester=1"
                   ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
@@ -182,7 +189,8 @@
                   >
                 </div>
                 <div class="msub">
-                  <a id="m-past" href="past-games.html">Past games</a
+                  <a id="m-friends" href="friends.html">Friends<span id="m-friends-n" hidden></span></a
+                  ><a id="m-past" href="past-games.html">Past games</a
                   ><a id="m-rules" href="how-to-play.html">How to play</a>
                 </div>
               </nav>
@@ -224,9 +232,9 @@
     </main>
 
     <footer>
-      Deities Chess · version <span id="ver"></span> · both online players need the same version<br />The
-      Ultimate Deity runs on <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 10</a>, included
-      under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a>.<br />Made by
+      Deities Chess · version <span id="ver"></span> · both online players need the same version<br />
+      Reficul runs on <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 10</a>, included under the
+      <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a>.<br />Made by
       <span id="names">Nathan Borkovec and Marvin Schunke</span> · <a href="how-to-play.html">How to play</a>
     </footer>
     <div id="fx" aria-hidden="true"></div>
@@ -239,30 +247,32 @@
       </div>
     </div>
 
-    <script src="js/rules.js?v=1.6.2"></script>
-    <script src="js/figures.js?v=1.6.2"></script>
-    <script src="js/sound.js?v=1.6.2"></script>
-    <script src="js/music.js?v=1.6.2"></script>
-    <script src="js/animations.js?v=1.6.2"></script>
-    <script src="js/engine.js?v=1.6.2"></script>
-    <script src="js/state.js?v=1.6.2"></script>
-    <script src="js/actions.js?v=1.6.2"></script>
-    <script src="js/online.js?v=1.6.2"></script>
-    <script src="js/ultimate-deity.js?v=1.6.2"></script>
-    <script src="js/review.js?v=1.6.2"></script>
-    <script src="js/valerie.js?v=1.6.2"></script>
-    <script src="js/past-games.js?v=1.6.2"></script>
-    <script src="js/navigation.js?v=1.6.2"></script>
-    <script src="js/accounts.js?v=1.6.2"></script>
-    <script src="js/draft.js?v=1.6.2"></script>
-    <script src="js/lessons.js?v=1.6.2"></script>
-    <script src="js/puzzle-generator.js?v=1.6.2"></script>
-    <script src="js/achievements.js?v=1.6.2"></script>
-    <script src="js/render.js?v=1.6.2"></script>
-    <script src="js/themes.js?v=1.6.2"></script>
-    <script src="js/classic-themes.js?v=1.6.2"></script>
-    <script src="js/pages/menu.js?v=1.6.2"></script>
-    <script src="js/lobby.js?v=1.6.2"></script>
-    <script src="js/main.js?v=1.6.2"></script>
+    <script src="js/rules.js?v=1.7.0"></script>
+    <script src="js/figures.js?v=1.7.0"></script>
+    <script src="js/sound.js?v=1.7.0"></script>
+    <script src="js/music.js?v=1.7.0"></script>
+    <script src="js/animations.js?v=1.7.0"></script>
+    <script src="js/engine.js?v=1.7.0"></script>
+    <script src="js/state.js?v=1.7.0"></script>
+    <script src="js/actions.js?v=1.7.0"></script>
+    <script src="js/online.js?v=1.7.0"></script>
+    <script src="js/ultimate-deity.js?v=1.7.0"></script>
+    <script src="js/review.js?v=1.7.0"></script>
+    <script src="js/valerie.js?v=1.7.0"></script>
+    <script src="js/past-games.js?v=1.7.0"></script>
+    <script src="js/navigation.js?v=1.7.0"></script>
+    <script src="js/accounts.js?v=1.7.0"></script>
+    <script src="js/friends.js?v=1.7.0"></script>
+    <script src="js/draft.js?v=1.7.0"></script>
+    <script src="js/lessons.js?v=1.7.0"></script>
+    <script src="js/campaign.js?v=1.7.0"></script>
+    <script src="js/puzzle-generator.js?v=1.7.0"></script>
+    <script src="js/achievements.js?v=1.7.0"></script>
+    <script src="js/render.js?v=1.7.0"></script>
+    <script src="js/themes.js?v=1.7.0"></script>
+    <script src="js/classic-themes.js?v=1.7.0"></script>
+    <script src="js/pages/menu.js?v=1.7.0"></script>
+    <script src="js/lobby.js?v=1.7.0"></script>
+    <script src="js/main.js?v=1.7.0"></script>
   </body>
 </html>

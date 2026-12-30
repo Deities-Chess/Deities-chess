@@ -1,11 +1,15 @@
 // Deities Chess · Drawing the game
 /* ---------- render ---------- */
-const botName = () => (S.bot && S.bot.who === "jester" ? "the Jester" : "the Ultimate Deity");
-const BotName = () => (S.bot && S.bot.who === "jester" ? "The Jester" : "The Ultimate Deity");
+const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin" };
+const foeName = (who) => FOES[who] || FOES.ud;
+const botName = () => foeName(S.bot && S.bot.who);
+const BotName = () => botName().replace(/^the /, "The ");
 function statusLine(c) {
   const pw = S.pw[c];
   return {
-    assassin: pw.assassin ? "Spent" : '<span class="ok">Ready</span>',
+    assassin: pw.assassin
+      ? "Spent"
+      : `<span class="ok">${S.endless && S.endless[c] ? "Without limit" : "Ready"}</span>`,
     horse: !pw.horse.act
       ? "Asleep until a knight falls"
       : pw.horse.ch > 0
@@ -199,7 +203,13 @@ function panelHTML() {
     sub = `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
   } else if (S.phase === "over") {
     head = S.result;
-    sub = net ? "Start a new game to play again." : "Start a new game or undo to explore.";
+    sub = net
+      ? "Start a new game to play again."
+      : S.camp
+        ? campWon()
+          ? "The Assassin has fallen."
+          : "Only checkmate avenges the king."
+        : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
     head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
     sub =
@@ -260,13 +270,13 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.bot ? "Rematch" : "Play again"}</button>`
+      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : "Face him again") : S.bot ? "Rematch" : "Play again"}</button>`
       : "",
     net || S.phase === "draft"
       ? ""
       : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
     live
-      ? `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button><button class="btn dng" id="resign">Resign</button>`
+      ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",
     net ? '<button class="btn" id="new">New game</button>' : "",
   ].join("");
@@ -324,6 +334,7 @@ function render() {
     const pc = $("#pchip");
     if (pc) pc.innerHTML = hdrChip();
   }
+  frHook();
   // pages without a board draw their own parts (js/pages/)
   if (!inGame) {
     if (typeof pageRender === "function") pageRender();
@@ -342,6 +353,12 @@ function render() {
   } catch (e) {}
   try {
     ratedHook();
+  } catch (e) {}
+  try {
+    udRecord();
+  } catch (e) {}
+  try {
+    campHook();
   } catch (e) {}
   try {
     if (
@@ -497,11 +514,12 @@ if ($("#rg"))
       `<div><h3 style="display:flex;gap:8px;align-items:center"><span style="width:26px;color:var(--lap)">${svg(d)}</span>${DEI[d].n}</h3><p>${DEI[d].t}</p></div>`,
   ).join("");
 
+// Story themes that are open from the start; "The Pact" (js/themes.js) joins them in the picker
 const SKINS = [
   {
     k: "porphyry",
-    n: "Porphyry Throne",
-    t: "Oxblood, white marble and gold: the imperial court, alive with gilded light.",
+    n: "The Throne Room",
+    t: "The king's court of oxblood, white marble and gold, alive with gilded light.",
     band: "#5c1622",
     on: "#f8ece4",
     lt: "#efe5d7",
@@ -516,7 +534,7 @@ const SKINS = [
   {
     k: "olympus",
     n: "Mount Olympus",
-    t: "White marble, gilded trim and Aegean blue.",
+    t: "The home of the gods: white marble, gilded clouds and lightning.",
     band: "#efe3c7",
     on: "#3a2c08",
     lt: "#fbf8f1",
@@ -529,39 +547,9 @@ const SKINS = [
     f: "Cinzel Decorative",
   },
   {
-    k: "imperial",
-    n: "Imperial Purple",
-    t: "Tyrian purple, ivory and gold, fit for an emperor.",
-    band: "#3a1452",
-    on: "#fff3d6",
-    lt: "#efe2c7",
-    dk: "#6f3f90",
-    pw: "#fff6df",
-    pwo: "#5a2a12",
-    pb: "#1d0b28",
-    pbo: "#e6bf55",
-    trim: "#d4a937",
-    f: "Cormorant SC",
-  },
-  {
-    k: "pharaoh",
-    n: "Pharaoh’s Gold",
-    t: "Lapis lazuli, sandstone and the gold of the Nile kings.",
-    band: "#1a3a8a",
-    on: "#f6d77a",
-    lt: "#efdcaa",
-    dk: "#b9853a",
-    pw: "#fff8e3",
-    pwo: "#5c3d0e",
-    pb: "#14286a",
-    pbo: "#f6d77a",
-    trim: "#d4a017",
-    f: "Marcellus SC",
-  },
-  {
     k: "hades",
-    n: "Hades’ Underworld",
-    t: "Obsidian and ash lit by the fires below.",
+    n: "Banished Underworld",
+    t: "Where the banished wander: obsidian and ash, lit by the fires below.",
     band: "#2a0d0d",
     on: "#ffe0cc",
     lt: "#5e5558",
@@ -575,8 +563,8 @@ const SKINS = [
   },
   {
     k: "celestial",
-    n: "Celestial Heavens",
-    t: "Starlit night sky, moonlight and silver.",
+    n: "The Night of Hope",
+    t: "A clear night after the war, with starlight, moonlight and silver.",
     band: "#121b4d",
     on: "#ffffff",
     lt: "#dfe5fb",
@@ -590,8 +578,8 @@ const SKINS = [
   },
   {
     k: "jade",
-    n: "Jade Emperor",
-    t: "Red lacquer, carved jade and gold leaf.",
+    n: "The Path of Wars",
+    t: "Red lanterns, jade and gold along the road the armies took.",
     band: "#7d1515",
     on: "#f6d58a",
     lt: "#e6eedf",
@@ -601,6 +589,21 @@ const SKINS = [
     pb: "#10241b",
     pbo: "#e9d9a8",
     trim: "#c9a227",
+    f: "Marcellus SC",
+  },
+  {
+    k: "forest",
+    n: "The Forest of Love",
+    t: "A magical forest at night, where fireflies, glowing blossoms and lost hearts light the way.",
+    band: "linear-gradient(160deg,#0a2a2c,#1d5a4a 55%,#b8477f)",
+    on: "#f3ffe9",
+    lt: "#dcebcf",
+    dk: "#3f7a62",
+    pw: "#fffaf4",
+    pwo: "#17382c",
+    pb: "#0a1f1c",
+    pbo: "#ff9cc6",
+    trim: "#f08bb8",
     f: "Marcellus SC",
   },
 ];

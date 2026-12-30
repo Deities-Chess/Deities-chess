@@ -44,6 +44,7 @@ header p {
 }
 #themes,
 #past,
+#frbtn,
 #menub,
 #musb {
   min-height: 38px;
@@ -56,6 +57,7 @@ header p {
 }
 #themes:hover,
 #past:hover,
+#frbtn:hover,
 #menub:hover,
 #musb:hover {
   background: color-mix(in srgb, var(--onb) 20%, transparent);

@@ -198,6 +198,28 @@
   accent-color: var(--lap);
   min-height: 32px;
 }
+/* the strengths of Reficul you have beaten, in line with the slider above */
+.udlad .udmarks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 5px;
+}
+.udlad i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mute) 45%, transparent);
+}
+.udlad i.on {
+  background: var(--gold);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent),
+    0 0 8px var(--gold);
+}
+.udlad .udbest {
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
 .bot .lv {
   display: flex;
   justify-content: space-between;

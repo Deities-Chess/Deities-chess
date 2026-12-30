@@ -2,7 +2,8 @@
 /* ---------- sound ---------- */
 let ac = null,
   nb = null,
-  muted = false;
+  muted = false,
+  acOff = 0;
 try {
   muted = localStorage.getItem("dc-muted") === "1";
 } catch (e) {}
@@ -14,6 +15,10 @@ function actx() {
       ac = new A();
     }
     if (ac.state === "suspended") ac.resume().catch(() => {});
+    // an open sound engine keeps the computer's audio awake even in silence: close it once the sounds have ended
+    // (the longest lasts about 3 seconds)
+    clearTimeout(acOff);
+    acOff = setTimeout(() => ac && ac.state === "running" && ac.suspend().catch(() => {}), 6000);
   } catch (e) {
     ac = null;
   }
