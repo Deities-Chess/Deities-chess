@@ -760,6 +760,8 @@ body[data-page="campaign"] > header .hbtns > * {
 body[data-page="campaign"] > header .hbtns .hib[class] {
   display: grid;
   place-items: center;
+  min-width: 44px;
+  min-height: 44px;
   width: 44px;
   height: 44px;
   padding: 0;
