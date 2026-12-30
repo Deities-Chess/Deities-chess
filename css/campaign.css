@@ -40,11 +40,13 @@
 }
 
 /* where a wide frame cuts the picture: these keep their upper part */
-.pic.s-duel .cam {
+.pic.s-duel .cam,
+.pic.s-hammer .cam {
   top: 0;
   translate: -50% 0;
 }
-.pic.s-award .cam {
+.pic.s-award .cam,
+.pic.s-horseshoe .cam {
   top: 42%;
   translate: -50% -42%;
 }
@@ -1041,7 +1043,7 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
 .mstop.open i {
   position: relative;
 }
-.mstop.open i::after {
+.mstop.next i::after {
   content: "";
   position: absolute;
   inset: -3px;
@@ -1189,7 +1191,8 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
     aspect-ratio: 5 / 4;
     max-height: 62svh;
   }
-  .sb .pic.s-duel {
+  .sb .pic.s-duel,
+  .sb .pic.s-hammer {
     aspect-ratio: 16 / 9;
   }
   .sbt {
@@ -1253,6 +1256,9 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
 }
 .sbt .say.ref {
   border-color: #a3101c;
+}
+.sbt .say.smi b {
+  color: #a8501a;
 }
 .sbt .say.ref b {
   color: #8f1420;
@@ -1363,4 +1369,337 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
 }
 .cwon .btns {
   justify-content: center;
+}
+
+/* ---------- chapter two ---------- */
+/* n1, n2: appear at that moment of the picture; x1, x2: gone from that moment on */
+.n1,
+.n2 {
+  opacity: 0;
+}
+[data-beat="0"] .n1,
+:is([data-beat="0"], [data-beat="1"]) .n2 {
+  animation: none;
+}
+.pic:not([data-beat="0"]) .n1,
+.pic:not([data-beat="0"], [data-beat="1"]) .n2 {
+  opacity: 1;
+}
+.x1,
+.x2,
+.n1:not(.a-step),
+.n2 {
+  transition: opacity 0.7s;
+}
+.pic:not([data-beat="0"]) .x1,
+.pic:not([data-beat="0"], [data-beat="1"]) .x2 {
+  opacity: 0;
+  animation: none;
+}
+.s-feast .cam,
+.s-minstrel .cam,
+.s-fields .cam,
+.s-parting .cam,
+.s-ride .cam {
+  animation: camIn 14s ease-out both;
+}
+.a-dance {
+  transform-origin: 50% 100%;
+  animation: aDance 0.62s calc(var(--i) * -0.17s) ease-in-out infinite alternate;
+}
+@keyframes aDance {
+  from {
+    transform: rotate(-5deg) translateY(0);
+  }
+  50% {
+    transform: translateY(-4%);
+  }
+  to {
+    transform: rotate(5deg) translateY(0);
+  }
+}
+.a-confetti {
+  animation: aConfetti 5s calc(var(--i) * -0.9s) linear infinite;
+}
+@keyframes aConfetti {
+  from {
+    transform: translateY(-900%) rotate(0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(200%, 1900%) rotate(540deg);
+    opacity: 0;
+  }
+}
+.pic:not([data-beat="0"]) .a-mark2 {
+  animation: aMark 2.4s 0.9s ease-out both;
+}
+.a-sway {
+  transform-origin: 50% 100%;
+  animation: aSway 1.7s ease-in-out infinite alternate;
+}
+@keyframes aSway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+.a-strum {
+  animation: aStrum 0.42s ease-in-out infinite alternate;
+}
+@keyframes aStrum {
+  to {
+    transform: translateY(12px);
+  }
+}
+.a-note {
+  animation: aNote 4.2s calc(var(--i) * -0.84s) ease-out infinite;
+}
+@keyframes aNote {
+  0% {
+    opacity: 0;
+    transform: translate(-60%, 90%) scale(0.6);
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(110%, -190%) rotate(16deg);
+  }
+}
+.pic:not([data-beat="0"]) .a-dream {
+  transform-origin: 66% 50%;
+  animation: aDream 2.8s ease-out both;
+}
+@keyframes aDream {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.a-walk {
+  transform-origin: 50% 100%;
+  animation: aWalk 14s ease-out both;
+}
+@keyframes aWalk {
+  from {
+    transform: translate(-46%, 12%) scale(1.2);
+  }
+}
+.a-work {
+  transform-origin: 50% 100%;
+  animation: aWork 1.5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes aWork {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: rotate(-9deg) translateY(2%);
+  }
+}
+.a-spark {
+  transform-origin: 35% 78%;
+  animation: aSpark 1.5s linear infinite;
+}
+@keyframes aSpark {
+  0%,
+  32% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  36% {
+    opacity: 1;
+  }
+  60%,
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.pic:not([data-beat="0"]) .a-step {
+  animation: aStep 1.2s ease-out both;
+}
+@keyframes aStep {
+  from {
+    opacity: 0;
+    transform: translateX(34%);
+  }
+}
+/* the double strike: the knight leaps, and two pieces break */
+.a-knight {
+  z-index: 2;
+  animation: aKnight 5s 1s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
+}
+@keyframes aKnight {
+  0%,
+  14% {
+    transform: none;
+  }
+  24% {
+    transform: translate(50%, -150%) scale(1.22);
+  }
+  32%,
+  92% {
+    transform: translate(100%, -200%);
+    opacity: 1;
+  }
+  97% {
+    transform: translate(100%, -200%);
+    opacity: 0;
+  }
+  98% {
+    transform: none;
+    opacity: 0;
+  }
+}
+.a-hit1,
+.a-hit2 {
+  animation: aHit1 5s 1s linear infinite both;
+}
+.a-hit2 {
+  animation-name: aHit2;
+}
+@keyframes aHit1 {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  33%,
+  96% {
+    opacity: 0;
+  }
+}
+@keyframes aHit2 {
+  0%,
+  48% {
+    opacity: 1;
+    transform: none;
+  }
+  54% {
+    opacity: 0;
+    transform: scale(1.3) rotate(14deg);
+  }
+  96% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.a-boom1,
+.a-boom2 {
+  z-index: 3;
+  animation: aBoom1 5s 1s ease-out infinite both;
+}
+.a-boom2 {
+  animation-name: aBoom2;
+}
+@keyframes aBoom1 {
+  0%,
+  31% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  34% {
+    opacity: 1;
+  }
+  46%,
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes aBoom2 {
+  0%,
+  47% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  51% {
+    opacity: 1;
+  }
+  64%,
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+.a-hang {
+  transform-origin: 50% 0;
+  animation: aHang 4.5s ease-in-out both;
+}
+@keyframes aHang {
+  0% {
+    transform: rotate(16deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+.a-letgo {
+  animation: aLetgo 3.4s 0.5s ease-in-out both;
+}
+@keyframes aLetgo {
+  from {
+    transform: translateX(-13%);
+  }
+}
+.a-gallop {
+  transform-origin: 50% 90%;
+  animation: aGallop 0.5s ease-in-out infinite alternate;
+}
+@keyframes aGallop {
+  from {
+    transform: translateY(1.5%) rotate(1.6deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(-1.8deg);
+  }
+}
+.a-speed {
+  animation: aSpeed 0.9s linear infinite;
+}
+@keyframes aSpeed {
+  0% {
+    opacity: 0;
+    transform: translateX(-6%);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(8%);
+  }
+}
+.a-trail {
+  animation: aTrail 1.3s calc(var(--i) * -0.13s) linear infinite;
+}
+@keyframes aTrail {
+  from {
+    opacity: 1;
+    transform: translate(-300%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(900%, -200%) scale(0.4);
+  }
+}
+.mval.mhorse {
+  width: 6.4%;
 }

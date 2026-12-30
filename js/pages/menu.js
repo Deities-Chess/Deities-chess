@@ -11,6 +11,9 @@ function pageRender() {
   if (!c.hidden)
     $("#m-cont-d").textContent =
       `${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
+  // the campaign button names the chapter that comes next
+  const n = Math.min(campGet().ch, 1) + 1;
+  $("#campgo-d").textContent = `Chapter ${["One", "Two"][n - 1]}: ${BATTLES[n].t}`;
   const top = udBeaten().pop();
   if (top) $("#m-ai-d").textContent = `The computer · highest Elo beaten: ${top}`;
   lobbyRender();

@@ -102,7 +102,7 @@ function startLocal() {
   goGame();
 }
 function again() {
-  if (S.camp) return campWon() ? go("camp", "?after=1") : startBattle();
+  if (S.camp) return campWon() ? go("camp", "?after=" + S.camp) : startBattle(S.camp);
   if (S.bot) {
     botCfg.elo = botElo(S.bot);
     botCfg.me = opp(S.bot.c);
