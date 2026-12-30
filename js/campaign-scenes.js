@@ -160,7 +160,7 @@ const CA_SCENES = {
     return (
       caLayer(h, "p2") + caLayer(caP("M640 0l-24 90 34 6-52 110 30 4-34 90", "none", "#eaf0ff", 5), "a-bolt") + caLayer(fl, "p3") +
       caBit(500, 380, 360, 130, caE(680, 450, 180, 60, "url(#k-redg)"), "a-flick") +
-      caBit(520, 116, 320, 390, caG(680, 490, 1.08, caAss()), "a-menace") +
+      caBit(520, 80, 320, 420, caG(680, 484, [0.94, 1.08], caAss()), "a-menace") +
       caTorch(330, 300, true) + caTorch(1010, 300, true) +
       caBit(80, 30, 460, 660, caG(300, 740, 1.04, caValBack()), "a-brace") +
       caLayer(`<rect width="1200" height="675" fill="#dfe8ff"/>`, "a-sheet") + caVig()
@@ -234,7 +234,7 @@ const CA_SCENES = {
     for (let i = 0; i < 5; i++) bg += `<rect x="${sq(i) - 4}" y="258" width="124" height="124" fill="${i % 2 ? "#9b6450" : "#efe5d7"}"/>`;
     const pc = (g, x, w, o) => `<text x="${x}" y="358" text-anchor="middle" font-size="106" fill="${w ? "#fffaf2" : "#1d0f0d"}" stroke="${w ? "#2a1512" : "#f3e2d2"}" stroke-width="2.4" style="font-family:'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif">${g}\uFE0E</text>`;
     return (
-      caLayer(bg) + caBit(40, 90, 340, 540, caG(206, 596, 1.45, caAss()), "a-menace") +
+      caLayer(bg) + caBit(40, 60, 340, 580, caG(206, 604, [1.24, 1.45], caAss()), "a-menace") +
       caLayer(caP("M470 432Q640 500 832 432", "none", "#ff5a5a", 6, 'stroke-dasharray="4 14"') + caP("M832 432l-26-2 14 22z", "#ff5a5a"), "a-beam") +
       caBit(sq(1) - 4, 258, 124, 124, pc("♟", sq(1) + 58, false)) + caBit(sq(3) - 4, 258, 124, 124, pc("♞", sq(3) + 58, true), "a-taken") +
       caBit(sq(0) - 4, 258, 124, 124, pc("♜", sq(0) + 58, false), "a-pierce") + caVig()
@@ -253,7 +253,7 @@ const CA_SCENES = {
       caLayer(`<rect width="1200" height="675" fill="#1c0f22"/>` + caBrush(r, 80, -40, 0, 1150, 660, ["#4a2040", "#0a0510"], 0.16, 300) + caP(rays, "#e6b22e", "", 0, 'opacity=".12"')) +
       caSmoke(300, 640, 1.6, 0, 7) + caSmoke(900, 640, 1.6, 1.4, 7) +
       caBit(240, 0, 720, 660, caE(600, 330, 350, 320, "url(#k-glow)", 0.6), "a-flick") +
-      caBit(420, 74, 360, 520, `<rect x="434" y="88" width="332" height="486" rx="22" fill="url(#k-paper)" stroke="#33191a" stroke-width="5"/><rect x="450" y="104" width="300" height="454" rx="12" fill="#2a1626" stroke="url(#k-gold)" stroke-width="5"/>` + caE(600, 330, 150, 180, "url(#k-redg)", 0.7) + `<svg x="470" y="140" width="260" height="325" viewBox="0 0 80 100">${FIG.assassin}</svg>` + `<text x="600" y="526" text-anchor="middle" font-size="31" font-weight="700" fill="#ffd98a" style="font-family:Cinzel,Georgia,serif">The Assassin</text>` + [[462, 116], [738, 116], [462, 546], [738, 546]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="url(#k-gold)"/>`).join(""), "a-card") + caMotes(14, "#ffd98a", 21) + caVig()
+      caBit(420, 74, 360, 520, `<rect x="434" y="88" width="332" height="486" rx="22" fill="url(#k-paper)" stroke="#33191a" stroke-width="5"/><rect x="450" y="104" width="300" height="454" rx="12" fill="#2a1626" stroke="url(#k-gold)" stroke-width="5"/>` + caE(600, 330, 150, 180, "url(#k-redg)", 0.7) + caG(600, 480, [0.86, 0.98], caAss()) + `<text x="600" y="526" text-anchor="middle" font-size="31" font-weight="700" fill="#ffd98a" style="font-family:Cinzel,Georgia,serif">The Assassin</text>` + [[462, 116], [738, 116], [462, 546], [738, 546]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="url(#k-gold)"/>`).join(""), "a-card") + caMotes(14, "#ffd98a", 21) + caVig()
     );
   },
 };

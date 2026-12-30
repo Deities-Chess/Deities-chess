@@ -44,7 +44,7 @@ const CH1 = [
   {
     s: "award",
     a: "A golden card with the figure of the Assassin.",
-    t: "<h3>The Assassin is yours</h3><p>Checkmate. The Assassin sinks to his knees and scatters like smoke, and his art passes to the one who bested him.</p><p>Once in a battle, one of your rooks may pass through a piece and strike behind it.</p>",
+    t: "<h3>The Assassin is yours</h3><p>Checkmate. The Assassin comes apart like smoke, and his art passes to the one who bested him.</p><p>Once in a battle, one of your rooks may pass through a piece and strike behind it.</p>",
     fx: [[200, "recharge"]],
     after: true,
   },
