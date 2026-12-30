@@ -5,7 +5,8 @@
 // computer opponent and online play carry on. Any input wakes it. (The desktop app never reports its window
 // as hidden, so losing the focus is what tells a minimised window apart.)
 const REST = (() => {
-  const IDLE = 60000;
+  // a move in a boss fight can take a while, and the boss should not freeze in the middle of it
+  const IDLE = () => (document.body.classList.contains("bossfight") ? 240000 : 60000);
   const held = new Set();
   let seen = performance.now(),
     timer = 0,
@@ -31,7 +32,7 @@ const REST = (() => {
     if (R.wake) R.wake();
   }
   function check() {
-    const left = IDLE - (performance.now() - seen);
+    const left = IDLE() - (performance.now() - seen);
     if (left <= 0) {
       timer = 0;
       rest();
@@ -40,7 +41,7 @@ const REST = (() => {
   function stir() {
     if (away) return;
     seen = performance.now();
-    if (!timer) timer = setTimeout(check, IDLE);
+    if (!timer) timer = setTimeout(check, IDLE());
     wake();
   }
   for (const e of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"])

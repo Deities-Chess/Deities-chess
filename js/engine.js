@@ -342,7 +342,8 @@ function apply(S0, m, promo) {
       if (has(S, c, "martyr") && !pw.martyr) info.disarmed = { c, sq: m.to };
     }
     if (m.type === "assassin" && !(S.endless && S.endless[c])) pw.assassin = true; // endless: the campaign's Assassin
-    if (m.type === "horse") {
+    // endless: the campaign's Horse Smith strikes twice with every knight, again and again
+    if (m.type === "horse" && !(S.endless && S.endless[c])) {
       pw.horse.ch = 0;
       pw.horse.kid = p.id;
     }

@@ -354,6 +354,24 @@ const ASL = {
   loss: ["Bested... by a child of the crown...", "The shadows... are yours now..."],
   draw: ["You live. For tonight."],
 };
+// the Horse Smith's lines, in the second battle
+const HSL = {
+  start: ["A crown does not make a rider. Show me.", "Mind the sparks, princess.", "Lose a piece, but keep your head."],
+  take: ["Your {p} was poorly forged.", "One blow, one {p}.", "That {p} had a crack in it."],
+  takeBig: ["Your {p}! Even good steel breaks.", "There goes your {p}. Breathe. Think."],
+  check: ["Your king stands too close to the fire.", "Check. Do not flinch.", "Hot iron, little king."],
+  power: { horse: "Two blows from one hammer!" },
+  lose: ["My {p}. A clean strike, I will give you that.", "Hm. You hit harder than you look."],
+  loseSmall: ["A {p}? I have a whole box of nails.", "Take it. I shall forge another."],
+  wake: ["You have woken my hammer, princess.", "One horse falls. The other remembers."],
+  gotCheck: ["Check? My king has seen worse storms.", "Good. Strike while it is hot."],
+  theirPower: ["That blade belonged to a killer. Be careful with it."],
+  sac: "You gave a knight away? My horses would not like that.",
+  quiet: ["Patience. Iron bends when it is ready.", "The horse is watching you.", "Hm.", "My fire has all night."],
+  win: ["Go home, princess. The road would break you.", "Not yet a rider. Come back when you are."],
+  loss: ["Ha! You lost pieces and kept your head. The horse is yours to ride.", "Well struck. I have nothing more to teach you tonight."],
+  draw: ["Neither of us broke. Again, some other night."],
+};
 let udN = 0,
   udQuiet = 0,
   udHide = 0;
@@ -363,7 +381,7 @@ function udLine(f) {
     mine = f.c === me,
     pn = (t) => VPN[t] || "piece";
   const big = (f.victims || []).reduce((a, v) => (VVAL[v.t] > VVAL[a] ? v.t : a), "p");
-  const L = { jester: JSL, assassin: ASL }[S.bot.who] || UDL;
+  const L = { jester: JSL, assassin: ASL, smith: HSL }[S.bot.who] || UDL;
   const r = (a) => a[Math.floor(Math.random() * a.length)].replace("{p}", pn(big));
   if (f.k === "start" || f.k === "chaos") return r(L.start);
   if (f.over || f.k === "end") {
@@ -383,6 +401,7 @@ function udLine(f) {
     return null;
   }
   if (f.vsac) return L.sac;
+  if (f.hsact && f.hsact.c === me && L.wake) return r(L.wake);
   if (f.check) return r(L.gotCheck);
   if (["assassin", "cupid", "horse", "joker", "jstep", "escort", "claim", "intercept", "ghost"].includes(f.k))
     return r(L.theirPower);
@@ -397,9 +416,10 @@ function udSay(text) {
     el.id = "udsay";
     el.className = "udsay";
     el.setAttribute("role", "status");
-    document.body.appendChild(el);
+    // a boss of the campaign speaks from his place behind the board
+    ((S.camp && document.querySelector("#boss") && $(".game")) || document.body).appendChild(el);
   }
-  const fig = { jester: "joker", assassin: "assassin" }[S.bot && S.bot.who];
+  const fig = { jester: "joker", assassin: "assassin", smith: "horse" }[S.bot && S.bot.who];
   el.innerHTML = `<span class="udsi${fig ? " jst" : ""}">${fig ? figSvg(fig) : typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>${BotName()}</small>${hx(text)}</span>`;
   el.classList.remove("on");
   void el.offsetWidth;
