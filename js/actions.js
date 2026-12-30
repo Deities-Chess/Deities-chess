@@ -57,8 +57,9 @@ setInterval(() => {
   if (!S || !S.clock) return;
   document.querySelectorAll(".clk").forEach((e) => {
     const c = e.dataset.c,
-      l = clkLeft(c);
-    e.textContent = fmtClk(l);
+      l = clkLeft(c),
+      t = fmtClk(l);
+    if (e.textContent !== t) e.textContent = t; // writing the same time again would still redraw it
     e.classList.toggle("low", l < 20000);
     e.classList.toggle("out", l <= 0);
   });

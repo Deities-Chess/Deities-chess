@@ -229,38 +229,54 @@
 }
 /* glass cards over animated backgrounds */
 :root[data-fx] {
-  --glass: color-mix(in srgb, var(--card) 80%, transparent);
-}
-:root[data-fx] .pl,
-:root[data-fx] .log,
-:root[data-fx] .hcard,
-:root[data-fx] .mbtn {
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* no backdrop blur here: over a moving background it has to be worked out again for every frame */
+  --glass: color-mix(in srgb, var(--card) 88%, transparent);
 }
 /* board accents */
+/* The glow is a layer of its own that fades in and out. Animating the shadow itself repaints the board every frame. */
 @keyframes thGlow {
   0%,
   100% {
-    box-shadow:
-      0 0 0 1.5px var(--trim),
-      0 0 34px -10px var(--g1),
-      var(--sh-lg);
+    opacity: 0;
   }
   50% {
-    box-shadow:
-      0 0 0 1.5px var(--trim),
-      0 0 60px -6px var(--g1),
-      var(--sh-lg);
+    opacity: 1;
   }
+}
+:root[data-skin="assassin"] .board,
+:root[data-skin="forge"] .board,
+:root[data-skin="martyr"] .board,
+:root[data-skin="cupid"] .board,
+:root[data-skin="joker"] .board,
+:root[data-fx="porphyry"] .board {
+  position: relative;
+  box-shadow:
+    0 0 0 1.5px var(--trim),
+    0 0 34px -10px var(--g1),
+    var(--sh-lg);
+}
+:root[data-skin="assassin"] .board::after,
+:root[data-skin="forge"] .board::after,
+:root[data-skin="martyr"] .board::after,
+:root[data-skin="cupid"] .board::after,
+:root[data-skin="joker"] .board::after,
+:root[data-fx="porphyry"] .board::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 60px -6px var(--g1);
+  opacity: 0;
+  animation: thGlow var(--gt, 5s) ease-in-out infinite;
 }
 :root[data-skin="assassin"] .board {
   --g1: #ff2a4688;
-  animation: thGlow 5s ease-in-out infinite;
+  --gt: 5s;
 }
 :root[data-skin="forge"] .board {
   --g1: #ff8a2acc;
-  animation: thGlow 2.6s ease-in-out infinite;
+  --gt: 2.6s;
   border-style: solid;
   background:
     radial-gradient(circle, #e7a565 0 1.7px, #7a4a22 2.1px, transparent 2.6px) -10.5px -10.5px/28px 28px,
@@ -268,7 +284,7 @@
 }
 :root[data-skin="martyr"] .board {
   --g1: #ffd76a;
-  animation: thGlow 6s ease-in-out infinite;
+  --gt: 6s;
 }
 :root[data-skin="escort"] .board {
   box-shadow:
@@ -280,25 +296,20 @@
 }
 :root[data-skin="cupid"] .board {
   --g1: #ff5f95aa;
-  animation: thGlow 3.2s ease-in-out infinite;
+  --gt: 3.2s;
 }
-@keyframes jkRing {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 2px #7dffb0,
-      0 0 40px -10px #7dffb0aa,
-      var(--sh-lg);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #b277ff,
-      0 0 40px -10px #b277ffaa,
-      var(--sh-lg);
-  }
-}
+/* green, with a violet ring and glow fading in over it */
 :root[data-skin="joker"] .board {
-  animation: jkRing 4s ease-in-out infinite;
+  --gt: 4s;
+  box-shadow:
+    0 0 0 2px #7dffb0,
+    0 0 40px -10px #7dffb0aa,
+    var(--sh-lg);
+}
+:root[data-skin="joker"] .board::after {
+  box-shadow:
+    0 0 0 2px #b277ff,
+    0 0 40px -10px #b277ff;
 }
 @keyframes ascRing {
   0% {
@@ -333,7 +344,7 @@
   }
 }
 :root[data-skin="ascended"] .board {
-  animation: ascRing 9s linear infinite;
+  animation: ascRing 9s steps(24) infinite; /* per colour: about 10 changes a second */
 }
 :root[data-skin="ascended"] .pc.w {
   text-shadow:
@@ -454,7 +465,7 @@
 }
 :root[data-fx="porphyry"] .board {
   --g1: #e0a81c66;
-  animation: thGlow 7.5s ease-in-out infinite;
+  --gt: 7.5s;
 }
 /* theme picker */
 .skh {
@@ -654,6 +665,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-fx] .board,
+  :root[data-fx] .board::after,
   :root[data-fx] header.band::after,
   #ascov * {
     animation: none !important;

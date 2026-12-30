@@ -1,4 +1,72 @@
 // Deities Chess · Themes and animated backgrounds
+// ---- Resting: nothing decorative moves while nobody is looking ----
+// The game rests when its window is not the active one, or after a minute without a touch, click or key.
+// The background glides to a stop and endless decorative animations pause; moves, sounds, the clock, the
+// computer opponent and online play carry on. Any input wakes it. (The desktop app never reports its window
+// as hidden, so losing the focus is what tells a minimised window apart.)
+const REST = (() => {
+  const IDLE = 60000;
+  const held = new Set();
+  let seen = performance.now(),
+    timer = 0,
+    away = false;
+  const R = { on: false, wake: null, stir };
+  // Rate 0 rather than pause(): a paused CSS animation would stop following animation-play-state in the styles
+  function hold(a) {
+    const t = a.effect && a.effect.getTiming();
+    if (!t || t.iterations !== Infinity || held.has(a)) return;
+    held.add(a);
+    a.updatePlaybackRate(0);
+  }
+  function rest() {
+    if (R.on) return;
+    R.on = true;
+    if (document.getAnimations) document.getAnimations().forEach(hold);
+  }
+  function wake() {
+    if (!R.on) return;
+    R.on = false;
+    held.forEach((a) => a.updatePlaybackRate(1));
+    held.clear();
+    if (R.wake) R.wake();
+  }
+  function check() {
+    const left = IDLE - (performance.now() - seen);
+    if (left <= 0) {
+      timer = 0;
+      rest();
+    } else timer = setTimeout(check, left);
+  }
+  function stir() {
+    if (away) return;
+    seen = performance.now();
+    if (!timer) timer = setTimeout(check, IDLE);
+    wake();
+  }
+  for (const e of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"])
+    addEventListener(
+      e,
+      () => {
+        away = false;
+        stir();
+      },
+      { passive: true, capture: true },
+    );
+  addEventListener("blur", () => {
+    away = true;
+    rest();
+  });
+  addEventListener("focus", () => {
+    away = false;
+    stir();
+  });
+  // decorations that appear while the game rests (the board is drawn anew after a move) start at rest
+  document.addEventListener("animationstart", (e) => {
+    if (R.on && e.target.getAnimations) e.target.getAnimations({ subtree: true }).forEach(hold);
+  });
+  stir();
+  return R;
+})();
 // ---- Animated theme backgrounds ----
 const BG = (() => {
   const cv = document.createElement("canvas");
@@ -14,7 +82,8 @@ const BG = (() => {
     last = 0,
     nextDraw = 0,
     T = 0,
-    run = false;
+    wait = 0,
+    ease = 1;
   const R = (a, b) => a + Math.random() * (b - a),
     PI2 = Math.PI * 2,
     cl = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -474,6 +543,8 @@ const BG = (() => {
           nova: 0,
           nextG: R(0.8, 2.4),
           chk: 0,
+          slow: null,
+          slowT: 0,
         };
       },
       burst(s) {
@@ -514,33 +585,50 @@ const BG = (() => {
           cx = s.cx,
           cy = s.cy,
           rays = s.rays.width;
-        X.fillStyle = s.base;
-        X.fillRect(0, 0, W, H);
-        // velvet glows of porphyry and candle gold, drifting like silk
-        X.globalCompositeOperation = d ? "lighter" : "source-over";
-        for (const b of s.blobs) {
-          const x =
-            W * (b.x + Math.sin(T * b.f + b.o) * b.ax + Math.sin(T * b.f * 0.6 + b.o * 1.7) * b.ax * 0.4);
-          const y =
-            H * (b.y + Math.cos(T * b.f * 0.83 + b.o) * b.ay + Math.cos(T * b.f * 0.5 + b.o) * b.ay * 0.4);
-          const r = M * b.r * (1 + 0.05 * Math.sin(T * b.f * 0.7 + b.o));
-          X.globalAlpha = cl(b.a * (1 + b.ba * Math.sin(T * b.f * 1.25 + b.o * 2)), 0, 1);
-          X.drawImage(b.spr, x - r, y - r, r * 2, r * 2);
+        // The velvet glows and the sunburst are soft and creep along, but cover the screen several times over:
+        // they are painted small, 10 times a second, and that picture is reused for the frames in between.
+        s.slowT -= dt;
+        if (!s.slow || s.slowT <= 0) {
+          s.slowT = 0.1;
+          if (!s.slow) {
+            s.slow = document.createElement("canvas");
+            s.slow.width = Math.ceil(W / 2);
+            s.slow.height = Math.ceil(H / 2);
+          }
+          const G = s.slow.getContext("2d");
+          G.setTransform(s.slow.width / W, 0, 0, s.slow.height / H, 0, 0);
+          G.fillStyle = s.base;
+          G.fillRect(0, 0, W, H);
+          // velvet glows of porphyry and candle gold, drifting like silk
+          G.globalCompositeOperation = d ? "lighter" : "source-over";
+          for (const b of s.blobs) {
+            const x =
+              W * (b.x + Math.sin(T * b.f + b.o) * b.ax + Math.sin(T * b.f * 0.6 + b.o * 1.7) * b.ax * 0.4);
+            const y =
+              H * (b.y + Math.cos(T * b.f * 0.83 + b.o) * b.ay + Math.cos(T * b.f * 0.5 + b.o) * b.ay * 0.4);
+            const r = M * b.r * (1 + 0.05 * Math.sin(T * b.f * 0.7 + b.o));
+            G.globalAlpha = cl(b.a * (1 + b.ba * Math.sin(T * b.f * 1.25 + b.o * 2)), 0, 1);
+            G.drawImage(b.spr, x - r, y - r, r * 2, r * 2);
+          }
+          G.globalAlpha = 1;
+          // slowly turning sunburst
+          G.save();
+          G.translate(cx, cy);
+          G.rotate(T * 0.012);
+          G.globalAlpha = s.raysA * (0.82 + 0.18 * Math.sin(T * 0.42 + 1));
+          G.drawImage(s.rays, -rays / 2, -rays / 2, rays, rays);
+          G.restore();
+          G.globalAlpha = 1;
+          G.globalCompositeOperation = "source-over";
         }
-        X.globalAlpha = 1;
+        X.globalCompositeOperation = "source-over";
+        X.drawImage(s.slow, 0, 0, W, H);
+        X.globalCompositeOperation = d ? "lighter" : "source-over";
         // coronation glow on theme switch, game end or unlock
         if (s.nova > 0) {
           s.nova = Math.max(0, s.nova - dt * 0.9);
           glow(cx, cy, M * 0.4, "#ffd98a", s.nova * (d ? 0.36 : 0.28));
         }
-        // slowly turning sunburst
-        X.save();
-        X.translate(cx, cy);
-        X.rotate(T * 0.012);
-        X.globalAlpha = s.raysA * (0.82 + 0.18 * Math.sin(T * 0.42 + 1));
-        X.drawImage(s.rays, -rays / 2, -rays / 2, rays, rays);
-        X.restore();
-        X.globalAlpha = 1;
         // laurel wreath emblem, pre-rendered and turned as one sprite
         X.globalCompositeOperation = "source-over";
         X.save();
@@ -1876,6 +1964,7 @@ const BG = (() => {
     story: { c: "#ffb04a", c2: "#ff4a1a", dark: 0.55 },
   };
   const cs = { k: null, t: 0, next: 6, m: null, sp: [] };
+  const shade = { k: null, w: 0, h: 0, c: null };
   function cinema(k, dt) {
     const C = CINE[k];
     if (!C) return;
@@ -2090,39 +2179,64 @@ const BG = (() => {
       X.globalCompositeOperation = "source-over";
     }
     // vignette and letterbox shading: the screen feels like a film
-    const v = X.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, big * 0.75);
-    v.addColorStop(0, "rgba(0,0,0,0)");
-    v.addColorStop(1, `rgba(0,0,0,${C.dark})`);
-    X.fillStyle = v;
-    X.fillRect(0, 0, W, H);
-    const lb = X.createLinearGradient(0, 0, 0, H);
-    lb.addColorStop(0, `rgba(0,0,0,${C.dark * 0.6})`);
-    lb.addColorStop(0.09, "rgba(0,0,0,0)");
-    lb.addColorStop(0.91, "rgba(0,0,0,0)");
-    lb.addColorStop(1, `rgba(0,0,0,${C.dark * 0.6})`);
-    X.fillStyle = lb;
-    X.fillRect(0, 0, W, H);
+    // (it never changes, so it is painted once per theme and window size)
+    if (shade.k !== k || shade.w !== cv.width || shade.h !== cv.height) {
+      Object.assign(shade, { k, w: cv.width, h: cv.height, c: document.createElement("canvas") });
+      shade.c.width = cv.width;
+      shade.c.height = cv.height;
+      const G = shade.c.getContext("2d");
+      G.scale(cv.width / W, cv.height / H);
+      const v = G.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, big * 0.75);
+      v.addColorStop(0, "rgba(0,0,0,0)");
+      v.addColorStop(1, `rgba(0,0,0,${C.dark})`);
+      G.fillStyle = v;
+      G.fillRect(0, 0, W, H);
+      const lb = G.createLinearGradient(0, 0, 0, H);
+      lb.addColorStop(0, `rgba(0,0,0,${C.dark * 0.6})`);
+      lb.addColorStop(0.09, "rgba(0,0,0,0)");
+      lb.addColorStop(0.91, "rgba(0,0,0,0)");
+      lb.addColorStop(1, `rgba(0,0,0,${C.dark * 0.6})`);
+      G.fillStyle = lb;
+      G.fillRect(0, 0, W, H);
+    }
+    X.drawImage(shade.c, 0, 0, W, H);
     X.restore();
   }
+  // Drawing a full screen is the most expensive thing the game does, so it happens 30 times a second at most
+  // (a theme can set its own fps), the browser is not woken in between, and it stops while the game rests.
   function frame(now) {
     raf = 0;
-    if (!th || document.hidden) {
-      run = false;
-      return;
-    }
-    if (now >= nextDraw) {
-      const fps = TH[th].fps || 60;
-      nextDraw = now + 1000 / fps - 2;
-      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    if (!th || document.hidden) return;
+    const gap = 1000 / (TH[th].fps || 30);
+    if (now >= nextDraw - 4) {
+      nextDraw = Math.max(nextDraw + gap, now + gap / 2);
+      const real = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
+      // slow down to a standstill, and back up to speed, instead of stopping dead
+      ease = cl(ease + (REST.on ? -real : real * 2), 0, 1);
+      const dt = real * ease;
       T += dt;
       try {
         TH[th].draw(st, dt);
         cinema(th, dt);
       } catch (e) {}
+      if (REST.on && !ease) return;
     }
-    if (!RM) raf = requestAnimationFrame(frame);
-    else run = false;
+    next();
+  }
+  function next() {
+    wait = setTimeout(
+      () => {
+        wait = 0;
+        raf = requestAnimationFrame(frame);
+      },
+      Math.max(0, nextDraw - performance.now() - 6),
+    );
+  }
+  function halt() {
+    if (raf) cancelAnimationFrame(raf);
+    clearTimeout(wait);
+    raf = wait = 0;
   }
   function go() {
     if (!th) return;
@@ -2134,17 +2248,17 @@ const BG = (() => {
       } catch (e) {}
       return;
     }
-    if (!raf) {
+    if (!raf && !wait) {
       last = performance.now();
       nextDraw = 0;
       raf = requestAnimationFrame(frame);
     }
-    run = true;
   }
+  REST.wake = go;
   addEventListener("resize", () => {
     if (th) {
       size();
-      if (RM) go();
+      go(); // resizing clears the canvas: draw it again even while the game rests
     }
   });
   document.addEventListener("visibilitychange", () => {
@@ -2159,12 +2273,12 @@ const BG = (() => {
         go();
       } else {
         delete document.documentElement.dataset.fx;
-        if (raf) cancelAnimationFrame(raf);
-        raf = 0;
+        halt();
       }
     },
     burst() {
-      if (th && st && !RM)
+      REST.stir();
+      if (th && st && !RM && !REST.on)
         try {
           TH[th].burst(st);
         } catch (e) {}
