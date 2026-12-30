@@ -581,7 +581,9 @@ async function botThink() {
       const T = cd.claim ? simClaim(S, c, cd.claim.d, cd.claim.re) : apply(S, cd.m, cd.pr).S;
       const v = await botVal(T, c, w);
       if (gen0 !== botGen) return null;
-      const nv = v + gauss() * sd + (cd.tag === "best" ? 25 : 0);
+      // the campaign's Assassin has no limit on his power, so he likes to use it
+      const keen = cd.m && cd.m.type === "assassin" && S.endless && S.endless[c] ? 120 : 0;
+      const nv = v + gauss() * sd + (cd.tag === "best" ? 25 : 0) + keen;
       if (window.BOT_DEBUG)
         console.log(
           "cand",

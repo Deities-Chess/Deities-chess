@@ -32,7 +32,7 @@ function gameRecord() {
     me: viewer() || null,
     lvl: S.bot ? S.bot.lvl : null,
     elo: S.bot ? botElo(S.bot) : null,
-    who: S.bot && S.bot.who === "jester" ? "jester" : null,
+    who: S.bot && S.bot.who !== "ud" ? S.bot.who || null : null,
     modes: S.modes && (S.modes.trap || S.modes.ghost) ? { ...S.modes } : null,
     chaos: !!S.chaos,
     undone: !!S.undone,
@@ -87,7 +87,7 @@ function drawPast() {
   const mode = (g) =>
     (g.mode === "bot"
       ? g.elo
-        ? `vs ${g.who === "jester" ? "the Jester" : "Reficul"} · ${g.elo} Elo`
+        ? `vs ${foeName(g.who)} · ${g.elo} Elo`
         : `vs Reficul · level ${g.lvl}`
       : g.mode === "online"
         ? "Online"
@@ -257,7 +257,7 @@ function drawReview() {
     const mine = C.filter((x, i) => x && P[i].c === c && x.k !== "claim"),
       acc = mine.length ? mine.reduce((a, x) => a + x.acc, 0) / mine.length : null;
     const cnt = (k) => C.filter((x, i) => x && P[i].c === c && x.k === k).length;
-    return `<div class="rvc"><h3><span class="sw ${c}"></span>${CN[c]}${R.g.mode === "bot" ? (R.g.me === c ? " · you" : ` · ${R.g.who === "jester" ? "the Jester" : "Reficul"}${R.g.elo ? " " + R.g.elo : ""}`) : R.g.me === c ? " · you" : ""}</h3>
+    return `<div class="rvc"><h3><span class="sw ${c}"></span>${CN[c]}${R.g.mode === "bot" ? (R.g.me === c ? " · you" : ` · ${foeName(R.g.who)}${R.g.elo ? " " + R.g.elo : ""}`) : R.g.me === c ? " · you" : ""}</h3>
       <div class="acc"><b>${acc == null ? "–" : acc.toFixed(1)}</b><span>accuracy</span></div>
       <ul>${ORDK.concat("claim")
         .map((k) => {

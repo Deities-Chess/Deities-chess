@@ -47,12 +47,8 @@ function vWho(R, c, cap) {
   if (c === me) return cap ? "You" : "you";
   return R.g.mode === "bot"
     ? cap
-      ? R.g.who === "jester"
-        ? "The Jester"
-        : "Reficul"
-      : R.g.who === "jester"
-        ? "the Jester"
-        : "Reficul"
+      ? foeName(R.g.who).replace(/^the /, "The ")
+      : foeName(R.g.who)
     : cap
       ? "Your opponent"
       : "your opponent";
@@ -160,7 +156,7 @@ function valerieSays(R, i, C) {
         parts.push(
           /White wins|Black wins/.test(res) &&
             new RegExp((me === "w" ? "White" : "Black") + " wins").test(res)
-            ? `You beat ${R.g.who === "jester" ? "the Jester" : "Reficul"}! Well played.`
+            ? `You beat ${foeName(R.g.who)}! Well played.`
             : /draw|Draw|Stalemate/.test(res)
               ? "A draw against the Deity himself. That is no small thing."
               : "He won this time, but I saw where you can beat him. Step through the moves with me.",
@@ -336,6 +332,28 @@ const JSL = {
   loss: ["Wha-? Not funny. Not funny at all!", "You... beat the Jester? I'll get you next show!"],
   draw: ["A draw! Nobody laughs. How boring."],
 };
+// the Assassin's lines, in the first battle of the campaign
+const ASL = {
+  start: ["Your father never saw me either.", "Put the crown down, little princess.", "You should have run."],
+  take: ["Your {p} never heard me coming.", "One {p} less between us.", "Silence, {p}."],
+  takeBig: ["Your {p}. Quick and clean.", "Without your {p}, who will protect you?"],
+  check: ["I can hear your king's heartbeat.", "There is nowhere to hide.", "Check. Closer now."],
+  power: {
+    assassin: "No wall can stop me.",
+    escort: "The king moves in my shadow.",
+    ghost: "The king fades from sight.",
+    claim: "Another blade in the dark.",
+  },
+  lose: ["My {p}! You have your father's hands.", "Hm. You are quicker than he was."],
+  loseSmall: ["A {p} is nothing to me.", "Take it. I need only one blade."],
+  gotCheck: ["You dare come this close?", "Careful, princess."],
+  theirPower: ["Where did you learn that?"],
+  sac: "You give your own away? Cold. I like it.",
+  quiet: ["...", "The storm covers every footstep.", "Look behind you.", "Tick. Tock."],
+  win: ["Sleep now, princess.", "The line of Hadevlnyia ends here."],
+  loss: ["Bested... by a child of the crown...", "The shadows... are yours now..."],
+  draw: ["You live. For tonight."],
+};
 let udN = 0,
   udQuiet = 0,
   udHide = 0;
@@ -345,7 +363,7 @@ function udLine(f) {
     mine = f.c === me,
     pn = (t) => VPN[t] || "piece";
   const big = (f.victims || []).reduce((a, v) => (VVAL[v.t] > VVAL[a] ? v.t : a), "p");
-  const L = S.bot.who === "jester" ? JSL : UDL;
+  const L = { jester: JSL, assassin: ASL }[S.bot.who] || UDL;
   const r = (a) => a[Math.floor(Math.random() * a.length)].replace("{p}", pn(big));
   if (f.k === "start" || f.k === "chaos") return r(L.start);
   if (f.over || f.k === "end") {
@@ -381,7 +399,8 @@ function udSay(text) {
     el.setAttribute("role", "status");
     document.body.appendChild(el);
   }
-  el.innerHTML = `<span class="udsi${S.bot && S.bot.who === "jester" ? " jst" : ""}">${S.bot && S.bot.who === "jester" ? figSvg("joker") : typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>${BotName()}</small>${hx(text)}</span>`;
+  const fig = { jester: "joker", assassin: "assassin" }[S.bot && S.bot.who];
+  el.innerHTML = `<span class="udsi${fig ? " jst" : ""}">${fig ? figSvg(fig) : typeof UDSVG !== "undefined" ? UDSVG : ""}</span><span class="udst"><small>${BotName()}</small>${hx(text)}</span>`;
   el.classList.remove("on");
   void el.offsetWidth;
   el.classList.add("on");

@@ -1,11 +1,15 @@
 // Deities Chess · Drawing the game
 /* ---------- render ---------- */
-const botName = () => (S.bot && S.bot.who === "jester" ? "the Jester" : "Reficul");
-const BotName = () => (S.bot && S.bot.who === "jester" ? "The Jester" : "Reficul");
+const FOES = { ud: "Reficul", jester: "the Jester", assassin: "the Assassin" };
+const foeName = (who) => FOES[who] || FOES.ud;
+const botName = () => foeName(S.bot && S.bot.who);
+const BotName = () => botName().replace(/^the /, "The ");
 function statusLine(c) {
   const pw = S.pw[c];
   return {
-    assassin: pw.assassin ? "Spent" : '<span class="ok">Ready</span>',
+    assassin: pw.assassin
+      ? "Spent"
+      : `<span class="ok">${S.endless && S.endless[c] ? "Without limit" : "Ready"}</span>`,
     horse: !pw.horse.act
       ? "Asleep until a knight falls"
       : pw.horse.ch > 0
@@ -199,7 +203,13 @@ function panelHTML() {
     sub = `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
   } else if (S.phase === "over") {
     head = S.result;
-    sub = net ? "Start a new game to play again." : "Start a new game or undo to explore.";
+    sub = net
+      ? "Start a new game to play again."
+      : S.camp
+        ? campWon()
+          ? "The Assassin has fallen."
+          : "Only checkmate avenges the king."
+        : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
     head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
     sub =
@@ -260,13 +270,13 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.bot ? "Rematch" : "Play again"}</button>`
+      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : "Face him again") : S.bot ? "Rematch" : "Play again"}</button>`
       : "",
     net || S.phase === "draft"
       ? ""
       : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
     live
-      ? `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button><button class="btn dng" id="resign">Resign</button>`
+      ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",
     net ? '<button class="btn" id="new">New game</button>' : "",
   ].join("");
@@ -346,6 +356,9 @@ function render() {
   } catch (e) {}
   try {
     udRecord();
+  } catch (e) {}
+  try {
+    campHook();
   } catch (e) {}
   try {
     if (

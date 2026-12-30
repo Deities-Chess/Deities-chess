@@ -10,7 +10,7 @@ function pageRender() {
   c.hidden = !resumable();
   if (!c.hidden)
     $("#m-cont-d").textContent =
-      `${S.bot ? `against ${S.bot.who === "jester" ? "the Jester" : "Reficul"}` : "on this device"} · move ${S.moveNo}`;
+      `${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
   const top = udBeaten().pop();
   if (top) $("#m-ai-d").textContent = `The computer · highest Elo beaten: ${top}`;
   lobbyRender();

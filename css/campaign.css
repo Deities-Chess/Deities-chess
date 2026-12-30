@@ -1,0 +1,1095 @@
+/* Deities Chess · The campaign: the map, the storybook and its moving pictures */
+
+/* ---------- the moving pictures ---------- */
+.pic {
+  position: relative;
+  overflow: hidden;
+  background: #120a14;
+  isolation: isolate;
+}
+.pic .cam {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  translate: -50% 0;
+  transform-origin: 50% 50%;
+}
+.pic .ly,
+.pic .bit {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.pic .ly {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pic .bit {
+  overflow: hidden;
+}
+/* paper grain over everything, so flat colours look painted */
+.pic .grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* slow camera moves, one per picture; they run once */
+.s-kingdom .cam {
+  animation: camIn 14s cubic-bezier(0.3, 0, 0.4, 1) both;
+  transform-origin: 68% 46%;
+}
+.s-treaty .cam {
+  animation: camIn 14s cubic-bezier(0.3, 0, 0.4, 1) both;
+  transform-origin: 50% 74%;
+}
+.s-storm .cam {
+  animation: camStorm 9s cubic-bezier(0.5, 0, 0.3, 1) both;
+  transform-origin: 50.5% 30%;
+}
+.s-strike .cam {
+  animation: camShake 0.5s 0.62s linear both;
+}
+.s-face .cam {
+  animation: camLow 7s cubic-bezier(0.2, 0, 0.2, 1) both;
+}
+.s-grief .cam,
+.s-dawn .cam {
+  animation: camIn 16s cubic-bezier(0.3, 0, 0.4, 1) both;
+  transform-origin: 36% 78%;
+}
+@keyframes camIn {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes camStorm {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.75);
+  }
+}
+@keyframes camLow {
+  from {
+    transform: scale(1.12) translateY(3%);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+@keyframes camShake {
+  0%,
+  100% {
+    transform: scale(1.02);
+  }
+  15% {
+    transform: scale(1.04) translate(-1.6%, 1.2%);
+  }
+  35% {
+    transform: scale(1.04) translate(1.4%, -1%);
+  }
+  55% {
+    transform: scale(1.03) translate(-0.9%, -0.6%);
+  }
+  78% {
+    transform: scale(1.02) translate(0.5%, 0.4%);
+  }
+}
+
+/* small movements that repeat until the picture rests */
+.a-drift {
+  animation: aDrift 26s calc(var(--i, 0) * -9s) ease-in-out infinite alternate;
+}
+@keyframes aDrift {
+  from {
+    transform: translateX(-14%);
+  }
+  to {
+    transform: translateX(26%);
+  }
+}
+.a-roll {
+  animation: aRoll 11s ease-out both;
+}
+@keyframes aRoll {
+  from {
+    transform: translateX(calc(60% + var(--i, 0) * 12%));
+  }
+}
+.a-smoke {
+  animation: aSmoke 7s calc(var(--i) * (-7s / var(--n)) + var(--d, 0s)) linear infinite backwards;
+}
+@keyframes aSmoke {
+  0% {
+    transform: translate(0, 14%) scale(0.35);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(70%, -260%) scale(2);
+    opacity: 0;
+  }
+}
+.a-wave {
+  transform-origin: 0 20%;
+  animation: aWave 1.9s calc(var(--i, 0) * -0.6s) ease-in-out infinite alternate;
+}
+@keyframes aWave {
+  from {
+    transform: skewY(-5deg);
+  }
+  to {
+    transform: skewY(7deg) scaleX(0.92);
+  }
+}
+.a-flame {
+  transform-origin: 50% 100%;
+  animation: aFlame 0.42s ease-in-out infinite alternate;
+}
+@keyframes aFlame {
+  from {
+    transform: scale(0.94, 0.9) skewX(-3deg);
+  }
+  to {
+    transform: scale(1.05, 1.12) skewX(4deg);
+  }
+}
+.a-flick {
+  animation: aFlick 1.7s ease-in-out infinite alternate;
+}
+@keyframes aFlick {
+  from {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.a-birds {
+  animation: aBirds 16s linear both;
+}
+@keyframes aBirds {
+  from {
+    transform: translate(-190%, 60%) scale(0.8);
+  }
+  to {
+    transform: translate(120%, -60%);
+  }
+}
+.a-breathe {
+  transform-origin: 50% 100%;
+  animation: aBreathe 2.6s calc(var(--i, 0) * -0.8s) ease-in-out infinite alternate;
+}
+@keyframes aBreathe {
+  to {
+    transform: scale(1.006, 1.014);
+  }
+}
+.a-beam {
+  animation: aBeam 5s ease-in-out infinite alternate;
+}
+@keyframes aBeam {
+  from {
+    opacity: 0.65;
+  }
+}
+.a-mote {
+  animation: aMote 6s calc(var(--i) * -1.3s) ease-in-out infinite;
+}
+@keyframes aMote {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  99% {
+    transform: translate(calc(var(--dx) * 8), -900%);
+  }
+}
+.a-write {
+  animation: aWrite 1.3s ease-in-out infinite alternate;
+}
+@keyframes aWrite {
+  from {
+    transform: translate(-3.4%, 0.6%);
+  }
+  50% {
+    transform: translate(0, -0.8%);
+  }
+  to {
+    transform: translate(3%, 0.6%) rotate(1.2deg);
+  }
+}
+.pic .rain {
+  height: 200%;
+  inset: -100% 0 auto;
+}
+.pic .rain.faint {
+  opacity: 0.22;
+}
+.a-rain {
+  animation: aRain 0.8s linear infinite;
+}
+@keyframes aRain {
+  to {
+    transform: translateY(50%);
+  }
+}
+
+/* the storm: one soft double flash, then another; never fast enough to strobe */
+.a-bolt {
+  opacity: 0;
+  animation: aBolt 8s 1.6s ease-out 2 both;
+}
+@keyframes aBolt {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  5% {
+    opacity: 1;
+  }
+  12%,
+  100% {
+    opacity: 0;
+  }
+}
+.a-sheet {
+  opacity: 0;
+  animation: aSheet 8s 1.6s ease-out 2 both;
+}
+@keyframes aSheet {
+  0% {
+    opacity: 0;
+  }
+  2.5% {
+    opacity: 0.32;
+  }
+  12%,
+  100% {
+    opacity: 0;
+  }
+}
+.a-swirl path {
+  stroke-dasharray: 0.42 2;
+  stroke-dashoffset: 0.44;
+}
+.a-swirl.s1 path {
+  animation: aSwirl 2.6s 2s cubic-bezier(0.5, 0, 0.7, 1) both;
+}
+.a-swirl.s2 path {
+  animation: aSwirl 3s 4s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+@keyframes aSwirl {
+  from {
+    stroke-dashoffset: 0.44;
+  }
+  to {
+    stroke-dashoffset: -1.02;
+  }
+}
+.a-eyes {
+  animation: aEyes 1.2s 6.6s ease-out both;
+}
+@keyframes aEyes {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* the strike */
+.a-curtain {
+  opacity: 0;
+  animation: aCurtain 1.7s linear both;
+}
+@keyframes aCurtain {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.a-lunge {
+  opacity: 0;
+  animation: aLunge 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes aLunge {
+  0% {
+    transform: translate(80%, -26%) scale(0.7);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(0, 0) scale(1);
+  }
+  70% {
+    transform: translate(-7%, 2%) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-60%, 8%) scale(1.05);
+    opacity: 0;
+  }
+}
+.a-cut {
+  opacity: 0;
+  transform-origin: 100% 0;
+  animation: aCut 0.7s 0.55s cubic-bezier(0.1, 0.8, 0.2, 1) both;
+}
+@keyframes aCut {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.a-hit {
+  opacity: 0;
+  animation: aHit 0.8s 0.62s ease-out both;
+}
+@keyframes aHit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+}
+.a-crown {
+  transform-origin: 50% 84%;
+  transform: rotate(-14deg);
+  animation: aCrown 2.1s 1.05s both;
+}
+@keyframes aCrown {
+  0% {
+    transform: translateY(-190%) rotate(-150deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7);
+  }
+  38% {
+    transform: translateY(0) rotate(18deg);
+    animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1);
+  }
+  56% {
+    transform: translate(-4%, -34%) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.7);
+  }
+  74% {
+    transform: translate(-2%, 0) rotate(-22deg);
+  }
+  88% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(-14deg);
+  }
+}
+.a-loom {
+  animation: aLoom 5s 1.6s ease-out both;
+}
+@keyframes aLoom {
+  from {
+    opacity: 0;
+    transform: translateY(-14%);
+  }
+}
+
+/* face to face */
+.a-menace {
+  transform-origin: 50% 100%;
+  animation:
+    aMenaceIn 1.6s ease-out both,
+    aBreathe 2.8s 1.6s ease-in-out infinite alternate;
+}
+@keyframes aMenaceIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.a-brace {
+  transform-origin: 50% 100%;
+  animation: aBrace 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes aBrace {
+  from {
+    transform: translate(-16%, 5%) rotate(-2deg);
+  }
+}
+
+/* grief, and Reficul: what belongs to a later beat waits unseen */
+.b2,
+.b3,
+.hug1 {
+  opacity: 0;
+}
+[data-beat="0"] .b2,
+[data-beat="0"] .b3,
+[data-beat="0"] .hug1 {
+  animation: none;
+}
+.a-sob {
+  transform-origin: 60% 100%;
+  animation: aSob 1.5s ease-in-out infinite alternate;
+}
+@keyframes aSob {
+  to {
+    transform: translateY(0.8%) rotate(0.7deg);
+  }
+}
+.pic:not([data-beat="0"]) .a-dread,
+.pic:not([data-beat="0"]) .a-steam {
+  opacity: 1;
+  animation: aFade 2.4s ease-out both;
+}
+.pic:not([data-beat="0"]) .a-reficul {
+  opacity: 1;
+  transform-origin: 48% 96%;
+  animation:
+    aReficul 3.4s cubic-bezier(0.2, 0.6, 0.2, 1) both,
+    aLoomy 3.6s 3.4s ease-in-out infinite alternate;
+}
+.pic:not([data-beat="0"]) .a-fog {
+  opacity: 1;
+  animation:
+    aFade 2s ease-out both,
+    aFogD 7s ease-in-out infinite alternate;
+}
+.pic:not([data-beat="0"], [data-beat="1"]) .bk {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.5s;
+}
+.pic:not([data-beat="0"], [data-beat="1"]) .b3 {
+  opacity: 1;
+  transform-origin: 50% 100%;
+  animation: aFade 0.6s ease-out both;
+}
+@keyframes aFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aReficul {
+  from {
+    opacity: 0;
+    transform: translateY(16%) scale(0.72, 0.4);
+  }
+}
+@keyframes aLoomy {
+  to {
+    transform: scale(1.018, 1.03);
+  }
+}
+@keyframes aFogD {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(5%);
+  }
+}
+
+/* the pact */
+.a-heart {
+  transform-origin: 50% 60%;
+  animation:
+    aBeat 0.95s ease-in-out 4,
+    aGone 1.6s 3.4s ease-in both;
+}
+@keyframes aBeat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.07);
+  }
+  36% {
+    transform: scale(1.02);
+  }
+}
+@keyframes aGone {
+  to {
+    opacity: 0;
+  }
+}
+.a-chill {
+  animation: aFade 1.6s 3.2s ease-in both;
+}
+.a-thorns path {
+  stroke-dasharray: 1;
+  animation: aDraw 1.8s 2.2s ease-in-out both;
+}
+.a-sign path {
+  stroke-dasharray: 1;
+  animation: aDraw 1.9s 0.5s linear both;
+}
+@keyframes aDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.a-spikes {
+  animation: aFade 0.7s 3.8s ease-out both;
+}
+.a-quill {
+  animation: aQuill 2.4s 0.4s ease-in-out both;
+  transform: translate(74%, -14%);
+}
+@keyframes aQuill {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(12%, -3%);
+  }
+  40% {
+    transform: translate(24%, 1%);
+  }
+  60% {
+    transform: translate(38%, -3%);
+  }
+  78% {
+    transform: translate(56%, 0);
+  }
+  100% {
+    transform: translate(74%, -14%);
+  }
+}
+
+/* dawn */
+.a-wake {
+  transform-origin: 40% 100%;
+  animation: aWake 2.6s 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@keyframes aWake {
+  from {
+    transform: rotate(-24deg) translateY(12%) scale(1, 0.82);
+  }
+}
+.pic:not([data-beat="0"]) .hug0 {
+  opacity: 0;
+  animation: aRunIn 0.55s ease-in both;
+}
+@keyframes aRunIn {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-62%) rotate(-7deg);
+  }
+}
+.pic:not([data-beat="0"]) .hug1 {
+  opacity: 1;
+  animation: aFade 0.45s 0.42s ease-out both;
+}
+.pic:not([data-beat="0"]) .hug1.a-mark {
+  animation: aMark 2.4s 2s ease-out both;
+}
+@keyframes aMark {
+  0% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75% {
+    transform: scale(1.18);
+  }
+}
+
+/* the rule of the first battle, and the reward */
+.a-pierce {
+  animation: aPierce 4.6s 1s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
+}
+@keyframes aPierce {
+  0%,
+  12% {
+    transform: none;
+    opacity: 1;
+  }
+  34% {
+    transform: translateX(150%);
+    opacity: 0.45;
+  }
+  46%,
+  88% {
+    transform: translateX(300%);
+    opacity: 1;
+  }
+  94% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+  95% {
+    transform: none;
+    opacity: 0;
+  }
+}
+.a-taken {
+  animation: aTaken 4.6s 1s linear infinite both;
+}
+@keyframes aTaken {
+  0%,
+  42% {
+    opacity: 1;
+    transform: none;
+  }
+  50% {
+    opacity: 0;
+    transform: translateY(30%) scale(0.7);
+  }
+  94% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.a-card {
+  animation: aCard 1.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes aCard {
+  from {
+    opacity: 0;
+    transform: translateY(40%) rotate(-14deg) scale(0.5);
+  }
+}
+
+/* at rest: after a while, or while nobody is looking, nothing moves and the battery is left alone */
+.pic.rest *,
+.pic.rest {
+  animation-play-state: paused !important;
+}
+/* less motion: every picture shows its last moment at once */
+@media (prefers-reduced-motion: reduce) {
+  .pic * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- the map ---------- */
+body[data-page="campaign"] #bgfx {
+  display: none;
+}
+body[data-page="campaign"] {
+  background: radial-gradient(circle at 50% 0%, #5a2038, #1c0a16 70%);
+}
+.cmp {
+  max-width: 1180px;
+  margin: 0 auto;
+  color: #f6e8d2;
+}
+.cmp[inert] {
+  display: none; /* nothing under the open book is drawn or animated */
+}
+.cmph {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.cmph > div:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 18px;
+  align-items: center;
+}
+.cmph .hback {
+  grid-row: span 2;
+}
+.cmph h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 40px);
+  color: #ffdf9a;
+}
+.cmph p {
+  margin: 4px 0 0;
+  color: #e6d0bb;
+}
+.cmpd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: #e6d0bb;
+}
+.cmpd .fg {
+  width: 38px;
+  height: 47px;
+  padding: 3px;
+  border: 1px solid #e0a81c;
+  border-radius: 8px;
+  background: #2a1020;
+}
+.cmap {
+  width: min(100%, calc((100svh - 250px) * 1.6 + 20px));
+  min-width: min(100%, 780px);
+  margin: 0 auto;
+  border: 10px solid #4d2a18;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 2px #e0a81c,
+    0 0 0 2px #e0a81c88,
+    0 30px 60px -20px #000;
+  overflow: auto hidden;
+  background: #a9b070;
+  scrollbar-width: thin;
+}
+.cmapin {
+  position: relative;
+  min-width: 760px;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+}
+.mapart,
+.mapnow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mshade {
+  position: absolute;
+  width: 34%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #1b14104d, #1b141000);
+  animation: mShade 60s linear 2 both;
+  pointer-events: none;
+}
+@keyframes mShade {
+  from {
+    transform: translate(-110%, 20%);
+  }
+  to {
+    transform: translate(320%, -10%);
+  }
+}
+.mstop {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mstop i {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 700 18px/1 var(--tf);
+  font-style: normal;
+  color: #3a2814;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #e6b22e 70%, #a8700f);
+  border: 3px solid #4d1420;
+  box-shadow: 0 5px 10px #0008;
+  transition: transform 0.2s;
+}
+.mstop b {
+  font: 700 13px/1.15 var(--tf);
+  color: #3a1a10;
+  background: linear-gradient(#fbf1d6, #ecd8a8);
+  border: 1px solid #7a5a2c;
+  border-radius: 4px;
+  padding: 4px 8px;
+  box-shadow: 0 3px 6px #0006;
+  white-space: nowrap;
+}
+.mstop.lock i {
+  color: #e9e0d2;
+  background: radial-gradient(circle at 35% 30%, #8d8791, #57505e 70%);
+  border-color: #2c2533;
+}
+.mstop.lock i svg {
+  width: 18px;
+  height: 18px;
+}
+.mstop.lock b {
+  color: #5a4a3c;
+}
+.mstop:hover i,
+.mstop:focus-visible i {
+  transform: scale(1.12);
+}
+.mstop.open i {
+  animation: mPulse 1.6s ease-out 8;
+}
+@keyframes mPulse {
+  0% {
+    box-shadow:
+      0 5px 10px #0008,
+      0 0 0 0 #ffd65acc;
+  }
+  100% {
+    box-shadow:
+      0 5px 10px #0008,
+      0 0 0 26px #ffd65a00;
+  }
+}
+.mval {
+  position: absolute;
+  width: 5.4%;
+  translate: -50% -100%;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 3px #0007);
+}
+.mnote {
+  min-height: 3.2em;
+  margin: 14px 0 0;
+  text-align: center;
+  color: #f0dcc0;
+}
+.mnote b {
+  color: #ffdf9a;
+}
+.mlist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.mlist button {
+  width: 100%;
+  min-height: 60px;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e0a81c;
+  background: linear-gradient(#fbf1d6, #ecd8a8);
+  color: #3a2814;
+}
+.mlist button small {
+  color: #6a4a24;
+}
+.mlist button.lock {
+  background: #ffffff12;
+  border-color: #ffffff2e;
+  color: #e9dccb;
+}
+.mlist button.lock small {
+  color: #c9b7a6;
+}
+
+/* ---------- the storybook ---------- */
+.sb {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 14px;
+  background: radial-gradient(circle at 50% 35%, #34101f, #0a0408);
+}
+.sb[hidden] {
+  display: none;
+}
+.sbin {
+  position: relative;
+  width: min(1040px, 100%, max(320px, calc((100svh - 278px) * 16 / 9)));
+  padding: 14px;
+  border-radius: 10px 18px 18px 10px;
+  background: linear-gradient(90deg, #3a0810, #5a1220 4%, #4a0e1a);
+  box-shadow:
+    inset 0 0 0 3px #e0a81c88,
+    0 40px 80px -20px #000;
+}
+.sbpage {
+  border-radius: 4px 10px 10px 4px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #e9d6a8, #f7ecd0 5%, #f3e4bf);
+  box-shadow: 0 6px 14px #0006;
+}
+.sb .pic {
+  aspect-ratio: 16 / 9;
+  border-bottom: 3px solid #a8742c;
+}
+@media (max-width: 640px) {
+  .sb .pic {
+    aspect-ratio: 5 / 4;
+  }
+  .sb .pic.s-duel {
+    aspect-ratio: 16 / 9;
+  }
+}
+.sbt {
+  min-height: 128px;
+  padding: 14px clamp(16px, 4vw, 40px) 16px;
+  color: #2e1e0e;
+  font:
+    400 clamp(16px, 1.9vw, 19px)/1.5 Georgia,
+    "Times New Roman",
+    serif;
+}
+.sbt.in {
+  animation: sbIn 0.6s ease-out both;
+}
+@keyframes sbIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sbt p {
+  margin: 0 0 6px;
+}
+.sbt h3 {
+  font-family: Cinzel, Georgia, serif;
+  margin: 0 0 6px;
+  font-size: 21px;
+  color: #7a1430;
+}
+.sbt .say {
+  padding-left: 14px;
+  border-left: 3px solid #3a62d6;
+}
+.sbt .say b {
+  color: #233f9c;
+}
+.sbt .say.ref {
+  border-color: #a3101c;
+}
+.sbt .say.ref b {
+  color: #8f1420;
+}
+.sbt .goal {
+  margin: 0;
+  padding-left: 20px;
+}
+.sbt .fin {
+  text-align: center;
+  font-style: italic;
+  color: #5a1220;
+}
+.sbb {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.sbb .btn,
+.sbb a.btn.pri,
+.cwon .btn:not(.pri) {
+  white-space: nowrap;
+  background: linear-gradient(180deg, #f7ecd0, #e6cf9c);
+  border: 1px solid #c9a46a;
+  color: #3a2814;
+  font-family: Georgia, serif;
+}
+.sbb .btn.pri {
+  background: linear-gradient(180deg, #ffe08a, #e0a81c);
+  border-color: #7a5208;
+}
+.sbb .btn:disabled {
+  opacity: 0.4;
+}
+.sbb span {
+  white-space: nowrap;
+  color: #ecd3cb;
+  font: italic 14px Georgia, serif;
+}
+.sbr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.sbx {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #e0a81c;
+  background: #2a0a12;
+  color: #ffd27a;
+  font-size: 24px;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mshade,
+  .mstop.open i,
+  .sbt.in {
+    animation: none;
+  }
+}
+
+/* ---------- on the board, after the battle ---------- */
+.cwon {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #0a0408c8;
+  animation: sbIn 0.5s ease-out;
+}
+.cwon > div {
+  max-width: 440px;
+  padding: 26px;
+  text-align: center;
+  color: #f6e8d2;
+  background: linear-gradient(#4a0e1a, #2a0812);
+  border: 2px solid #e0a81c;
+  border-radius: 16px;
+}
+.cwon .fg {
+  width: 110px;
+  height: 138px;
+}
+.cwon h3 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 26px;
+  color: #ffdf9a;
+}
+.cwon .btns {
+  justify-content: center;
+}

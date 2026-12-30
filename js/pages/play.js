@@ -2,6 +2,7 @@
 //   play.html             the game in progress (or a new one)
 //   play.html?new=local   a new game on this device (&mode=trap for Jester's Trap, &mode=ghost for Ghost Escort)
 //   play.html?new=bot     a new game against Reficul, with the settings from ultimate-deity.html
+//   play.html?battle=1    the campaign's first battle (js/campaign.js)
 //   play.html?lesson=tut&i=2, ?lesson=puz&i=4, ?lesson=gen   a lesson, puzzle or random puzzle
 function pageBoot() {
   const q = new URLSearchParams(location.search),
@@ -26,6 +27,9 @@ function pageBoot() {
       if (b) Object.assign(botCfg, b);
     } catch (e) {}
     startBot();
+  } else if (q.get("battle")) {
+    clean();
+    startBattle();
   } else if (q.get("lesson") === "gen") {
     let L = null;
     try {
