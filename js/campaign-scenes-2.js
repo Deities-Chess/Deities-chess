@@ -257,7 +257,11 @@ Object.assign(CA_SCENES, {
     let sky = `<rect width="1200" height="675" fill="url(#k-dusk)"/>` + caBrush(r, 90, -60, 0, 1150, 340, ["#ffe2b8", "#6b4a70", "#e8997a", "#fff0cf"], 0.13, 340) + caE(330, 370, 330, 300, "url(#k-sun)") + caE(330, 372, 50, 50, "#fff6d6");
     const far = caP("M0 400L90 340 200 372 330 320 470 374 620 330 780 380 930 326 1070 372 1200 330V480H0z", "#8a5a72", "", 0, 'opacity=".9"') +
       // the walls and towers of Placadonis, black against the light
-      caG(150, 392, 0.9, caP("M-120 0V-46h14v10h14v-10h14v10h12V-96h-8L-58-128l22 32h-8v60h16v-10h14v10h14v-10h12V-140h-8L30-176l24 36h-8v104h14v-10h14v10h14v-10h12V-84h-8l20-28 20 28h-8V0z", "#4a2440") + [[-60, -84], [30, -120], [108, -70]].map(([x, y]) => `<rect x="${x - 3}" y="${y}" width="6" height="10" fill="#ffb347"/>`).join("")) + caE(150, 380, 190, 60, "url(#k-coal)", 0.7);
+      caG(150, 392, 0.9, caP("M-120 0V-46h14v10h14v-10h14v10h12V-96h-8L-58-128l22 32h-8v60h16v-10h14v10h14v-10h12V-140h-8L30-176l24 36h-8v104h14v-10h14v10h14v-10h12V-84h-8l20-28 20 28h-8V0z", "#4a2440") + [[-60, -84], [30, -120], [108, -70]].map(([x, y]) => `<rect x="${x - 3}" y="${y}" width="6" height="10" fill="#ffb347"/>`).join("")) + caE(150, 380, 190, 60, "url(#k-coal)", 0.7) +
+      // the hill the town stands on: its crest hides the foot of the walls, its slope runs down into the fields
+      caP("M-80 452C-40 420-20 392 40 386 110 378 200 378 262 388 330 398 380 430 470 442 540 450 600 452 660 454V560H-80z", "#5b3448", "#3f2036", 3) + caP("M-40 428C0 400 30 394 60 391M250 393C320 404 360 430 440 444", "none", "#c07a5e", 3, 'opacity=".55"') +
+      caP("M150 388C142 404 176 414 168 430S214 452 236 470L286 470C262 448 214 440 204 424S176 402 172 388z", "#8d5f55", "", 0) +
+      [[62, 400, 0.9], [96, 412, 1.1], [34, 418, 1], [236, 404, 0.9], [274, 418, 1.1], [320, 430, 1]].map(([x, y, q]) => caG(x, y, q, caP("M-11 0V-10L0-19 11-10V0z", "#43213a") + `<rect x="-3" y="-9" width="5" height="6" fill="#ffb347"/>`)).join("");
     let near = caP("M0 450Q300 400 640 434T1200 416V675H0z", "url(#k-mud)", "#33241a", 3) + caBrush(r, 70, 0, 450, 1150, 650, ["#a8845a", "#4c3626", "#c39a62"], 0.3, 170) + caP("M0 520Q400 486 800 520T1200 516V600Q900 612 560 596T0 610z", "#c9a672", "#7a5a38", 3) + caBrush(r, 40, 0, 524, 1100, 596, ["#e6cc9c", "#a5855a"], 0.35, 120);
     let speed = "";
     for (let i = 0; i < 12; i++) { const x = r(780, 1120), y = r(330, 590); speed += caP(`M${n1(x)} ${n1(y)}h${n1(r(50, 130))}`, "none", "#fff3cf", 3, 'opacity=".6"'); }

@@ -30,19 +30,98 @@ body.bossfight #panel .pcol.cur {
   z-index: -1;
   overflow: hidden;
 }
-#arena svg {
+/* the picture covers the window; what moves in it is placed in the same frame */
+.acover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.78vh);
+  aspect-ratio: 1200 / 675;
+  transform: translate(-50%, -50%);
+}
+.acover > svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
+.acover > .bit {
+  inset: auto;
+}
+.ar-flame {
+  transform-origin: 50% 100%;
+  animation: arFlame 0.9s ease-in-out infinite alternate;
+}
+.ar-f2 {
+  animation-duration: 0.63s;
+}
+@keyframes arFlame {
+  0% {
+    transform: scale(1, 0.86) skewX(-3deg);
+  }
+  35% {
+    transform: scale(0.94, 1.12) skewX(4deg);
+  }
+  70% {
+    transform: scale(1.05, 0.94) skewX(-5deg);
+  }
+  to {
+    transform: scale(0.97, 1.18) skewX(3deg);
+  }
+}
+.ar-glow {
+  animation: arGlow 1.7s ease-in-out infinite alternate;
+}
+@keyframes arGlow {
+  0% {
+    opacity: 0.5;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ar-smoke {
+  opacity: 0;
+  animation: arSmoke 9s calc(var(--i) * -9s / var(--n)) linear infinite;
+}
+@keyframes arSmoke {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: translate(90%, -190%) scale(1.7);
+  }
+}
+.ar-mist {
+  animation: arMist 13s calc(var(--i) * -5s) ease-in-out infinite alternate;
+}
+@keyframes arMist {
+  from {
+    transform: translateX(-22%);
+  }
+  to {
+    transform: translateX(22%);
+  }
+}
 /* the light falls on the table; the rest of the arena stays in the dark */
-#arena::after {
-  content: "";
+.adim {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 70% 80% at 40% 45%, #0b081033, #0b0810b0 70%, #0b0810e0);
 }
-#arena.ar-assassin::after {
+.ar-assassin .adim {
   background: radial-gradient(ellipse 70% 80% at 40% 40%, #0b08104d, #0b0810bf 70%, #0b0810eb);
 }
 body.bossfight #bgfx,
@@ -208,43 +287,103 @@ body.bossfight .rail .fig i.pc {
 }
 
 /* ---------- alive ---------- */
-.blean {
-  transform-origin: 50% 100%;
-  transition: transform 1.1s cubic-bezier(0.3, 0.7, 0.3, 1);
+.blean,
+.bsway,
+.bhead,
+.bhorse,
+.bhands {
+  position: absolute;
+  inset: 0;
 }
 .bin {
   transform-origin: 50% 100%;
-  animation: bossIn 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: bossIn 1.6s cubic-bezier(0.2, 0.8, 0.2, 1.05) both;
 }
 @keyframes bossIn {
   from {
     opacity: 0;
-    transform: translateY(30%) scale(0.9);
+    transform: translateY(62%) scale(0.86);
   }
 }
-#bosshands .bhands {
-  animation: bossHands 0.6s 1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+/* first his hands take hold of the table */
+.bhands {
+  animation: bossHands 0.6s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 @keyframes bossHands {
   from {
     opacity: 0;
-    transform: translateY(-26%);
+    transform: translateY(-34%);
   }
 }
-.bbody,
-.beyes,
-.bpup,
-.bbrow {
+.blean {
   transform-origin: 50% 100%;
-  will-change: transform;
-  animation: bossBreathe 3.4s ease-in-out infinite alternate;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+/* he shifts his weight, his chest rises and falls, his head follows a moment later */
+.bsway {
+  transform-origin: 50% 100%;
+  animation: bossSway 7.4s ease-in-out infinite alternate;
+}
+@keyframes bossSway {
+  from {
+    transform: translateX(-1.1%) rotate(-1.1deg);
+  }
+  to {
+    transform: translateX(1.1%) rotate(1.1deg);
+  }
+}
+.bbody {
+  transform-origin: 50% 100%;
+  animation: bossBreathe 2.3s ease-in-out infinite alternate;
 }
 @keyframes bossBreathe {
   to {
-    transform: scale(1.008, 1.022);
+    transform: scale(1.018, 1.045);
   }
 }
-/* the eyes follow the pieces */
+.bhead {
+  transform-origin: 50% 50%;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+  /* his head turns to where the game is */
+  transform: translateX(calc(var(--ex, 0) * var(--bh) * 0.035)) rotate(calc(var(--ex, 0) * 3.5deg));
+  animation: bossNod 2.3s 0.35s ease-in-out infinite alternate;
+}
+@keyframes bossNod {
+  from {
+    translate: 0 0.4%;
+  }
+  to {
+    translate: 0 -2.6%;
+  }
+}
+/* the Assassin does not stand, he floats */
+.b-assassin .bsway {
+  animation: bossFloat 4.6s ease-in-out infinite alternate;
+}
+@keyframes bossFloat {
+  from {
+    transform: translate(-1.2%, 2%) rotate(-1.4deg);
+  }
+  50% {
+    transform: translate(0.4%, -2.2%) rotate(0.3deg);
+  }
+  to {
+    transform: translate(1.2%, 1%) rotate(1.5deg);
+  }
+}
+.b-assassin .bback {
+  transform-origin: 50% 100%;
+  animation: bossCloak 3.1s ease-in-out infinite alternate;
+}
+@keyframes bossCloak {
+  from {
+    transform: scale(0.96, 0.97) skewX(-1.6deg);
+  }
+  to {
+    transform: scale(1.05, 1.05) skewX(1.6deg);
+  }
+}
+/* eyes: they follow the pieces, and they blink */
 .beyes > *,
 .bpup > * {
   transition: transform 0.45s ease-out;
@@ -255,95 +394,379 @@ body.bossfight .rail .fig i.pc {
 .bpup > * {
   transform: translate(calc(var(--ex, 0) * 6px), calc(var(--ey, 0) * 4px - 1px));
 }
-.bbrow {
-  transition: translate 0.4s;
+.b-assassin .beyes {
+  transform-origin: 50% 42.4%;
+  animation: bossNarrow 5.3s infinite;
 }
-/* he bends over the table while he thinks */
-.think .blean {
-  transform: translateY(3%) scale(1.045);
-}
-.think .bbrow {
-  translate: -50% 1.2%;
-}
-.strike .blean {
-  animation: bossStrike 0.9s cubic-bezier(0.3, 0, 0.2, 1);
-}
-@keyframes bossStrike {
-  30% {
-    transform: translateY(-5%) scale(1.03);
-  }
-  48% {
-    transform: translateY(5%) scale(1.1);
-  }
-}
-.strike .bham {
-  transform-box: fill-box;
-  transform-origin: 50% 90%;
-  animation: bossHammer 0.9s cubic-bezier(0.4, 0, 0.2, 1);
-}
-@keyframes bossHammer {
-  32% {
-    transform: translateY(-46%) rotate(-24deg);
-  }
-  48%,
-  60% {
+@keyframes bossNarrow {
+  0%,
+  90%,
+  100% {
     transform: none;
   }
-}
-.strike .bledge,
-.strike .bplate {
-  animation: bossKnock 0.3s 0.43s;
-}
-@keyframes bossKnock {
-  30% {
-    translate: 0 4px;
-  }
-  65% {
-    translate: 0 -2px;
+  93%,
+  95% {
+    transform: scaleY(0.08);
   }
 }
-.strike .beyes,
-.gloat .beyes {
-  animation: bossGlare 1.1s ease-out;
+.blid {
+  opacity: 0;
+  animation: bossBlink 4.7s infinite;
 }
-@keyframes bossGlare {
-  25% {
-    transform: scale(1.05);
-    opacity: 0.6;
+@keyframes bossBlink {
+  0%,
+  94.9%,
+  98.1%,
+  100% {
+    opacity: 0;
   }
-  45% {
-    transform: scale(1.03);
+  95%,
+  98% {
     opacity: 1;
   }
 }
-.b-smith:is(.strike, .gloat) .beyes {
-  animation: none;
+.bbrow {
+  transition: translate 0.4s;
 }
+/* the horse behind the Horse Smith: it nods, its mane burns, it snorts */
+.bhorse {
+  transform-origin: calc(50% + var(--bh) * 1.1) 100%;
+  animation: horseNod 3.7s ease-in-out infinite alternate;
+}
+@keyframes horseNod {
+  from {
+    transform: rotate(-2.6deg);
+  }
+  55% {
+    transform: rotate(1.4deg) translateY(1.5%);
+  }
+  to {
+    transform: rotate(3.4deg) translateY(-1%);
+  }
+}
+#boss .bmane {
+  transform-origin: 78% 70%;
+  animation: horseMane 0.85s ease-in-out infinite alternate;
+}
+@keyframes horseMane {
+  0% {
+    transform: skewY(-2deg) scale(0.98, 1);
+  }
+  45% {
+    transform: skewY(2.6deg) scale(1.035, 1.02);
+  }
+  to {
+    transform: skewY(-1deg) scale(1.01, 1.04);
+  }
+}
+.bsteam {
+  position: absolute;
+  left: calc(50% + var(--bh) * 0.5);
+  bottom: calc(var(--bh) * 0.33);
+  width: calc(var(--bh) * 0.16);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#fff8, #fff0 68%);
+  opacity: 0;
+}
+/* arms turn at the shoulder */
+.bal {
+  transform-origin: 29.3% 73%;
+}
+.bar {
+  transform-origin: 70.7% 73%;
+}
+.b-assassin .bal {
+  transform-origin: 35.6% 74%;
+}
+.b-assassin .bar {
+  transform-origin: 64.4% 74%;
+}
+
+/* ---------- what he does between the moves ---------- */
+.act-hammer .bal {
+  animation: actHammer 1.8s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes actHammer {
+  0%,
+  46%,
+  58%,
+  84%,
+  100% {
+    transform: none;
+  }
+  30%,
+  36% {
+    transform: rotate(22deg);
+  }
+  72% {
+    transform: rotate(13deg);
+  }
+}
+.act-knock .bar {
+  animation: actKnock 1.4s ease-in-out;
+}
+@keyframes actKnock {
+  0%,
+  22%,
+  30%,
+  50%,
+  58%,
+  78%,
+  100% {
+    transform: none;
+  }
+  12%,
+  40%,
+  68% {
+    transform: rotate(-12deg);
+  }
+}
+.act-knock .blean {
+  transform: translateY(2%) rotate(1.4deg);
+}
+.act-horse .bhorse {
+  animation: actHorse 2.1s ease-in-out;
+}
+@keyframes actHorse {
+  18% {
+    transform: rotate(-9deg) translateY(-3%);
+  }
+  34% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-7deg) translateY(-2%);
+  }
+  68% {
+    transform: rotate(4deg);
+  }
+}
+.act-horse .bsteam {
+  animation: actSteam 1.1s 0.6s ease-out 2;
+}
+.act-horse .bs2 {
+  animation-delay: 0.78s;
+}
+@keyframes actSteam {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-120%, 60%) scale(1.8);
+  }
+}
+.act-horse .bhead {
+  transform: translateX(3%) rotate(8deg);
+}
+.act-close .blean {
+  transform: translateY(9%) scale(1.12);
+}
+.act-close .bbrow,
+.think .bbrow,
+.threat .bbrow {
+  translate: -50% 1.6%;
+}
+.act-look .bhead {
+  animation: actLook 2.5s ease-in-out;
+}
+@keyframes actLook {
+  20%,
+  40% {
+    transform: translateX(-4%) rotate(-8deg);
+  }
+  60%,
+  82% {
+    transform: translateX(4%) rotate(7deg);
+  }
+}
+.act-tilt .bhead {
+  transform: translateX(-2%) rotate(-17deg);
+}
+.act-drum .barm {
+  animation: actDrum 0.42s ease-in-out 4;
+}
+.act-drum .bar {
+  animation-delay: 0.2s;
+}
+@keyframes actDrum {
+  45% {
+    transform: rotate(calc(var(--sd, 1) * 7deg));
+  }
+}
+.bar {
+  --sd: -1;
+}
+.act-loom .blean {
+  transform: translateY(9%) scale(1.17);
+}
+.act-fade .bin {
+  animation: actFade 2.3s ease-in-out;
+}
+@keyframes actFade {
+  30% {
+    opacity: 0.12;
+    transform: translateX(-5%) scale(1.03);
+  }
+  52% {
+    opacity: 0.12;
+    transform: translateX(5%) scale(1.03);
+  }
+}
+.act-cloak .bback {
+  animation: actCloak 2.1s ease-in-out;
+}
+@keyframes actCloak {
+  35%,
+  55% {
+    transform: scale(1.2, 1.22);
+  }
+}
+
+/* ---------- what he makes of the game ---------- */
+/* he bends over the table while he thinks, and his fingers cannot keep still */
+.think .blean {
+  transform: translateY(5%) scale(1.08);
+}
+.think .bar {
+  animation: actDrum 0.55s ease-in-out infinite;
+}
+.strike .blean {
+  animation: bossStrike 1.1s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes bossStrike {
+  32% {
+    transform: translateY(-1%) scale(0.97) rotate(2deg);
+  }
+  50% {
+    transform: translateY(10%) scale(1.13);
+  }
+}
+.strike .bal {
+  animation: bossHammer 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.b-assassin.strike .bar {
+  animation: bossHammerR 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes bossHammer {
+  34% {
+    transform: rotate(40deg);
+  }
+  48%,
+  62% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes bossHammerR {
+  34% {
+    transform: rotate(-40deg);
+  }
+  48%,
+  62% {
+    transform: rotate(3deg);
+  }
+}
+/* in check he brings both fists down */
+.slam .bal {
+  animation: bossHammer 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slam .bar {
+  animation: bossHammerR 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slam .blean {
+  animation: bossStrike 1.1s cubic-bezier(0.3, 0, 0.2, 1);
+}
+:is(.strike, .slam) :is(.bledge, .bplate) {
+  animation: bossKnock 0.36s 0.52s;
+}
+@keyframes bossKnock {
+  30% {
+    translate: 0 6px;
+  }
+  65% {
+    translate: 0 -3px;
+  }
+}
+body.bjolt .bwrap {
+  animation: bossKnock 0.36s 0.8s;
+}
+.bburst {
+  position: absolute;
+  left: calc(50% - var(--bh) * 0.745);
+  bottom: 0;
+}
+.bburst i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffcf6a;
+  opacity: 0;
+}
+.b-assassin .bburst i {
+  background: #ff4c5c;
+}
+:is(.strike, .slam) .bburst i {
+  animation: bossBurst 0.75s 0.52s cubic-bezier(0.1, 0.7, 0.4, 1);
+}
+@keyframes bossBurst {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+  }
+}
+/* he laughs */
 .gloat .blean {
-  animation: bossGloat 1.2s ease-in-out;
+  transform: translateY(1%) scale(1.02);
 }
-@keyframes bossGloat {
+.gloat .bhead {
+  animation: bossLaugh 0.3s ease-in-out 5;
+}
+@keyframes bossLaugh {
+  50% {
+    translate: 0 -4%;
+    transform: rotate(-4deg);
+  }
+}
+.threat .blean {
+  transform: translateY(11%) scale(1.15);
+}
+.b-assassin:is(.strike, .gloat, .threat) .beyes {
+  animation: bossGlare 1.4s ease-out;
+}
+@keyframes bossGlare {
   25%,
   60% {
-    transform: translateY(-2.5%) scale(1.03);
-  }
-  42% {
-    transform: translateY(0) scale(1.03);
+    transform: scale(1.22, 1.3);
   }
 }
 .hurt .blean {
-  animation: bossHurt 0.8s ease-out;
+  animation: bossHurt 1s ease-out;
 }
 @keyframes bossHurt {
   15% {
-    transform: translate(-1.6%, 1%) rotate(-2deg);
+    transform: translate(-4%, 1%) rotate(-5deg);
   }
   40% {
-    transform: translate(1.2%, 0) rotate(1.4deg);
+    transform: translate(3%, 0) rotate(3.6deg);
   }
   70% {
-    transform: translate(-0.5%, 0) rotate(-0.5deg);
+    transform: translate(-1.2%, 0) rotate(-1.4deg);
   }
+}
+.hurt .bbrow {
+  translate: -50% -2%;
 }
 /* the end: the Assassin comes apart like smoke; the Horse Smith bows his head */
 #boss.b-assassin.fell .bin,
@@ -358,6 +781,10 @@ body.bossfight .rail .fig i.pc {
 }
 .b-smith.fell .blean {
   transform: translateY(9%) scale(0.98);
+}
+.b-smith.fell .bhead {
+  animation: none;
+  transform: translateY(5%) rotate(5deg);
 }
 .b-smith.fell .bpup > * {
   transform: translate(0, 5px);
@@ -374,7 +801,7 @@ body.bossfight .rail .fig i.pc {
   border-radius: 50%;
   background: #ffb347;
   opacity: 0;
-  animation: bossSpark 5.4s calc(var(--i) * -0.77s) ease-out infinite;
+  animation: bossSpark 5.4s calc(var(--i) * -0.41s) ease-out infinite;
 }
 .b-assassin .bspark {
   background: #b9364a;
@@ -468,7 +895,9 @@ body.bossfight .udsay :is(.udsi, small) {
 }
 @media (prefers-reduced-motion: reduce) {
   .bossf *,
-  .bossf {
+  .bossf,
+  #arena *,
+  body.bjolt .bwrap {
     animation: none !important;
     transition: none !important;
   }
