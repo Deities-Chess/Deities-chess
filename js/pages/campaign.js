@@ -409,9 +409,14 @@ function showPage(i) {
       won = c.won >= n,
       g = S && S.camp === n && S.phase === "play" && S.log.length;
     r.innerHTML =
-      (won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : "") +
+      (won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : skipOn() ? '<button class="btn" type="button" id="sbskip">Win without a fight</button>' : "") +
       (g ? `<a class="btn" href="play.html?battle=${n}">Start again</a><a class="btn pri" href="play.html" id="sbnext">Return to the battle</a>` : `<a class="btn pri" href="play.html?battle=${n}" id="sbnext">${P.battle}</a>`);
     if (won) $("#sbskip").onclick = () => showPage(C.after);
+    else if (skipOn())
+      $("#sbskip").onclick = () => {
+        campWin(n);
+        showPage(C.after);
+      };
   } else {
     r.innerHTML =
       (i < C.fight - 1 ? '<button class="btn" type="button" id="sbskip">Skip to the battle</button>' : "") +

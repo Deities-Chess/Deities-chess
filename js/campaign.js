@@ -134,7 +134,7 @@ function campEasier() {
   startBattle(S.camp);
 }
 const campCanEase = () => S.camp && !campWon() && (campGet().lost[S.camp] | 0) >= 3 && campElo(S.camp) > 500;
-// the boss has a power that never runs out (S.endless); Princess Valerie's own deities work as in any other game
+// the boss has a power that never runs out (S.endless), only the Royal Escort is held to ESC_RIDES; Princess Valerie's own deities work as in any other game
 function startBattle(n) {
   n = BATTLES[n] && campGet().ch >= n - 1 ? n : 1;
   const b = BATTLES[n],
@@ -163,6 +163,15 @@ function startBattle(n) {
   render();
   if (typeof musSync === "function") musSync();
 }
+// battle n is won: the story goes on, and Valerie earns its deity
+function campWin(n) {
+  const c = campGet(),
+    b = BATTLES[n],
+    o = { lost: { ...c.lost, [n]: 0 } };
+  if (c.won < n) o.won = n;
+  if (b.win) o.dei = [...new Set([...c.dei, b.win])];
+  campSet(o);
+}
 const campWon = () => !!(S.camp && S.phase === "over" && /^Checkmate/.test(S.result || "") && outcome(S) === "w");
 // called whenever the board is drawn: puts the boss behind the board, and a checkmate wins the battle
 let campShown = null,
@@ -175,16 +184,12 @@ function campHook() {
   campOver = S.gid;
   if (typeof musSync === "function") musSync();
   const fresh1 = S.fx && S.fx.n !== lastFx,
-    c = campGet(),
-    b = campB();
+    c = campGet();
   if (!campWon()) {
     if (fresh1 && !S.undone) campSet({ lost: { ...c.lost, [S.camp]: (c.lost[S.camp] | 0) + 1 } });
     return;
   }
-  const o = { lost: { ...c.lost, [S.camp]: 0 } };
-  if (c.won < S.camp) o.won = S.camp;
-  if (b.win) o.dei = [...new Set([...c.dei, b.win])];
-  campSet(o);
+  campWin(S.camp);
   if (!fresh1 || campShown === S.gid) return;
   campShown = S.gid;
   setTimeout(campVictory, RM ? 900 : 4200);
@@ -202,4 +207,103 @@ function campVictory() {
   document.body.appendChild(o);
   sfx("ascend");
   o.querySelector("a").focus();
+}
+
+/* ---------- winning a battle without a fight, for the author ---------- */
+// Pasting or typing the author's code in the story or at the board switches this on for this device, and once more switches it off.
+// Only the SHA-256 of the code is kept here, so the code can't be read from the source. The device keeps the code
+// itself (dc-key), and it is checked again on every page.
+const SKIP_SHA = "978941293c11c9a73acf934484887abf1b70ea067843bd653b615341b8b0be14";
+function sha256(s) {
+  const rot = (x, n) => (x >>> n) | (x << (32 - n)),
+    K = [],
+    H = [];
+  for (let n = 2; K.length < 64; n++) {
+    let prime = true;
+    for (let i = 2; i * i <= n; i++) if (n % i === 0) prime = false;
+    if (!prime) continue;
+    const frac = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+    if (H.length < 8) H.push(frac(Math.sqrt(n)));
+    K.push(frac(Math.cbrt(n)));
+  }
+  const b = [...s].map((x) => x.charCodeAt(0) & 255),
+    bits = b.length * 8;
+  b.push(128);
+  while (b.length % 64 !== 56) b.push(0);
+  for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (bits >>> (i * 8)) & 255);
+  for (let o = 0; o < b.length; o += 64) {
+    const w = [];
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+      else {
+        const x = w[i - 15],
+          y = w[i - 2];
+        w[i] = (w[i - 16] + (rot(x, 7) ^ rot(x, 18) ^ (x >>> 3)) + w[i - 7] + (rot(y, 17) ^ rot(y, 19) ^ (y >>> 10))) | 0;
+      }
+    }
+    let [a, c, d, e, f, g, h, j] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (j + (rot(f, 6) ^ rot(f, 11) ^ rot(f, 25)) + ((f & g) ^ (~f & h)) + K[i] + w[i]) | 0,
+        t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & c) ^ (a & d) ^ (c & d))) | 0;
+      [a, c, d, e, f, g, h, j] = [(t1 + t2) | 0, a, c, d, (e + t1) | 0, f, g, h];
+    }
+    [a, c, d, e, f, g, h, j].forEach((x, i) => (H[i] = (H[i] + x) | 0));
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+const skipFit = (s) => {
+  const k = String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return k.length === 16 && sha256(k) === SKIP_SHA ? k : null;
+};
+let skipHas = null;
+function skipOn() {
+  if (skipHas === null)
+    try {
+      skipHas = !!skipFit(localStorage.getItem("dc-key"));
+    } catch (e) {
+      skipHas = false;
+    }
+  return skipHas;
+}
+function skipTry(s) {
+  const k = skipFit(s);
+  if (!k) return;
+  skipHas = !skipOn();
+  try {
+    skipHas ? localStorage.setItem("dc-key", k) : localStorage.removeItem("dc-key");
+  } catch (e) {}
+  const o = document.createElement("div");
+  o.className = "skipn";
+  o.setAttribute("role", "status");
+  o.textContent = skipHas ? "You can now win any battle without a fight." : "Battles have to be won on the board again.";
+  document.body.appendChild(o);
+  setTimeout(() => o.remove(), 4000);
+  if (PAGE === "play") S && S.camp && render();
+  else if (typeof stAt === "number" && stAt >= 0) showPage(stAt);
+}
+function campSkip() {
+  const n = S.camp;
+  if (!n || !skipOn()) return;
+  botStop();
+  campWin(n);
+  S = fresh();
+  saveCur();
+  go("camp", "?after=" + n);
+}
+if (PAGE === "campaign" || PAGE === "play") {
+  let typed = "";
+  // on a phone the code can come with the link instead: campaign.html#code (it only switches this on)
+  if (skipFit(location.hash)) {
+    if (!skipOn()) skipTry(location.hash);
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) {}
+  }
+  const inField = (e) => e.target && e.target.closest && e.target.closest("input,textarea,[contenteditable]");
+  document.addEventListener("paste", (e) => !inField(e) && e.clipboardData && skipTry(e.clipboardData.getData("text")));
+  document.addEventListener("keydown", (e) => {
+    if (inField(e) || e.ctrlKey || e.metaKey || e.altKey || !/^[a-z0-9]$/i.test(e.key)) return;
+    typed = (typed + e.key).slice(-16);
+    if (typed.length === 16) skipTry(typed);
+  });
 }

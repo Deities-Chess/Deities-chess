@@ -360,7 +360,11 @@ function apply(S0, m, promo) {
       pw.horse.ch = 1;
       info.recharged = true;
     }
-    if (m.type === "escort" && !(S.endless && S.endless[c])) pw.escort = true;
+    if (m.type === "escort") {
+      // the campaign's Royal Escort rides ESC_RIDES times, everyone else once
+      pw.rides = (pw.rides | 0) + 1;
+      if (!(S.endless && S.endless[c]) || pw.rides >= ESC_RIDES) pw.escort = true;
+    }
     if (m.type === "ghost") S.ghost[c]--;
     if (m.type === "intercept") pw.cshield = true;
     if (m.type === "joker" || m.type === "jstep") {

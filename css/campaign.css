@@ -2691,3 +2691,17 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
   transform-origin: 50% 10%;
   animation: aRing 2.4s 3s ease-in-out 3;
 }
+.skipn {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 200;
+  max-width: 88vw;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid #c9a45c;
+  background: #17132b;
+  color: #f4e6c4;
+  text-align: center;
+}

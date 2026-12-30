@@ -221,7 +221,7 @@ const CH3 = [
   {
     s: "rule3",
     a: "The Royal Escort beside a chessboard. A black king in check rides away and lands behind his own rook.",
-    t: "<h3>The battle on the bridge</h3><ul class='goal'><li>You play White. <b>Checkmate the Royal Escort's king.</b></li><li>His king can ride along a line with one of his own rooks and land in front of it or behind it, <b>as often as he likes, even out of check</b>.</li><li>Without rooks he has nobody to ride with. Hunt the rooks first.</li></ul>",
+    t: "<h3>The battle on the bridge</h3><ul class='goal'><li>You play White. <b>Checkmate the Royal Escort's king.</b></li><li>His king can ride along a line with one of his own rooks and land in front of it or behind it, <b>five times in this battle, even out of check</b>.</li><li>Count his rides. Without rooks he has nobody to ride with, so hunt the rooks first.</li></ul>",
     battle: "Fight for the bridge",
   },
   {

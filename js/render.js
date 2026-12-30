@@ -29,7 +29,7 @@ function statusLine(c) {
       : S.board.some((p) => p && p.c === c && p.t === "b" && p.caps > 0)
         ? `<span class="ok">Armed${ever ? ", without limit" : ""}</span>`
         : "Bishop must capture first",
-    escort: ever ? (S.board.some((p) => p && p.c === c && p.t === "r") ? free : "No rook left to ride with") : pw.escort ? "Spent" : '<span class="ok">Ready</span>',
+    escort: pw.escort ? "Spent" : ever ? (S.board.some((p) => p && p.c === c && p.t === "r") ? `<span class="ok">${ESC_RIDES - (pw.rides | 0)}/${ESC_RIDES} rides left</span>` : "No rook left to ride with") : '<span class="ok">Ready</span>',
     cupid: ever
       ? S.board.some((p) => p && p.c === c && p.t === "q") ? free : "Silenced (no queen left)"
       : pw.cupid
@@ -283,7 +283,7 @@ function panelHTML() {
       : "",
     net || S.phase === "draft"
       ? ""
-      : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
+      : (S.camp && S.phase === "play" && skipOn() ? '<button class="btn" id="skipb">Win this battle</button>' : "") + `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
     live
       ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",
@@ -407,6 +407,7 @@ function render() {
   wireLesson();
   on0("again", again);
   on0("ease", campEasier);
+  on0("skipb", campSkip);
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();

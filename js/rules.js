@@ -95,6 +95,8 @@ const DEI = {
 };
 const KEYS = Object.keys(DEI);
 
+// how often the boss of chapter three may use the Royal Escort in one battle
+const ESC_RIDES = 5;
 const newPw = () => ({
   assassin: false,
   horse: { ch: 1, kid: null, ret: false, act: false },
