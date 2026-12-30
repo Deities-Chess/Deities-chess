@@ -28,6 +28,12 @@ body[data-screen="menu"] .home.band.lobby {
 .lp.on {
   opacity: 1;
 }
+/* the scenes on the screens beside the one shown stand still */
+.lp:not(.on) *,
+.lp:not(.on) *::before,
+.lp:not(.on) *::after {
+  animation-play-state: paused !important;
+}
 .lpin {
   width: 100%;
   max-width: 960px;
@@ -47,8 +53,7 @@ body[data-screen="menu"] .home.band.lobby {
   padding: 10px 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   color: var(--ink);
   font: 700 13px/1 var(--ui);
   letter-spacing: 0.04em;
@@ -85,8 +90,7 @@ body[data-screen="menu"] .home.band.lobby {
   transform: translateX(-50%);
   padding: 7px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 70%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--card) 84%, transparent);
 }
 .ldots i {
   width: 8px;
