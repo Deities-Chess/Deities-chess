@@ -365,7 +365,7 @@ function closeStory() {
   document.querySelector(`[data-stop="${at}"]`).focus({ preventScroll: true });
 }
 // the dark pages have their own music (musMood in js/music.js); it only changes when the mood does
-const DARK = new Set("storm strike face grief pact contract taken empty masks rule6 noface vow mirror rule7 gate7 descent drowned throne8 soul allies rule8 crownbreak holdgate".split(" "));
+const DARK_PAGES = new Set("storm strike face grief pact contract taken empty masks rule6 noface vow mirror rule7 gate7 descent drowned throne8 soul allies rule8 crownbreak holdgate".split(" "));
 let stMood = "";
 function bookMood(m) {
   if (m === stMood || typeof musMood !== "function") return;
@@ -383,7 +383,7 @@ function showPage(i) {
   if (i >= C.after && c.won <= stCh) return showPage(C.fight);
   stAt = i;
   stClear();
-  bookMood(DARK.has(P.s) ? "dark" : "");
+  bookMood(DARK_PAGES.has(P.s) ? "dark" : "");
   // the same picture moves on to its next moment; any other page brings a new picture
   const same = pic.dataset.scene === P.s && i === was + 1;
   pic.className = `pic s-${P.s}`;
