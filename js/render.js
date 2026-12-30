@@ -361,6 +361,9 @@ function render() {
     campHook();
   } catch (e) {}
   try {
+    musSync();
+  } catch (e) {}
+  try {
     if (
       S.bot &&
       S.phase === "over" &&
