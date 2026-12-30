@@ -30,5 +30,6 @@ var db=[Kw,tp,zp,wq,xq,Hq,Iq,Kw];var eb=[Lw,Dj,Ij,Mj,Wc,Ng,Og,Tg,Vg,zh,Vj,_j,ck,
 
 
 
+return STOCKFISH; // for the page itself, when it cannot have a worker
 }
 if(typeof window==='undefined')dcStockfishEngine();
