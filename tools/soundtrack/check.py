@@ -1,5 +1,8 @@
 import sys,numpy as np,importlib
-w=sys.argv[1]; m=importlib.import_module(w); s=m.s; SR=44100
+w=sys.argv[1]
+try: s=importlib.import_module(w).s
+except ImportError: s=getattr(importlib.import_module('songs'),w)()[0]
+SR=44100
 st=np.load(f'/tmp/{w}_stems.npy',allow_pickle=True).item()
 bs=s.bar*60/s.bpm; step=4; nb=int(max(b+d for T in s.t.values() for b,d,_,_ in T['n'])/s.bar)
 print('part  range   dB per 4 bars')
@@ -7,7 +10,7 @@ for k,x in st.items():
     q=[n[2] for n in s.t[k]['n']]; L=int(step*bs*SR)
     print(f'{k:6}{min(q):3}-{max(q):3}',' '.join(f'{10*np.log10((x[i:i+L]**2).mean()+1e-9):4.0f}' if (x[i:i+L]**2).mean()>1e-7 else '   .' for i in range(0,int(nb*bs*SR),L)))
 # clashes: semitone pairs (any octave) sounding together >= 0.4 beat, per half beat
-nm='C C# D Eb E F F# G Ab A Bb B'.split(); sus=[k for k in s.t if k not in('taiko','bd','perc','cym','eng','eng2','pno','harp','lute','bell')]
+nm='C C# D Eb E F F# G Ab A Bb B'.split(); sus=[k for k in s.t if k not in('drum','tamb','taiko','bd','perc','cym','eng','eng2','pno','harp','lute','bell')]
 out=[]
 for h in range(int(nb*s.bar)):
     t=h+.25; pcs={}

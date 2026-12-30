@@ -1,54 +1,98 @@
 // Deities Chess · The soundtrack
-// Three pieces, each quietly on a loop, chosen by what is on screen (musPick):
-//   menu   "The Pact" (assets/audio/menu.mp3): the lobby and every other page without a board, the campaign included
-//   boss   "Behind the Board" (assets/audio/boss.mp3): a campaign battle, from the first move until it is decided
-//   calm   "Misty Morning" (assets/audio/misty-morning.mp3): every other game, lesson and puzzle
-// Music starts after the first click or key press (browsers forbid sound before that), carries on from where it was
-// when you open another page, and fades out when the game's sound is muted, the tab is hidden or the music button is
-// turned off. Call musSync() whenever something it depends on has changed. A piece is only loaded once it is needed.
-// The two new pieces are written in tools/soundtrack.
+// What is on screen decides which kind of music plays (musPick), quietly in the background:
+//   menu   the lobby and every other page without a board, the campaign's map and book included
+//   boss   a campaign battle, from the first move until it is decided
+//   calm   every other game, lesson and puzzle
+// The songs of a kind take turns in a shuffled order: each is played once before any comes back, also over several
+// visits. Music starts after the first click or key press (browsers forbid sound before that), carries on from where it
+// was when you open another page, and fades out when the game's sound is muted, the tab is hidden or the music button is
+// turned off. Call musSync() whenever something it depends on has changed. A song is only loaded once it is needed.
+// All songs but Misty Morning are written in tools/soundtrack. To add one, put it in assets/audio and in a list here.
 
+// vol: how loud a song plays (Misty Morning is a much quieter recording than the others)
+const SONGS = {
+  menu: [
+    { id: "pact", src: "assets/audio/menu.mp3", vol: 0.26 }, // The Pact
+    { id: "market", src: "assets/audio/market.mp3", vol: 0.26 }, // Market Day in Hadevlnyia
+    { id: "road", src: "assets/audio/road.mp3", vol: 0.26 }, // The Road to the Fields
+    { id: "forest", src: "assets/audio/forest.mp3", vol: 0.26 }, // The Forest of Love
+  ],
+  boss: [{ id: "boss", src: "assets/audio/boss.mp3", vol: 0.28 }], // Behind the Board
+  calm: [
+    { id: "misty", src: "assets/audio/misty-morning.mp3", vol: 0.6 }, // Misty Morning
+    { id: "candle", src: "assets/audio/candle.mp3", vol: 0.18 }, // Candlelight
+    { id: "stone", src: "assets/audio/stone.mp3", vol: 0.18 }, // Quiet Stone
+  ],
+};
 const MUS = {
   on: true,
-  now: null, // the piece that should be playing
+  now: null, // the kind of music that should be playing
   gid: null, // the battle the boss music belongs to
   fade: 0,
-  // vol: how loud each piece plays (Misty Morning is a much quieter recording)
-  tr: {
-    menu: { src: "assets/audio/menu.mp3", vol: 0.26, el: null, lv: 0 },
-    boss: { src: "assets/audio/boss.mp3", vol: 0.28, el: null, lv: 0 },
-    calm: { src: "assets/audio/misty-morning.mp3", vol: 0.22, el: null, lv: 0 },
-  },
+  // one player for each kind: el = the audio element, song = what it plays, lv = its fade level from 0 to 1
+  tr: { menu: { el: null, song: null, lv: 0 }, boss: { el: null, song: null, lv: 0 }, calm: { el: null, song: null, lv: 0 } },
 };
 try {
   MUS.on = localStorage.getItem("dc-music") !== "0";
 } catch (e) {}
 
 const musGame = () => (typeof S !== "undefined" && S ? S : null);
-// which piece belongs to what is on screen; null = silence (a battle that has just been decided)
+// which kind of music belongs to what is on screen; null = silence (a battle that has just been decided)
 function musPick() {
   if (typeof scr === "undefined" || scr !== "game") return "menu";
   const s = musGame();
   if (s && s.camp > 0 && !s.lesson) return s.phase === "over" ? null : "boss";
   return "calm";
 }
+// the next song of a kind: taken from the shuffled queue (dc-music-q), which is refilled once it is empty
+function musNext(k) {
+  const all = SONGS[k];
+  if (all.length < 2) return all[0];
+  let o = {};
+  try {
+    o = JSON.parse(localStorage.getItem("dc-music-q") || "{}") || {};
+  } catch (e) {}
+  const v = o[k] || {},
+    q = (Array.isArray(v.q) ? v.q : []).filter((id) => all.some((s) => s.id === id));
+  if (!q.length) {
+    for (const s of all) q.splice(Math.floor(Math.random() * (q.length + 1)), 0, s.id);
+    if (q[0] === v.last) q.push(q.shift()); // never the same song twice in a row
+  }
+  const id = q.shift();
+  o[k] = { q, last: id };
+  try {
+    localStorage.setItem("dc-music-q", JSON.stringify(o));
+  } catch (e) {}
+  return all.find((s) => s.id === id);
+}
 function musEl(k) {
   const T = MUS.tr[k];
   if (T.el) return T.el;
-  const a = new Audio(T.src);
-  a.loop = true;
+  // pick up where the last page left off (a new battle starts its music from the top)
+  let o = null;
+  try {
+    o = JSON.parse(sessionStorage.getItem("dc-music-" + k) || "null");
+  } catch (e) {}
+  if (o && k === "boss" && o.gid !== MUS.gid) o = null;
+  const old = o && SONGS[k].find((s) => s.id === o.song);
+  T.song = old || musNext(k);
+  const a = new Audio(T.song.src);
+  a.loop = SONGS[k].length < 2;
   a.preload = "auto";
   a.volume = 0;
-  // pick up where the last page left off (a new battle starts its music from the top)
-  try {
-    const o = JSON.parse(sessionStorage.getItem("dc-music-" + k) || "null");
-    if (o && o.t > 0 && (k !== "boss" || o.gid === MUS.gid))
-      a.addEventListener("loadedmetadata", () => (a.currentTime = o.t % (a.duration || 1e9)), { once: true });
-  } catch (e) {}
+  if (old && o.t > 0)
+    a.addEventListener("loadedmetadata", () => (a.currentTime = o.t % (a.duration || 1e9)), { once: true });
+  // the same player goes on with the next song: browsers let it, because a click has started it before
+  a.addEventListener("ended", () => {
+    T.song = musNext(k);
+    T.lv = 0;
+    a.src = T.song.src;
+    musSync();
+  });
   T.el = a;
   return a;
 }
-// fade every piece towards where it should be, over about a second; pause the ones that have become silent.
+// fade every player towards where it should be, over about a second; pause the ones that have become silent.
 // The level is kept in lv, because iPhones ignore the volume a page sets.
 function musFade() {
   if (MUS.fade) return;
@@ -59,7 +103,7 @@ function musFade() {
       if (!T.el || T.el.paused) continue;
       const to = k === MUS.now ? 1 : 0;
       T.lv = to > T.lv ? Math.min(to, T.lv + 0.05) : Math.max(to, T.lv - 0.05);
-      T.el.volume = T.lv * T.vol;
+      T.el.volume = T.lv * T.song.vol;
       if (T.lv !== to) busy = true;
       else if (!to) T.el.pause();
     }
@@ -128,8 +172,11 @@ window.addEventListener("pagehide", () => {
   try {
     for (const k in MUS.tr) {
       const a = MUS.tr[k].el;
-      if (a && a.currentTime > 0)
-        sessionStorage.setItem("dc-music-" + k, JSON.stringify({ t: a.currentTime, gid: MUS.gid }));
+      if (a)
+        sessionStorage.setItem(
+          "dc-music-" + k,
+          JSON.stringify({ song: MUS.tr[k].song.id, t: a.currentTime, gid: MUS.gid }),
+        );
     }
   } catch (e) {}
 });
