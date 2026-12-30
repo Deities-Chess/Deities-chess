@@ -1,7 +1,7 @@
 // Deities Chess · Princess Valerie (the game reviewer) and Reficul's comments
 //
 // Princess Valerie reviews your games: what you did, how it turned out and what would have been better.
-// (Her story is still to be written, so she has no backstory here yet.) Reficul comments on your moves while you play him.
+// (Her own story is told in the campaign.) Reficul comments on your moves while you play him.
 
 /* ---------- portrait ---------- */
 const VALERIE_SVG = (cls = "") =>

@@ -65,7 +65,7 @@ function pageBoot() {
   $("#m-jfig").innerHTML = figSvg("joker");
   $("#m-trapfig").innerHTML = figSvg("joker");
   const sc = $("#mscene");
-  sc.innerHTML = CA_DEFS + CA2_DEFS + menuScene(campGet().ch);
+  sc.innerHTML = CA_DEFS + CA2_DEFS + CA3_DEFS + menuScene(campGet().ch);
   menuParallax(sc);
   // the opening (a slow approach, and the title appears) plays once per visit, not each time you come back
   try {
@@ -86,9 +86,9 @@ function pageRender() {
   const done = campGet().ch,
     b = BATTLES[done + 1],
     num = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-  $("#m-camp-k").textContent = `The campaign · Chapter ${num[done]}${b ? "" : " is being written"}`;
-  $("#m-camp-t").textContent = b ? b.t : "The road goes on";
-  $("#m-camp-go").textContent = !b ? "See the map" : done ? "Continue the story" : "Begin the story";
+  $("#m-camp-k").textContent = b ? `The campaign · Chapter ${num[done]}` : "The campaign · All eight chapters";
+  $("#m-camp-t").textContent = b ? b.t : "The war is over";
+  $("#m-camp-go").textContent = !b ? "Read it again" : done ? "Continue the story" : "Begin the story";
   $("#m-camp-r").innerHTML = num
     .map((x, i) => `<i class="${i < done ? "done" : i === done && b ? "next" : ""}"></i>`)
     .join("");
