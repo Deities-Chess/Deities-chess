@@ -335,7 +335,7 @@ function apply(S0, m, promo) {
       p.caps = 0;
       if (has(S, c, "martyr") && !pw.martyr) info.disarmed = { c, sq: m.to };
     }
-    if (m.type === "assassin") pw.assassin = true;
+    if (m.type === "assassin" && !(S.endless && S.endless[c])) pw.assassin = true; // endless: the campaign's Assassin
     if (m.type === "horse") {
       pw.horse.ch = 0;
       pw.horse.kid = p.id;

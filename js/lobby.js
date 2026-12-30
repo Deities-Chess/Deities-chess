@@ -1,7 +1,7 @@
 // Deities Chess · The lobby (index.html) and the royal leaderboard (also used by leaderboard.html)
 //
 // The lobby is four screens side by side. The main menu is in the middle; sliding right shows the leaderboard,
-// sliding left shows Learn & Puzzles, and one more slide left shows the campaign (not playable yet), with its
+// sliding left shows Learn & Puzzles, and one more slide left shows the way into the campaign (campaign.html), with its
 // prologue in a little book. Reading the prologue to the end unlocks the Story theme.
 
 /* ---------- the royal leaderboard: a podium for the top three, then the roll of honour ---------- */
@@ -323,7 +323,7 @@ const PROLOGUE = [
   },
   {
     h: "To be continued",
-    t: "<p>Valerie's story is still being written. The campaign is coming soon.</p><p class='bkfin'>You have read the prologue. The <b>Story</b> theme is yours.</p>",
+    t: "<p>Valerie's road begins in the campaign, with Chapter One: The Fallen Crown.</p><p class='bkfin'>You have read the prologue. The <b>Story</b> theme is yours.</p>",
   },
 ];
 let bookPg = 0;

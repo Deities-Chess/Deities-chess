@@ -27,6 +27,7 @@ const TITLES = {
   champion: { n: "Champion", d: "Win 5 rated games.", i: "🏆" },
   knight: { n: "Knight of the Realm", d: "Reach a rating of 1000.", i: "♞" },
   lord: { n: "Lord of the Realm", d: "Reach a rating of 1300.", i: "♛" },
+  avenger: { n: "Crown's Avenger", d: "Defeat the Assassin in chapter one of the campaign.", i: "👑" },
   pact: { n: "Keeper of the Pact", d: "Read the prologue of the campaign.", i: "📖" },
 };
 const TKEY = "dc-title",
@@ -70,6 +71,7 @@ function earned() {
     if (p.rating >= 1000) got.add("knight");
     if (p.rating >= 1300) got.add("lord");
   }
+  if (typeof campGet === "function" && campGet().won >= 1) got.add("avenger");
   try {
     if (localStorage.getItem("dc-story") === "1") got.add("pact");
   } catch (e) {}

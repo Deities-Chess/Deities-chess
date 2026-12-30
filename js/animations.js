@@ -1520,7 +1520,7 @@ function playFx(f) {
         pulseFig(f.c, f.d);
         break;
       case "start":
-        startFx();
+        startFx(S.camp ? "Chapter One" : "");
         break;
       case "claim":
         ascendFx(f);

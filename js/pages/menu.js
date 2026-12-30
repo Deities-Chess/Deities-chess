@@ -10,6 +10,6 @@ function pageRender() {
   c.hidden = !resumable();
   if (!c.hidden)
     $("#m-cont-d").textContent =
-      `${S.bot ? `against ${S.bot.who === "jester" ? "the Jester" : "the Ultimate Deity"}` : "on this device"} · move ${S.moveNo}`;
+      `${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
   lobbyRender();
 }

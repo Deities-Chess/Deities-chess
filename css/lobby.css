@@ -446,7 +446,7 @@ body[data-screen="menu"] .home.band.lobby {
   position: relative;
   padding: clamp(20px, 4vw, 40px);
   color: #fff8ea;
-  max-width: 620px;
+  max-width: 640px;
   background: radial-gradient(120% 100% at 0% 0%, #1a0a2ecc, #1a0a2e66 55%, transparent 80%);
   display: grid;
   gap: 8px;
@@ -500,6 +500,18 @@ body[data-screen="menu"] .home.band.lobby {
   cursor: pointer;
   box-shadow: 0 10px 24px -10px #000c;
   transition: transform 0.2s;
+}
+.campbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+a.bookbtn {
+  text-decoration: none;
+}
+.campgo {
+  background: linear-gradient(180deg, #ffe9a8, #e6b22e);
+  border-color: #7a5208;
 }
 .bookbtn:hover {
   transform: translateY(-2px) rotate(-0.5deg);

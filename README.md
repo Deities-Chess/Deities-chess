@@ -40,7 +40,7 @@ Full rules are in the game under **How to play**.
 
 Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an Ultimate Deity who comments on your moves, a royal leaderboard, ambient medieval music ("Misty Morning"), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fifteen themes: seven classic and six cinematic deity themes, the Story theme (unlocked by reading the campaign's prologue) and a secret one, all with animated backgrounds. Achievements earn titles that players can carry on the leaderboard.
 
-The lobby slides: right to the leaderboard, left to Learn & Puzzles, and further left to the campaign, which is coming soon (its prologue can already be read).
+The lobby slides: right to the leaderboard, left to Learn & Puzzles, and further left to the campaign: a map of Princess Valerie's road, with chapter one (an animated storybook and a battle against the Assassin) ready to play.
 
 ## Files
 
@@ -52,6 +52,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `play.html` | The board: a game on one screen, against the Ultimate Deity, or a lesson or puzzle |
 | `online.html` | Play online: host or join, then the game |
 | `ultimate-deity.html` | Settings for a game against the computer |
+| `campaign.html` | The campaign: the map, and chapter one as a storybook |
 | `tutorial.html`, `puzzles.html` | Learn: lessons, puzzles and random puzzles |
 | `login.html`, `account.html` | Log in or create an account; your profile, username and favourite deity |
 | `leaderboard.html` | Ratings of all players with a rated game |
@@ -61,7 +62,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | Folder | What is in it |
 |---|---|
 | `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
-| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the classic ones). `valerie.js` is Princess Valerie and the Ultimate Deity's comments, `music.js` plays the ambient music from `assets/audio/`. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `achievements.js` the achievements and titles. `main.js` starts each page |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, the Ultimate Deity, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the classic ones). `valerie.js` is Princess Valerie and the Ultimate Deity's comments, `music.js` plays the ambient music from `assets/audio/`. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `achievements.js` the achievements and titles. `campaign.js` keeps the campaign's progress and its battles; `campaign-art.js`, `campaign-scenes.js` and `campaign-map.js` draw its pictures, and the story text is in `pages/campaign.js`. `main.js` starts each page |
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
 | `assets/img/` | Logo, browser icons and the Ultimate Deity emblem |

@@ -1,0 +1,410 @@
+// Deities Chess · The campaign's pictures
+//
+// Every picture of the story is drawn here with code: no image files. A picture is a stack of layers on a
+// 1200 x 675 stage. Still parts are whole-stage layers; parts that move are small pieces of their own ("bits"),
+// so the browser only has to slide finished pictures around. That keeps the animations smooth and easy on the battery.
+// The movements are in css/campaign.css (classes a-...), and they all come to rest after a while.
+
+/* ---------- drawing helpers ---------- */
+const caRnd = (seed) => {
+  let a = seed >>> 0;
+  return (lo = 0, hi = 1) => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return lo + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (hi - lo);
+  };
+};
+const n1 = (v) => Math.round(v * 10) / 10;
+// p(path, fill, outline, outline width, more attributes)
+const caP = (d, f = "none", s = "", w = 3, x = "") =>
+  `<path d="${d}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ""} ${x}/>`;
+const caG = (x, y, s, h, more = "") =>
+  `<g transform="translate(${n1(x)} ${n1(y)}) scale(${Array.isArray(s) ? s.join(" ") : s})${more ? " " + more : ""}">${h}</g>`;
+const caE = (x, y, rx, ry, f, o = 1) =>
+  `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(rx)}" ry="${n1(ry)}" fill="${f}"${o < 1 ? ` opacity="${n1(o * 10) / 10}"` : ""}/>`;
+// a still layer over the whole stage, and a small moving piece at x, y (its top left corner) of size w x h
+const caLayer = (h, cls = "", css = "") =>
+  `<svg class="ly ${cls}"${css ? ` style="${css}"` : ""} viewBox="0 0 1200 675" preserveAspectRatio="none">${h}</svg>`;
+const caBit = (x, y, w, h, inner, cls = "", css = "") =>
+  `<svg class="bit ${cls}" style="left:${n1((x / 1200) * 1000) / 10}%;top:${n1((y / 675) * 1000) / 10}%;width:${n1((w / 1200) * 1000) / 10}%;height:${n1((h / 675) * 1000) / 10}%;${css}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none">${inner}</svg>`;
+
+// colours and shadings used by all pictures; put into the page once
+const caStop = (a) => a.map(([o, c, p]) => `<stop offset="${o}" stop-color="${c}"${p != null ? ` stop-opacity="${p}"` : ""}/>`).join("");
+const caLin = (id, a, x2 = 0, y2 = 1) =>
+  `<linearGradient id="k-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${caStop(a)}</linearGradient>`;
+const caRad = (id, a, cx = 0.5, cy = 0.5, r = 0.5) =>
+  `<radialGradient id="k-${id}" cx="${cx}" cy="${cy}" r="${r}">${caStop(a)}</radialGradient>`;
+const CA_DEFS = `<svg id="cadefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+${caLin("dusk", [[0, "#4a3a63"], [0.3, "#8a5a78"], [0.55, "#d98a6a"], [0.75, "#f4bf7e"], [1, "#f8dda6"]])}
+${caLin("storm", [[0, "#0d1226"], [0.45, "#232c4d"], [0.8, "#4a5478"], [1, "#6d7393"]])}
+${caLin("dawn", [[0, "#7fb2d9"], [0.5, "#f6d9b0"], [1, "#ffc98a"]])}
+${caLin("night", [[0, "#0c1330"], [1, "#2c3a6b"]])}
+${caLin("stone", [[0, "#efdfc0"], [0.55, "#d4bd96"], [1, "#9c8264"]], 1, 0)}
+${caLin("stoneN", [[0, "#7f86a6"], [0.55, "#5b6184"], [1, "#363b59"]], 1, 0)}
+${caLin("roof", [[0, "#c4473f"], [0.5, "#a02f33"], [1, "#6b1c28"]], 1, 0)}
+${caLin("roofN", [[0, "#5c3a5e"], [0.5, "#432a4b"], [1, "#271a33"]], 1, 0)}
+${caLin("hill1", [[0, "#8d9a56"], [1, "#4f6236"]])}
+${caLin("hill2", [[0, "#6f7f45"], [1, "#35472b"]])}
+${caLin("mud", [[0, "#8a6a45"], [1, "#4c3626"]])}
+${caLin("hillN", [[0, "#36425c"], [1, "#181f33"]])}
+${caLin("wallW", [[0, "#8d6f5c"], [0.6, "#b39272"], [1, "#9a7a5e"]])}
+${caLin("wallN", [[0, "#1f2340"], [0.6, "#3a3f63"], [1, "#2b2f4e"]])}
+${caLin("wallD", [[0, "#a98a72"], [0.6, "#e3c39a"], [1, "#cba67e"]])}
+${caLin("wallR", [[0, "#170d1e"], [0.6, "#3b1c33"], [1, "#2a1224"]])}
+${caLin("colW", [[0, "#e8d3ae"], [0.5, "#cdb38a"], [1, "#8c7052"]], 1, 0)}
+${caLin("colN", [[0, "#6d7399"], [0.5, "#4b5077"], [1, "#2a2e4c"]], 1, 0)}
+${caLin("colR", [[0, "#5e3850"], [0.5, "#42233a"], [1, "#220f20"]], 1, 0)}
+${caLin("gold", [[0, "#ffe9a0"], [0.5, "#e6b22e"], [1, "#a8700f"]])}
+${caLin("steel", [[0, "#f4f7fb"], [0.5, "#b7c0cc"], [1, "#6c7685"]])}
+${caLin("dress", [[0, "#5a83ee"], [0.6, "#3a62d6"], [1, "#233f9c"]])}
+${caLin("hair", [[0, "#d9743a"], [0.6, "#b04f22"], [1, "#7a2e14"]])}
+${caLin("robe", [[0, "#c9343f"], [0.6, "#a01f30"], [1, "#6d1222"]])}
+${caLin("cloak", [[0, "#3d3349"], [0.55, "#2a2233"], [1, "#130e1a"]])}
+${caLin("envoy", [[0, "#4fa39a"], [0.6, "#2f7f7a"], [1, "#1d5552"]])}
+${caLin("skin", [[0, "#ffe6d2"], [1, "#f4c9ab"]])}
+${caLin("wood", [[0, "#a8713f"], [1, "#5f3a1e"]])}
+${caLin("paper", [[0, "#fbf1d6"], [1, "#e7d1a0"]])}
+${caRad("sun", [[0, "#fffbe6"], [0.25, "#ffe9b0"], [0.6, "#ffc77a", 0.45], [1, "#ffb060", 0]])}
+${caRad("glow", [[0, "#ffe7a0", 0.95], [0.4, "#ffb347", 0.45], [1, "#ff8a2a", 0]])}
+${caRad("moon", [[0, "#e6eeff", 0.9], [0.4, "#a9bbf0", 0.35], [1, "#8fa3e0", 0]])}
+${caRad("hell", [[0, "#ffd27a", 0.95], [0.35, "#ff5a2a", 0.6], [1, "#a3101c", 0]])}
+${caRad("redg", [[0, "#ff5a5a", 0.9], [0.4, "#e01e37", 0.4], [1, "#c0192d", 0]])}
+${caRad("puff", [[0, "#5a4a4e", 0.75], [0.6, "#5a4a4e", 0.42], [1, "#5a4a4e", 0]])}
+${caRad("fog", [[0, "#1a0f22", 0.85], [0.55, "#1a0f22", 0.5], [1, "#1a0f22", 0]])}
+${caRad("mist", [[0, "#8d7396", 0.5], [0.6, "#6a5078", 0.28], [1, "#6a5078", 0]])}
+${caRad("fogR", [[0, "#7a2038", 0.55], [1, "#7a2038", 0]])}
+${caRad("cloudN", [[0, "#1b2240", 1], [0.65, "#1b2240", 0.8], [1, "#1b2240", 0]])}
+${caRad("vig", [[0.55, "#1a0a10", 0], [1, "#1a0a10", 0.62]], 0.5, 0.48, 0.75)}
+${caRad("shade", [[0, "#000", 0.42], [1, "#000", 0]])}
+</defs></svg>`;
+
+/* ---------- nature and buildings ---------- */
+// broad, dry brush strokes: the painted paper look of skies and walls
+function caBrush(r, n, x0, y0, x1, y1, cols, o = 0.12, len = 260) {
+  let h = "";
+  for (let i = 0; i < n; i++) {
+    const x = r(x0, x1),
+      y = r(y0, y1),
+      l = r(len * 0.4, len),
+      k = r(2, 9);
+    h += `<path d="M${n1(x)} ${n1(y)}q${n1(l / 2)} ${n1(r(-10, 10))} ${n1(l)} ${n1(r(-5, 5))}" stroke="${cols[(r() * cols.length) | 0]}" stroke-width="${n1(k)}" opacity="${n1(r(o * 4, o * 12)) / 10}" fill="none" stroke-linecap="round"/>`;
+  }
+  return h;
+}
+function caCloud(x, y, s, f, o = 1, hi = "#fff") {
+  return caG(
+    x,
+    y,
+    s,
+    `<g opacity="${o}">${caP("M-90 20c-26 0-30-34-4-38 2-30 44-40 60-16 14-26 58-24 66 6 24-12 52 6 44 28 16 4 14 20-2 20z", f)}${caP("M-70 8c10-14 26-14 36-4M-4-2c10-14 30-14 40 0", "none", hi, 4, 'opacity=".35"')}</g>`,
+  );
+}
+function caGrass(r, n, x0, x1, y, col, h = 26) {
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const x = r(x0, x1),
+      t = r(h * 0.4, h),
+      b = r(-8, 8);
+    d += `M${n1(x)} ${n1(y(x) + 3)}q${n1(b * 0.2)} ${n1(-t * 0.6)} ${n1(b)} ${n1(-t)}`;
+  }
+  return caP(d, "none", col, 2.4);
+}
+const caTree = (x, y, s, a = "#5f7a3c", b = "#3f5a2c") =>
+  caG(
+    x,
+    y,
+    s,
+    caP("M-4 0l2-30h6l3 30z", "#5a3d26") +
+      caP("M0-92c22 0 30 18 24 30 12 6 8 32-12 32h-26c-20 0-24-24-10-32-8-14 2-30 24-30z", a, "#2c3d20", 2.4) +
+      caP("M2-88c18 2 24 16 18 28 12 8 8 28-10 28H0c16-12 12-36 2-56z", b, "", 0, 'opacity=".7"') +
+      caP("M-14-70q6-10 14-8M-22-48q6-8 14-6", "none", "#a9bd6a", 2.6),
+  );
+const caPine = (x, y, s, a = "#3f5a3c") =>
+  caG(x, y, s, caP("M-3 0v-14h6V0z", "#4a3220") + caP("M0-96L-22-56h10L-28-30h12L-34-10h68L16-30h12L12-56h10z", a, "#1e2c1e", 2.2) + caP("M0-96l22 40H12l16 26H16l18 20H6z", "#000", "", 0, 'opacity=".16"'));
+
+// one tower or wall with its own scattered stones, windows and roof
+function caTower(r, x, y, w, h, o = {}) {
+  const N = o.night,
+    st = N ? "url(#k-stoneN)" : "url(#k-stone)",
+    ln = N ? "#1d2138" : "#5c4630",
+    a = N ? "#8f97ba" : "#f8ecd2",
+    b = N ? "#3c4263" : "#b0966e";
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${st}" stroke="${ln}" stroke-width="2.6"/>`;
+  const m = Math.round((w * h) / 520);
+  for (let i = 0; i < m; i++) {
+    const bw = r(7, 13);
+    s += `<rect x="${n1(x + 3 + r(0, Math.max(1, w - bw - 6)))}" y="${n1(y + 6 + Math.floor(r(0, (h - 14) / 7)) * 7)}" width="${n1(bw)}" height="5" rx="1.6" fill="${r() < 0.5 ? a : b}" opacity=".55"/>`;
+  }
+  s += `<rect x="${n1(x + w * 0.7)}" y="${y}" width="${n1(w * 0.3)}" height="${h}" fill="#1a1020" opacity=".16"/>`;
+  for (const [wx, wy, ws = 1] of o.win || [])
+    s += caG(x + wx * w, y + wy * h, ws, caE(0, 0, 22, 25, "url(#k-glow)", 0.6) + caP("M-5 8V-3a5 6 0 0 1 10 0V8z", o.dark ? "#2a2338" : "#ffd98a", ln, 2) + caP("M0-8V8M-5 1H5", "none", ln, 1.2));
+  if (o.roof) {
+    const rh = o.roof,
+      ov = w * 0.16,
+      cx = x + w / 2;
+    s += caP(`M${x - ov} ${y + 3}L${cx} ${y - rh}L${x + w + ov} ${y + 3}Q${cx} ${y + 12} ${x - ov} ${y + 3}z`, N ? "url(#k-roofN)" : "url(#k-roof)", N ? "#140d1c" : "#4d1420", 2.6);
+    // rows of roof tiles
+    let t = "";
+    for (let k = 1; k * 9 < rh - 6; k++) {
+      const yy = y + 3 - k * 9,
+        half = (w / 2 + ov) * (1 - (k * 9) / rh);
+      for (let q = -half + 5; q < half - 11; q += 8) t += `M${n1(cx + q)} ${n1(yy)}q4 5 8 0`;
+    }
+    s += caP(t, "none", N ? "#171022" : "#5e1822", 1.3, 'opacity=".6"');
+    s += `<circle cx="${cx}" cy="${y - rh}" r="3.4" fill="url(#k-gold)"/>`;
+  } else {
+    const c = Math.max(3, Math.round(w / 15)),
+      cw = w / (c * 2 - 1);
+    s += `<rect x="${x - 4}" y="${y - 2}" width="${w + 8}" height="8" fill="${st}" stroke="${ln}" stroke-width="2.2"/>`;
+    for (let i = 0; i < c; i++)
+      s += `<rect x="${n1(x + i * 2 * cw)}" y="${n1(y - 13)}" width="${n1(cw)}" height="12" fill="${st}" stroke="${ln}" stroke-width="2"/>`;
+  }
+  return s;
+}
+// the castle of Hadevlnyia, about 460 wide and 430 high, standing on y = 0
+function caCastle(night, seed = 7) {
+  const r = caRnd(seed),
+    o = night ? { night: true } : {};
+  const ln = night ? "#1d2138" : "#5c4630";
+  return (
+    caTower(r, -72, -262, 60, 262, { ...o, roof: 92, win: [[0.5, 0.12, 1.1], [0.5, 0.36]] }) +
+    caTower(r, 26, -222, 54, 222, { ...o, roof: 80, win: [[0.5, 0.16], [0.5, 0.42]] }) +
+    caTower(r, -32, -330, 72, 330, { ...o, roof: 112, win: [[0.5, 0.1, 1.4], [0.28, 0.27], [0.72, 0.27], [0.5, 0.42]] }) +
+    caTower(r, -168, -150, 96, 150, { ...o, win: [[0.3, 0.4], [0.7, 0.4]] }) +
+    caTower(r, 84, -140, 96, 140, { ...o, win: [[0.3, 0.42], [0.7, 0.42]] }) +
+    caTower(r, -212, -196, 54, 196, { ...o, roof: 78, win: [[0.5, 0.18], [0.5, 0.5]] }) +
+    caTower(r, 164, -182, 56, 182, { ...o, roof: 80, win: [[0.5, 0.18], [0.5, 0.5]] }) +
+    caTower(r, -78, -112, 160, 112, { ...o, win: [[0.12, 0.35], [0.88, 0.35]] }) +
+    // the great gate
+    caP("M-32 0v-48a32 34 0 0 1 64 0V0z", night ? "#120f1e" : "#3a2618", ln, 4) +
+    caP("M-32-20H32M-32-40H32M-20 0v-76M-8 0v-82M8 0v-82M20 0v-76", "none", night ? "#3a3f5e" : "#8a6a44", 3) +
+    // war scars: a breach, cracks and scorch marks
+    caP("M150-140l10 12 6-6 8 16 8-8v-20z", night ? "#141a30" : "#c99a72", ln, 2) +
+    caP("M-140-120l10 22-8 12 12 24M110-96l-8 20 10 14-6 22M-60-210l8 16-6 12 10 18", "none", ln, 2.4, 'opacity=".75"') +
+    caE(-110, -30, 34, 22, "#2a1a18", 0.3) +
+    caE(120, -110, 26, 18, "#2a1a18", 0.3)
+  );
+}
+const caFlag = (x, y, col, em = "#e6b22e", s = 1) =>
+  caG(x, y, s, caP("M0 0c16-8 28 8 46 0l-9 13 9 13c-18 8-30-8-46 0z", col, "#2a1512", 2.2) + caP("M14 7l3 6 6 1-5 4 1 6-5-3-5 3 1-6-4-4 6-1z", em));
+// a burnt-out cottage
+function caRuin(r, x, y, s) {
+  return caG(
+    x,
+    y,
+    s,
+    caP("M-44 0v-46l14-8 10 6 14-20 16 24 12-6 20 14V0z", "#b79a74", "#3a2618", 3) +
+      caP("M-44-46L-4-92 8-78M42-36L20-62", "none", "#3a2618", 7) +
+      caP("M-30-62l30 16M-16-76l26 22", "none", "#3a2618", 4) +
+      caP("M-14 0v-26h20V0z", "#2a1a14") +
+      caP("M20-28h12v12H20z", "#2a1a14") +
+      caP("M-40-30h12M-36-18h14M12-8h16M-8-36h12", "none", "#8a6a48", 2.4) +
+      caP("M-44-46q8 14 0 24M6-60q10 20 2 34", "none", "#2a1a14", 6, 'opacity=".4"'),
+  );
+}
+
+/* ---------- the throne room; mood: "day", "night", "red" or "dawn" ---------- */
+const CA_WIN = { day: "url(#k-dusk)", night: "url(#k-night)", red: "url(#k-wallR)", dawn: "url(#k-dawn)" };
+function caHall(mood) {
+  const r = caRnd(41),
+    wall = { day: "url(#k-wallW)", night: "url(#k-wallN)", red: "url(#k-wallR)", dawn: "url(#k-wallD)" }[mood],
+    col = mood === "night" ? "url(#k-colN)" : mood === "red" ? "url(#k-colR)" : "url(#k-colW)",
+    ln = mood === "night" ? "#171a30" : mood === "red" ? "#12070f" : "#4c3524",
+    tA = { day: "#e2c79c", night: "#5a618c", red: "#54283f", dawn: "#f3d9ac" }[mood],
+    tB = { day: "#7c4a3c", night: "#262b4a", red: "#1f0d1c", dawn: "#94604a" }[mood];
+  let h = `<rect width="1200" height="675" fill="${wall}"/>`;
+  // wall stones
+  for (let y = 0, k = 0; y < 430; y += 34, k++)
+    for (let x = (k % 2) * -40; x < 1200; x += 80)
+      h += `<rect x="${n1(x + 2)}" y="${y + 2}" width="76" height="30" rx="5" fill="${r() < 0.5 ? "#fff" : "#000"}" opacity="${n1(r(0.2, 0.9)) / 10}"/>`;
+  h += caBrush(r, 46, -40, 0, 1100, 420, ["#fff", "#000"], 0.05, 220);
+  // vaulted ceiling
+  h += caP("M0 0H1200V56Q1050 6 900 92 750 6 600 92 450 6 300 92 150 6 0 56z", "#000", "", 0, 'opacity=".28"');
+  h += caP("M0 60Q150 10 300 96 450 10 600 96 750 10 900 96 1050 10 1200 60", "none", ln, 9) + caP("M0 60Q150 10 300 96 450 10 600 96 750 10 900 96 1050 10 1200 60", "none", tA, 3.4);
+  // tall windows with leaded glass
+  for (const x of [150, 450, 750, 1050]) {
+    h += caP(`M${x - 58} 366V196a58 74 0 0 1 116 0V366z`, col, ln, 4);
+    h += caP(`M${x - 44} 356V198a44 60 0 0 1 88 0V356z`, CA_WIN[mood], ln, 3);
+    if (mood === "red") h += caP(`M${x - 44} 356V198a44 60 0 0 1 88 0V356z`, "#c0192d", "", 0, 'opacity=".22"');
+    h += caP(`M${x} 138V356M${x - 44} 200H${x + 44}M${x - 44} 252H${x + 44}M${x - 44} 304H${x + 44}`, "none", ln, 3);
+    h += caP(`M${x - 44} 252l44-52 44 52-44 52z`, "none", ln, 2.4);
+    const g = [["#d6304a", -22, 226], ["#3a7bd5", 22, 226], ["#e6b22e", -22, 278], ["#2f9e5b", 22, 278]];
+    for (const [c, a, b] of g) h += caP(`M${x + a} ${b - 14}l12 14-12 14-12-14z`, c, "", 0, `opacity="${mood === "day" || mood === "dawn" ? 0.75 : 0.3}"`);
+    h += `<rect x="${x - 66}" y="362" width="132" height="12" rx="3" fill="${col}" stroke="${ln}" stroke-width="3"/>`;
+  }
+  // the chequered floor, running to a vanishing point behind the throne
+  h += `<rect y="430" width="1200" height="245" fill="${tB}"/>`;
+  const ys = [430, 446, 468, 498, 538, 592, 675],
+    vx = 600,
+    vy = 330;
+  for (let q = 0; q < 6; q++)
+    for (let c = -14; c < 14; c++) {
+      if ((q + c) & 1) continue;
+      const at = (cc, y) => vx + cc * 118 * ((y - vy) / (675 - vy));
+      h += `<path d="M${n1(at(c, ys[q]))} ${ys[q]}L${n1(at(c + 1, ys[q]))} ${ys[q]}L${n1(at(c + 1, ys[q + 1]))} ${ys[q + 1]}L${n1(at(c, ys[q + 1]))} ${ys[q + 1]}z" fill="${tA}" opacity="${n1(8 - r(0, 1.6)) / 10}"/>`;
+    }
+  h += `<rect y="426" width="1200" height="9" fill="${ln}"/>`;
+  // the dais, the carpet and the throne
+  h += caP("M400 446h400l24 22H376z", col, ln, 3) + caP("M370 468h460l30 26H340z", col, ln, 3);
+  h += caP("M548 440h104l108 235H440z", mood === "night" ? "#4a1c3e" : mood === "red" ? "#5a1024" : "#a01f30", ln, 3) + caP("M560 440L466 675M640 440l94 235", "none", "#e6b22e", 4, 'opacity=".8"');
+  h += caP("M540 442V214q60-64 120 0v228z", "url(#k-wood)", ln, 4) + caP("M554 400V230q46-46 92 0v170z", "url(#k-robe)", ln, 3);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) h += `<circle cx="${578 + j * 44}" cy="${254 + i * 38}" r="4" fill="url(#k-gold)"/>`;
+  h += caP("M530 214q8-26 26-10 4-34 44-44 40 10 44 44 18-16 26 10-70-44-140 0z", "url(#k-gold)", ln, 3) + `<circle cx="600" cy="184" r="8" fill="#d6304a" stroke="${ln}" stroke-width="2.4"/>`;
+  h += `<rect x="520" y="352" width="28" height="92" rx="6" fill="url(#k-wood)" stroke="${ln}" stroke-width="3"/><rect x="652" y="352" width="28" height="92" rx="6" fill="url(#k-wood)" stroke="${ln}" stroke-width="3"/><circle cx="534" cy="350" r="12" fill="url(#k-gold)" stroke="${ln}" stroke-width="3"/><circle cx="666" cy="350" r="12" fill="url(#k-gold)" stroke="${ln}" stroke-width="3"/>`;
+  // columns and long banners between the windows
+  for (const x of [0, 300, 900, 1200]) {
+    h += `<rect x="${x - 30}" y="96" width="60" height="334" fill="${col}" stroke="${ln}" stroke-width="3.4"/>`;
+    h += caP(`M${x - 14} 116V410M${x + 2} 116V410M${x + 16} 116V410`, "none", ln, 2, 'opacity=".45"');
+    h += `<rect x="${x - 42}" y="82" width="84" height="22" rx="5" fill="${col}" stroke="${ln}" stroke-width="3.4"/><rect x="${x - 42}" y="416" width="84" height="22" rx="5" fill="${col}" stroke="${ln}" stroke-width="3.4"/>`;
+  }
+  for (const x of [300, 900]) {
+    h += caP(`M${x - 24} 128h48v176l-24-22-24 22z`, mood === "night" ? "#3c2a62" : mood === "red" ? "#4a0f24" : "#2d4fb0", ln, 3) + caP(`M${x - 18} 134h36`, "none", "#e6b22e", 3);
+    h += caG(x, 196, 0.8, caP("M-20 14l-4-28 14 10L0-22l10 18 14-10-4 28z", "url(#k-gold)", ln, 2.4) + caP("M-20 22h40", "none", "#e6b22e", 5));
+  }
+  return h;
+}
+// a wall torch: the flame is a moving bit
+const caTorch = (x, y, blue) =>
+  caBit(x - 70, y - 110, 140, 150, caE(x, y - 34, 68, 68, blue ? "url(#k-moon)" : "url(#k-glow)"), "a-flick") +
+  caBit(x - 20, y - 66, 40, 96, caP(`M${x - 6} ${y - 8}h12l-3 34h-6z`, "url(#k-wood)", "#2a1512", 2.4) + caP(`M${x - 11} ${y - 14}h22v8h-22z`, "url(#k-steel)", "#2a1512", 2.4)) +
+  caBit(
+    x - 18,
+    y - 60,
+    36,
+    50,
+    caP(`M${x} ${y - 58}c14 16 16 30 8 44h-16c-10-14-4-22 0-30 2 6 4 8 6 8-2-8 0-14 2-22z`, blue ? "#8fb4ff" : "#ff9a2a") + caP(`M${x} ${y - 38}c8 10 8 16 4 24h-8c-5-8-1-14 4-24z`, blue ? "#e9f1ff" : "#ffe7a0"),
+    "a-flame",
+  );
+
+/* ---------- the characters: simple, rounded shapes with a dark outline. Each stands on y = 0 ---------- */
+const CO = "#33191a";
+const caCrownS = (x, y, s, rot = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-18 8l-4-22 11 9L0-20l11 15 11-9-4 22z", "url(#k-gold)", CO, 2.4)}<circle cx="0" cy="-2" r="3.2" fill="#5aa8ff" stroke="${CO}" stroke-width="1.4"/></g>`;
+const caCrownK = (x, y, s, rot = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-26-4Q0-46 26-4z", "#a01f30", CO, 2.6)}${caP("M-30 14l-6-32 16 12L0-30l20 24 16-12-6 32z", "url(#k-gold)", CO, 3)}${caP("M-30 14Q0 22 30 14v9Q0 31-30 23z", "url(#k-gold)", CO, 2.6)}<circle cy="4" r="4.6" fill="#d6304a" stroke="${CO}" stroke-width="1.6"/><circle cx="-16" cy="6" r="3.2" fill="#3a7bd5"/><circle cx="16" cy="6" r="3.2" fill="#2f9e5b"/><circle cy="-33" r="4" fill="url(#k-gold)" stroke="${CO}" stroke-width="1.6"/></g>`;
+// Princess Valerie from the front. mood: calm, fear, brave, plead, sad. arms: down, plead, fists
+function caVal(o = {}) {
+  const m = o.mood || "calm";
+  const brow = { calm: "M-19-268q7-4 13 0M6-268q7-4 13 0", fear: "M-20-268q7-6 13-7M7-275q7 1 13 7", brave: "M-20-273l14 5M6-268l14-5", plead: "M-20-267q7-6 13-8M7-275q7 2 13 8", sad: "M-20-266q7-5 13-7M7-273q7 2 13 7" }[m];
+  const mouth = { calm: "M-7-236q7 6 14 0", fear: "M-5-233a5 6 0 1 1 10 0a5 6 0 1 1-10 0", brave: "M-6-234h12", plead: "M-6-232q6-6 12 0", sad: "M-7-231q7-6 14 0" }[m];
+  const arms = {
+    down: caP("M-30-198c-20 16-28 56-24 92l14 2c0-30 6-52 20-66z", "url(#k-dress)", CO, 3) + caP("M30-198c20 16 28 56 24 92l-14 2c0-30-6-52-20-66z", "url(#k-dress)", CO, 3) + caE(-47, -98, 8, 10, "url(#k-skin)") + caE(47, -98, 8, 10, "url(#k-skin)"),
+    plead: caP("M-30-198c-22 14-24 44-14 58 14 10 32 0 42-14l-6-12c-10 8-18 10-22 6 0-8 6-16 14-22z", "url(#k-dress)", CO, 3) + caP("M30-198c22 14 24 44 14 58-14 10-32 0-42-14l6-12c10 8 18 10 22 6 0-8-6-16-14-22z", "url(#k-dress)", CO, 3) + caP("M-9-172q9-14 18 0l-2 22H-7z", "url(#k-skin)", CO, 2.6) + caP("M0-178v26", "none", CO, 1.8),
+    fists: caP("M-30-198c-26 12-38 44-32 74l15 0c-2-24 6-42 24-52z", "url(#k-dress)", CO, 3) + caP("M30-198c26 12 38 44 32 74l-15 0c2-24-6-42-24-52z", "url(#k-dress)", CO, 3) + `<circle cx="-54" cy="-118" r="10" fill="url(#k-skin)" stroke="${CO}" stroke-width="2.6"/><circle cx="54" cy="-118" r="10" fill="url(#k-skin)" stroke="${CO}" stroke-width="2.6"/>`,
+  }[o.arms || "down"];
+  return (
+    caE(0, 2, 92, 11, "url(#k-shade)") +
+    caP("M-36-262c-12 40-24 78-14 118 34 14 66 14 100 0 10-40-2-78-14-118z", "url(#k-hair)", CO, 3) +
+    caP("M-24-150C-34-90-62-40-74 0q74 18 148 0C62-40 34-90 24-150z", "url(#k-dress)", CO, 3) +
+    caP("M-10-140Q-24-60-30 6M10-140q14 80 20 146M0-138V8", "none", "#1c3486", 2.6, 'opacity=".55"') +
+    caP("M-72-14q72 18 144 0l3 13q-75 20-150 0z", "url(#k-gold)", CO, 2.4) +
+    caP("M-32-202q32-16 64 0l-8 58q-24 9-48 0z", "url(#k-dress)", CO, 3) +
+    caP("M-14-206q14 16 28 0l-4 16q-10 7-20 0z", "#fff6e4", CO, 2) +
+    caP("M-25-147q25 9 50 0l1 9q-26 9-52 0z", "url(#k-gold)", CO, 2) +
+    arms +
+    caP("M-8-220h16v18q-8 8-16 0z", "#f0bf9f") +
+    `<ellipse cy="-252" rx="31" ry="34" fill="url(#k-skin)" stroke="${CO}" stroke-width="3"/>` +
+    caP("M-33-244c-6-34 10-50 33-50s39 16 33 50c-6-20-16-30-34-30s-26 10-32 30z", "url(#k-hair)", CO, 3) +
+    caP("M-20-284q10-6 18-4M8-286q10 2 14 8", "none", "#f2a56a", 2.6) +
+    caCrownS(0, -292, 1.05) +
+    `<ellipse cx="-12" cy="-253" rx="${m === "fear" ? 5 : 4}" ry="${m === "fear" ? 6.4 : 5}" fill="#241012"/><ellipse cx="12" cy="-253" rx="${m === "fear" ? 5 : 4}" ry="${m === "fear" ? 6.4 : 5}" fill="#241012"/><circle cx="-10.6" cy="-255" r="1.6" fill="#fff"/><circle cx="13.4" cy="-255" r="1.6" fill="#fff"/>` +
+    caE(-20, -242, 6, 4, "#ff8f8f", 0.5) + caE(20, -242, 6, 4, "#ff8f8f", 0.5) +
+    caP(brow, "none", "#7a2e14", 3) +
+    caP(mouth, m === "fear" ? "#8a2f3a" : "none", "#8a2f3a", 2.6) +
+    (o.tear ? caP("M-13-246q-5 9 0 12 5-3 0-12zM14-244q-5 9 0 12 5-3 0-12z", "#a9d4ff", "#5a8fd0", 1) : "")
+  );
+}
+// Valerie from behind, seen from low down (large, in the foreground)
+const caValBack = () =>
+  caP("M-60-330C-90-200-150-80-190 0H190C150-80 90-200 60-330z", "url(#k-dress)", CO, 5) +
+  caP("M-34-320Q-70-150-100 0M34-320q36 170 66 320M0-320V0", "none", "#1c3486", 5, 'opacity=".5"') +
+  caP("M-66-452q66-30 132 0l-10 128q-56 20-112 0z", "url(#k-dress)", CO, 5) +
+  caP("M-60-334q60 20 120 0l3 18q-63 22-126 0z", "url(#k-gold)", CO, 4) +
+  caP("M-62-446c-44 16-74 80-78 140l28 8c8-44 26-74 54-94z", "url(#k-dress)", CO, 5) + caP("M62-446c44 16 74 80 78 140l-28 8c-8-44-26-74-54-94z", "url(#k-dress)", CO, 5) +
+  `<circle cx="-127" cy="-288" r="20" fill="url(#k-skin)" stroke="${CO}" stroke-width="4.6"/><circle cx="127" cy="-288" r="20" fill="url(#k-skin)" stroke="${CO}" stroke-width="4.6"/>` +
+  caP("M-134-280v9M-126-277v9M-118-280v8M134-280v9M126-277v9M118-280v8", "none", "#b5795c", 3) +
+  caP("M0-634c-62 0-84 50-78 110 4 50-22 90-12 146 20 26 44 14 58 22 20 10 44 10 64 0 14-8 38 4 58-22 10-56-16-96-12-146 6-60-16-110-78-110z", "url(#k-hair)", CO, 5) +
+  caP("M-50-560c-10 60-24 110-18 170M-22-600c-10 80-16 160-10 236M10-606c8 90 10 160 4 244M42-580c16 70 18 130 26 186M-60-480q-14 50-14 80", "none", "#7a2e14", 5, 'opacity=".6"') +
+  caP("M-36-590q-16 30-16 70M24-604q26 24 30 70", "none", "#f2a56a", 5, 'opacity=".8"') +
+  caCrownS(0, -628, 2.5);
+// Valerie kneeling, from the side, facing right (she leans over; for the scene with her father)
+const caValKneel = () =>
+  caE(10, 4, 120, 12, "url(#k-shade)") +
+  caP("M-96 0c-10-34 14-78 54-92 40 0 66 30 76 60 6 16 10 24 6 32z", "url(#k-dress)", CO, 3) +
+  caP("M-60-14q20-40 40-66M-24-8q12-30 20-56", "none", "#1c3486", 2.6, 'opacity=".55"') +
+  caP("M-96 0q-4-10-2-18 70 14 142 6 2 6-4 12z", "url(#k-gold)", CO, 2.4) +
+  caP("M-48-88c-6-30 6-60 30-66 24 0 34 22 28 40l-22 40z", "url(#k-dress)", CO, 3) +
+  caP("M-26-196c-34 6-52 40-46 84 2 16 10 26 20 26 12-6 26-34 36-60z", "url(#k-hair)", CO, 3) +
+  caP("M-8-138c22 10 44 34 66 52l-9 13c-26-8-50-26-68-44z", "url(#k-dress)", CO, 3) + caP("M56-88q14 4 18 14-10 8-24 0z", "url(#k-skin)", CO, 2.4) +
+  `<g transform="translate(6 -176) rotate(16)"><ellipse rx="29" ry="31" fill="url(#k-skin)" stroke="${CO}" stroke-width="3"/>${caP("M-32 10c-10-34 6-50 28-50 20 0 30 10 31 26-20-6-34 0-40 28z", "url(#k-hair)", CO, 3)}${caP("M-20-28q12-8 26-4", "none", "#f2a56a", 2.6)}${caCrownS(0, -40, 1)}${caP("M8 0q6 5 12 1", "none", "#241012", 2.8)}${caP("M8-10q6-5 13-1", "none", "#7a2e14", 2.6)}${caP("M8 16q6-5 11-1", "none", "#8a2f3a", 2.4)}${caE(4, 9, 6, 4, "#ff8f8f", 0.5)}${caP("M15 5q-5 9 0 12 5-3 0-12z", "#a9d4ff", "#5a8fd0", 1)}</g>`;
+// the king from the front, standing behind his table; the right arm (with the quill) is drawn separately
+const caKing = (o = {}) =>
+  caP("M-62-190C-84-120-96-50-100 0H100C96-50 84-120 62-190z", "url(#k-robe)", CO, 3.4) +
+  caP("M-20-180L-30 0H30L20-180z", "#f7efe0", CO, 3) +
+  [[-10, -150], [10, -128], [-8, -100], [12, -74], [-12, -46], [10, -20]].map(([x, y]) => caP(`M${x} ${y}l4 9h-8z`, "#33191a")).join("") +
+  caP("M-66-196q66-34 132 0l6 40q-72 26-144 0z", "#f7efe0", CO, 3.4) +
+  [[-50, -178], [-28, -168], [0, -164], [28, -168], [50, -178]].map(([x, y]) => caP(`M${x} ${y}l4 9h-8z`, "#33191a")).join("") +
+  (o.armL !== false ? caP("M-62-176c-26 20-38 60-34 92l26 6c0-30 8-54 24-70z", "url(#k-robe)", CO, 3.4) + caE(-83, -74, 13, 12, "url(#k-skin)") : "") +
+  `<ellipse cy="-246" rx="42" ry="44" fill="url(#k-skin)" stroke="${CO}" stroke-width="3.4"/>` +
+  caP("M-44-250c-4 60 14 92 44 98 30-6 48-38 44-98-8 22-20 28-44 26-24 2-36-4-44-26z", "#e9e4dc", CO, 3.2) +
+  caP("M-24-206q6 22 14 36M0-204v42M24-206q-6 22-14 36", "none", "#b7aea2", 3) +
+  caP("M-22-226q12-12 22-2 10-10 22 2-12 12-22 5-10 7-22-5z", "#fffaf2", CO, 2.4) +
+  (o.shut ? caP("M-22-250q7 5 13 0M9-250q7 5 13 0", "none", "#241012", 3) : `<ellipse cx="-15" cy="-251" rx="4.4" ry="5.4" fill="#241012"/><ellipse cx="15" cy="-251" rx="4.4" ry="5.4" fill="#241012"/><circle cx="-13.6" cy="-253" r="1.7" fill="#fff"/><circle cx="16.4" cy="-253" r="1.7" fill="#fff"/>`) +
+  caP("M-26-264q10-7 19-1M7-265q9-6 19 1", "none", "#cfc7bb", 5) +
+  caP("M-4-244q4 8 8 0", "none", "#d79a7a", 3) +
+  (o.crown === false ? caP("M-42-252q-2-40 42-42 44 2 42 42-14-24-42-24t-42 24z", "#e9e4dc", CO, 3) : caCrownK(0, -299, 1.2));
+const caKingArm = () => caP("M60-178c30 14 44 40 34 62-14 22-44 24-66 22l-2-20c20 0 36-4 40-14z", "url(#k-robe)", CO, 3.4) + caP("M30-116c-14-2-24 6-20 16 6 8 18 8 24 0z", "url(#k-skin)", CO, 2.6) + caP("M14-100C2-140-4-176-22-204c30 14 38 60 34 100z", "#fbf7ee", CO, 2.4) + caP("M14-100L22-84M10-116Q0-160-14-190", "none", CO, 2);
+// the king lying on his back, head to the left. up: eyes open
+const caKingLies = () =>
+  caE(10, 6, 190, 14, "url(#k-shade)") +
+  caP("M-96-50c50-26 180-22 264 6 16 8 18 34 6 46H-104z", "url(#k-robe)", CO, 3.4) +
+  caP("M-96-50q90 20 268 6M-60-6q100-14 226 0", "none", "#6d1222", 3, 'opacity=".6"') +
+  caP("M-104 2q-6-44 18-58 22 0 26 24T-66 2z", "#f7efe0", CO, 3) + caP("M-84-34l5 8h-9zM-74-14l5 8h-9zM-94-16l5 8h-9z", "#33191a") +
+  caP("M-20-38c30-10 60-6 82 6l-6 14c-24-8-46-8-74 0z", "url(#k-robe)", CO, 3) + caE(66, -24, 13, 9, "url(#k-skin)") +
+  caP("M168-46q24-6 26 14 0 22-20 34z", "#5a3a22", CO, 3) +
+  `<g transform="translate(-136 -40) rotate(-78)"><ellipse rx="36" ry="38" fill="url(#k-skin)" stroke="${CO}" stroke-width="3.2"/>${caP("M-37-2c-4 50 12 78 37 84 25-6 41-34 37-84-7 18-17 24-37 22-20 2-30-4-37-22z", "#e9e4dc", CO, 3)}${caP("M-18 16q9-9 18-1 9-8 18 1-9 9-18 4-9 5-18-4z", "#fffaf2", CO, 2.2)}${caP("M-36-4q-4-36 36-38 40 2 36 38-12-22-36-22t-36 22z", "#e9e4dc", CO, 3)}${caP("M-19-3q6 5 12 0M7-3q6 5 12 0", "none", "#241012", 2.8)}</g>`;
+// the Assassin from the front: hood, red eyes, two blades. The cloak is wide and torn at the hem
+const caBlade = (x, y, rot, s = 1) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${caP("M-5 0h10l-2 88-3 14-3-14z", "url(#k-steel)", "#1a1420", 2.4)}${caP("M0 6v84", "none", "#7c8691", 1.6)}${caP("M-15-6h30v8h-30z", "url(#k-gold)", "#1a1420", 2.4)}${caP("M-4-30h8v24h-8z", "#5a1220", "#1a1420", 2.4)}</g>`;
+const caAss = (o = {}) =>
+  caE(0, 3, 120, 13, "url(#k-shade)") +
+  caP("M-44-250C-90-170-112-80-118 0l22-14 18 18 24-16 20 16 22-14 12 12 14-14 20 14 24-16 22 16 18-18 20 14C112-80 90-170 44-250z", "url(#k-cloak)", "#0c0812", 3.6) +
+  caP("M-30-190Q-60-90-70-6M30-190q30 100 40 184M-6-180Q-14-80-14-4M10-180q10 100 10 176", "none", "#0c0812", 3, 'opacity=".7"') +
+  caP("M-26-200h52l8 78q-34 14-68 0z", "#1c1624", "#0c0812", 3) + caP("M-26-190l56 54M26-190l-56 54", "none", "#7a1526", 6) + caP("M-34-128q34 14 68 0v12q-34 14-68 0z", "#5a1220", "#0c0812", 2.6) + `<rect x="-8" y="-126" width="16" height="14" rx="2" fill="url(#k-gold)" stroke="#0c0812" stroke-width="2"/>` +
+  (o.blades === false ? "" : caP("M-40-226c-40 16-66 54-74 92l26 10c10-32 26-54 52-66z", "url(#k-cloak)", "#0c0812", 3.4) + caP("M40-226c40 16 66 54 74 92l-26 10c-10-32-26-54-52-66z", "url(#k-cloak)", "#0c0812", 3.4) + caBlade(-102, -116, 24, 1.1) + caBlade(102, -116, -24, 1.1) + `<circle cx="-102" cy="-124" r="11" fill="#17111d" stroke="#0c0812" stroke-width="3"/><circle cx="102" cy="-124" r="11" fill="#17111d" stroke="#0c0812" stroke-width="3"/>`) +
+  caP("M0-326c-44 0-60 44-56 84 12 30 100 30 112 0 4-40-12-84-56-84z", "url(#k-cloak)", "#0c0812", 3.6) +
+  caP("M0-300c-28 0-36 28-32 50 6 24 58 24 64 0 4-22-4-50-32-50z", "#07050a") +
+  caP("M-44-292q14-28 42-30", "none", "#6a5b7a", 3.4) +
+  caE(-13, -262, 13, 9, "url(#k-redg)") + caE(13, -262, 13, 9, "url(#k-redg)") +
+  caP("M-22-268q8 2 16 9-10 4-16-9zM22-268q-8 2-16 9 10 4 16-9z", "#ff4f4f");
+// the Assassin lunging to the left, blade first
+const caLunge = () =>
+  caP("M-60-210C-10-250 60-240 90-190c60 10 130 60 220 50-50 30-80 34-110 34 40 20 60 40 110 50-90 20-170-6-220-30-20 40-60 74-120 86l-30-10c40-24 60-56 62-86-40-10-66-50-62-94z", "url(#k-cloak)", "#0c0812", 4) +
+  caP("M-40-190c-50-4-100 14-140 40l10 20c44-16 88-22 130-14z", "url(#k-cloak)", "#0c0812", 4) +
+  `<g transform="translate(-176 -138) rotate(76) scale(1.7)">${caP("M-5 0h10l-2 88-3 14-3-14z", "url(#k-steel)", "#1a1420", 2.4)}${caP("M-15-6h30v8h-30z", "url(#k-gold)", "#1a1420", 2.4)}</g>` +
+  caP("M-40-300c-50 0-70 40-60 86 20 30 96 26 106-6 6-40-4-80-46-80z", "url(#k-cloak)", "#0c0812", 4) +
+  caP("M-56-276c-30 0-42 26-38 50 12 18 52 16 60-4 4-24-2-46-22-46z", "#07050a") +
+  caE(-70, -246, 20, 12, "url(#k-redg)") +
+  caP("M-84-254q10 0 22 8-14 6-22-8zM-54-250q8-2 14 4-8 6-14-4z", "#ff4f4f");
+const caEnvoy = () =>
+  caE(0, 2, 74, 10, "url(#k-shade)") +
+  caP("M-40-176C-52-110-60-50-64 0H64C60-50 52-110 40-176z", "url(#k-envoy)", CO, 3) + caP("M-10-170L-16 0H16L10-170z", "#dfe8ea", CO, 2.6) +
+  caP("M-40-180c-18 20-26 50-22 80l16 2c0-26 6-46 18-58zM40-180c18 20 26 50 22 80l-16 2c0-26-6-46-18-58z", "url(#k-envoy)", CO, 3) + caE(-54, -92, 9, 10, "url(#k-skin)") + caE(54, -92, 9, 10, "url(#k-skin)") +
+  caP("M-42-182q42-20 84 0l-6 16q-36 12-72 0z", "url(#k-steel)", CO, 2.6) +
+  `<ellipse cy="-222" rx="30" ry="33" fill="#d9a27c" stroke="${CO}" stroke-width="3"/>` +
+  caP("M-32-222q-4-38 32-38t32 38q-8-18-32-18t-32 18z", "#3a2a22", CO, 3) + caP("M-32-246q32-26 64 0l4 8q-36-16-72 0z", "url(#k-envoy)", CO, 2.6) + caP("M20-252q22-28 34-14-10 20-30 20z", "#f4f7fb", CO, 2.2) +
+  `<ellipse cx="-11" cy="-224" rx="3.6" ry="4.6" fill="#241012"/><ellipse cx="11" cy="-224" rx="3.6" ry="4.6" fill="#241012"/>` + caP("M-8-206q8 5 16 0", "none", "#6a2f22", 2.6) + caP("M-10-196q10 14 20 0", "#3a2a22");
+// Reficul: a towering shadow of smoke with horns, ember eyes and long hands. Stands on y = 0, about 560 high
+const caRef = () =>
+  caP("M0-470C-90-470-140-390-170-300-220-200-250-90-270 0H270C250-90 220-200 170-300 140-390 90-470 0-470z", "#140a1c", "", 0, 'opacity=".95"') +
+  caP("M-150-280Q-190-130-200 0M-90-330Q-120-150-110 0M90-330q30 180 20 330M150-280q40 150 50 280M0-300V0", "none", "#3a1c40", 6, 'opacity=".55"') +
+  // the horned head, crowned with smoke
+  caP("M-40-506c-36-10-70-46-66-104 10 34 30 50 60 58zM40-506c36-10 70-46 66-104-10 34-30 50-60 58z", "#0d0613", "#4a2048", 4) +
+  caP("M0-564c-50 0-70 40-62 88 6 38 34 66 62 70 28-4 56-32 62-70 8-48-12-88-62-88z", "#0d0613", "#4a2048", 4) +
+  caE(-24, -486, 30, 18, "url(#k-hell)") + caE(24, -486, 30, 18, "url(#k-hell)") +
+  caP("M-42-496q18 0 32 16-24 6-32-16zM42-496q-18 0-32 16 24 6 32-16z", "#ffd27a", "#ff5a2a", 2.6) +
+  caP("M-18-440q18 10 36 0", "none", "#ff5a2a", 3.4, 'opacity=".8"') +
+  // shoulders of smoke and an ember at the heart
+  caP("M-160-316c-20-40 30-60 60-40 10-40 60-50 100-30 40-20 90-10 100 30 30-20 80 0 60 40-100-30-220-30-320 0z", "#1f0f28", "#3a1c40", 4) + caE(0, -260, 60, 60, "url(#k-hell)", 0.5);
+const caRefHand = () => caP("M0 0c40-14 84-10 116 14 20-6 44-2 60 12-18-2-34 2-44 8 20 0 38 8 48 22-18-8-36-8-50-4 14 6 24 18 28 34-14-14-34-22-52-22-40 6-80-2-110-18z", "#140a1c", "#4a2048", 4);

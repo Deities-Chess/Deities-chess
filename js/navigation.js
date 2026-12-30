@@ -5,6 +5,7 @@ const APPV = "1.6.1";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
+  camp: "campaign.html",
   play: "play.html",
   online: "online.html",
   ai: "ultimate-deity.html",
@@ -100,6 +101,7 @@ function startLocal() {
   goGame();
 }
 function again() {
+  if (S.camp) return campWon() ? go("camp", "?after=1") : startBattle();
   if (S.bot) {
     botCfg.elo = botElo(S.bot);
     botCfg.me = opp(S.bot.c);
