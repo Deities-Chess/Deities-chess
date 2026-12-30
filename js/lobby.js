@@ -2,7 +2,7 @@
 //
 // The lobby is four screens side by side. The main menu is in the middle; sliding right shows the leaderboard,
 // sliding left shows Learn & Puzzles, and one more slide left shows the campaign (not playable yet), with its
-// prologue in a little book. Reading the prologue to the end unlocks the Story theme.
+// prologue in a little book. Reading the prologue to the end unlocks The Pact theme.
 
 /* ---------- the royal leaderboard: a podium for the top three, then the roll of honour ---------- */
 // Marvin is always listed first, with a rating 25 above the best other player (only on the leaderboard;
@@ -210,8 +210,8 @@ function lobbyRender() {
   const sb = $("#bookgo");
   if (sb)
     sb.querySelector("small").textContent = storyOK()
-      ? "Read it again · Story theme unlocked"
-      : "Read it to unlock the Story theme";
+      ? "Read it again · The Pact theme unlocked"
+      : "Read it to unlock The Pact theme";
 }
 
 /* ---------- the campaign: a kingdom at dawn, Mount Olympus, the Horse Smith, and the underworld below ---------- */
@@ -315,7 +315,7 @@ const PROLOGUE = [
   },
   {
     h: "II",
-    t: "<p>His daughter, Princess Valerie, would not let him go.</p><p>She went to the one power that could hold back death itself, the Ultimate Deity, and she signed his pact. Her father, the king, lived.</p>",
+    t: "<p>His daughter, Princess Valerie, would not let him go.</p><p>She went to the one power that could hold back death itself, Reficul, heir of the underworld, and she signed his pact. Her father, the king, lived.</p>",
   },
   {
     h: "III",
@@ -323,7 +323,7 @@ const PROLOGUE = [
   },
   {
     h: "To be continued",
-    t: "<p>Valerie's story is still being written. The campaign is coming soon.</p><p class='bkfin'>You have read the prologue. The <b>Story</b> theme is yours.</p>",
+    t: "<p>Valerie's story is still being written. The campaign is coming soon.</p><p class='bkfin'>You have read the prologue. <b>The Pact</b> theme is yours.</p>",
   },
 ];
 let bookPg = 0;

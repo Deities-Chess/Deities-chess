@@ -161,7 +161,7 @@ const BG = (() => {
     }
     X.globalAlpha = 1;
   }
-  // ---- Porphyry Throne: living imperial court ----
+  // ---- The Throne Room (porphyry): living imperial court ----
   function leafShape(G, l, w) {
     G.beginPath();
     G.moveTo(0, 0);
@@ -1406,172 +1406,6 @@ const BG = (() => {
         }
       },
     },
-    story: {
-      init() {
-        return {
-          stars: Array.from({ length: count(9000, 40, 140) }, () => ({
-            x: R(0, W),
-            y: R(0, H * 0.5),
-            r: R(0.4, 1.4),
-            p: R(0, PI2),
-          })),
-          clouds: Array.from({ length: 5 }, (_, i) => ({
-            x: R(0, W),
-            y: H * (0.12 + i * 0.07),
-            w: R(W * 0.2, W * 0.45),
-            v: R(4, 12),
-          })),
-          embers: Array.from({ length: count(16000, 30, 90) }, () => ({
-            x: R(0, W),
-            y: R(H * 0.6, H),
-            v: R(16, 46),
-            w: R(0, PI2),
-            s: R(0.8, 2.4),
-          })),
-          smoke: Array.from({ length: 4 }, (_, i) => ({ x: W * (0.12 + i * 0.26), p: R(0, PI2) })),
-        };
-      },
-      burst(s) {
-        for (let i = 0; i < 60; i++)
-          s.embers.push({
-            x: R(W * 0.2, W * 0.8),
-            y: H + 6,
-            v: R(60, 160),
-            w: R(0, PI2),
-            s: R(1, 3),
-            tmp: 1,
-          });
-      },
-      draw(s, dt) {
-        const sk = X.createLinearGradient(0, 0, 0, H);
-        sk.addColorStop(0, "#1c0e3e");
-        sk.addColorStop(0.35, "#6a2266");
-        sk.addColorStop(0.58, "#d8563a");
-        sk.addColorStop(0.74, "#ffb05a");
-        sk.addColorStop(1, "#2a0e14");
-        X.fillStyle = sk;
-        X.fillRect(0, 0, W, H);
-        for (const t of s.stars) {
-          X.globalAlpha = 0.35 + 0.35 * Math.sin(T * 1.3 + t.p);
-          X.fillStyle = "#fff";
-          X.fillRect(t.x, t.y, t.r, t.r);
-        }
-        X.globalAlpha = 1;
-        // the low sun
-        glow(W * 0.5, H * 0.66, Math.max(W, H) * 0.42, "#ffe08a", 0.55 + 0.05 * Math.sin(T * 0.7));
-        // clouds
-        X.fillStyle = "rgba(255,200,220,.18)";
-        for (const c of s.clouds) {
-          c.x += c.v * dt;
-          if (c.x - c.w > W) c.x = -c.w;
-          X.beginPath();
-          X.ellipse(c.x, c.y, c.w / 2, 14, 0, 0, PI2);
-          X.fill();
-        }
-        // Olympus on the right, far hills, the castle on the left
-        X.fillStyle = "#4a3466";
-        X.beginPath();
-        X.moveTo(W * 0.6, H * 0.72);
-        X.lineTo(W * 0.8, H * 0.28);
-        X.lineTo(W * 0.85, H * 0.34);
-        X.lineTo(W * 0.9, H * 0.22);
-        X.lineTo(W * 1.05, H * 0.6);
-        X.lineTo(W, H * 0.72);
-        X.fill();
-        X.fillStyle = "#efe6ff";
-        X.beginPath();
-        X.moveTo(W * 0.8, H * 0.28);
-        X.lineTo(W * 0.83, H * 0.34);
-        X.lineTo(W * 0.85, H * 0.33);
-        X.lineTo(W * 0.88, H * 0.27);
-        X.lineTo(W * 0.9, H * 0.22);
-        X.lineTo(W * 0.93, H * 0.3);
-        X.lineTo(W * 0.85, H * 0.34);
-        X.lineTo(W * 0.82, H * 0.31);
-        X.fill();
-        glow(W * 0.9, H * 0.19, 60, "#ffe9a8", 0.3 + 0.1 * Math.sin(T));
-        X.fillStyle = "#3a1e3c";
-        X.beginPath();
-        X.moveTo(0, H * 0.78);
-        for (let x = 0; x <= W; x += W / 8) X.lineTo(x, H * (0.73 + 0.03 * Math.sin((x / W) * 7 + 1)));
-        X.lineTo(W, H);
-        X.lineTo(0, H);
-        X.fill();
-        const cx = W * 0.18,
-          cy = H * 0.74,
-          u = Math.min(W, H) * 0.007;
-        X.fillStyle = "#1e0e1c";
-        X.fillRect(cx - 12 * u, cy - 10 * u, 24 * u, 10 * u);
-        X.fillRect(cx - 14 * u, cy - 16 * u, 5 * u, 16 * u);
-        X.fillRect(cx + 9 * u, cy - 16 * u, 5 * u, 16 * u);
-        X.fillRect(cx - 3 * u, cy - 22 * u, 6 * u, 22 * u);
-        for (let i = -1; i <= 1; i += 2) {
-          X.fillStyle = i < 0 ? "#c0192d" : "#2d56c8";
-          const fx = cx + i * 11.5 * u,
-            wv = Math.sin(T * 3 + i) * u;
-          X.beginPath();
-          X.moveTo(fx, cy - 22 * u);
-          X.lineTo(fx + 6 * u, cy - 21 * u + wv);
-          X.lineTo(fx, cy - 19 * u);
-          X.fill();
-          X.fillStyle = "#1e0e1c";
-          X.fillRect(fx - 0.3 * u, cy - 22 * u, 0.6 * u, 6 * u);
-        }
-        // smoke of war
-        for (const m of s.smoke) {
-          for (let k = 0; k < 4; k++) {
-            const q = (T * 0.08 + k / 4 + m.p) % 1;
-            X.globalAlpha = 0.22 * (1 - q);
-            X.fillStyle = "#2a1824";
-            X.beginPath();
-            X.arc(m.x + Math.sin(q * 6 + m.p) * 20, H * 0.76 - q * H * 0.4, 20 + q * 60, 0, PI2);
-            X.fill();
-          }
-        }
-        X.globalAlpha = 1;
-        // the ground and the glowing cracks of the underworld
-        X.fillStyle = "#140810";
-        X.beginPath();
-        X.moveTo(0, H * 0.86);
-        X.quadraticCurveTo(W * 0.5, H * 0.8, W, H * 0.86);
-        X.lineTo(W, H);
-        X.lineTo(0, H);
-        X.fill();
-        const hp = 0.6 + 0.4 * Math.sin(T * 1.7);
-        glow(W * 0.5, H * 1.02, Math.max(W, H) * 0.3, "#ff4a1a", 0.45 * hp);
-        X.strokeStyle = `rgba(255,120,40,${0.5 + 0.4 * hp})`;
-        X.lineWidth = 2;
-        X.beginPath();
-        X.moveTo(W * 0.3, H);
-        X.lineTo(W * 0.38, H * 0.93);
-        X.lineTo(W * 0.44, H * 0.95);
-        X.lineTo(W * 0.5, H * 0.9);
-        X.lineTo(W * 0.56, H * 0.94);
-        X.lineTo(W * 0.63, H * 0.91);
-        X.lineTo(W * 0.7, H);
-        X.stroke();
-        X.globalCompositeOperation = "lighter";
-        for (let i = s.embers.length - 1; i >= 0; i--) {
-          const e = s.embers[i];
-          e.y -= e.v * dt;
-          e.w += dt * 2;
-          e.x += Math.sin(e.w) * 10 * dt;
-          if (e.y < H * 0.35) {
-            if (e.tmp) {
-              s.embers.splice(i, 1);
-              continue;
-            }
-            e.y = H + 4;
-            e.x = R(0, W);
-          }
-          X.globalAlpha = Math.min(1, (e.y - H * 0.35) / (H * 0.3));
-          X.fillStyle = "#ffb04a";
-          X.fillRect(e.x, e.y, e.s, e.s);
-        }
-        X.globalAlpha = 1;
-        X.globalCompositeOperation = "source-over";
-      },
-    },
     ascended: {
       init() {
         const n = count(5000, 90, 260);
@@ -1961,7 +1795,7 @@ const BG = (() => {
     escort: { c: "#f0cf63", c2: "#c5d0e5", dark: 0.45 },
     cupid: { c: "#ff8fb2", c2: "#fff1f5", dark: 0.25 },
     joker: { c: "#b98cff", c2: "#7dffb0", dark: 0.5 },
-    story: { c: "#ffb04a", c2: "#ff4a1a", dark: 0.55 },
+    story: { c: "#ffb04a", c2: "#ffd9a0", dark: 0.4 },
   };
   const cs = { k: null, t: 0, next: 6, m: null, sp: [] };
   const shade = { k: null, w: 0, h: 0, c: null };
@@ -2007,7 +1841,7 @@ const BG = (() => {
     if (!cs.m && cs.next <= 0) {
       cs.m = { t: 0, x: R(W * 0.25, W * 0.75), y: R(H * 0.25, H * 0.6), dir: Math.random() < 0.5 ? 1 : -1 };
       cs.next = R(12, 20);
-      if (k === "forge" || k === "story")
+      if (k === "forge")
         for (let i = 0; i < 90; i++)
           cs.sp.push({
             x: cs.m.x,
@@ -2397,7 +2231,7 @@ const DSKINS = [
 const ASKIN = {
   k: "ascended",
   n: "Ascended",
-  t: "The Ultimate Deity: a cosmic throne with all six deities in orbit.",
+  t: "Reficul: a cosmic throne with all six deities in orbit.",
   band: "linear-gradient(90deg,#3a227e,#0d0a24,#0b4a5a,#5a3d0a,#3a227e)",
   on: "#fff6dc",
   lt: "#e7e1ff",
@@ -2412,7 +2246,7 @@ const ASKIN = {
 const STORY = {
   k: "story",
   n: "The Pact",
-  t: "Valerie's kingdom at dusk: war smoke, the peaks of Olympus and the glow of the underworld below.",
+  t: "Valerie's kingdom at dusk, seen from the sky: the castle, the river, the fields and the smoke of war.",
   band: "linear-gradient(180deg,#2a1456,#a1307a 45%,#ff7a45 80%,#2a0e14)",
   on: "#fff0dc",
   lt: "#e9cfb6",
@@ -2475,7 +2309,7 @@ setSkin(skin);
 // Choosing an unlocked theme puts it on at once; a locked one shows what unlocks it.
 let thTab = null;
 function thLockText(x) {
-  if (x.k === "ascended") return "Beat the Ultimate Deity at 3500 Elo to unlock.";
+  if (x.k === "ascended") return "Beat Reficul at 3500 Elo to unlock.";
   if (x.k === "story")
     return "Read the prologue of the campaign (in the lobby, two slides to the left) to unlock.";
   if (x.d)
@@ -2501,8 +2335,8 @@ function openThemes(focus) {
   const row = "rnbqkbnr".split("");
   const groups = [
     ["dei", "Deities", DSKINS],
-    ["tale", "Story & secret", [STORY, ASKIN]],
-    ["classic", "Classic", SKINS],
+    ["story", "Story", [...SKINS, STORY]],
+    ["secret", "Secret", [ASKIN]],
   ];
   const grpOf = (k) => (groups.find((g) => g[2].some((x) => x.k === k)) || groups[0])[0];
   let fk = focus || skin;
@@ -2512,7 +2346,7 @@ function openThemes(focus) {
       on = x.k === skin;
     return `<div class="thhero${ok ? "" : " lock"}" style="--band:${x.band};--on:${x.on};--trim:${x.trim}">
       <div class="thhb" style="background:${x.band}"><span class="thhf">${thFig(x)}</span>
-        <div class="thht" style="color:${x.on};font-family:'${x.f}',Cinzel,Georgia,serif"><small>${x.d ? "Deity theme" : x.k === "story" ? "Story theme" : x.k === "ascended" ? "Secret theme" : "Classic theme"} · animated</small><b>${x.n}</b><span>${x.t}</span></div></div>
+        <div class="thht" style="color:${x.on};font-family:'${x.f}',Cinzel,Georgia,serif"><small>${x.d ? "Deity theme" : x.k === "ascended" ? "Secret theme" : "Story theme"} · animated</small><b>${x.n}</b><span>${x.t}</span></div></div>
       <div class="thhm" style="border-color:${x.trim}">${row.map((t, i) => `<span style="background:${i % 2 ? x.dk : x.lt}"><span style="${i < 4 ? ol(x.pw, x.pwo) : ol(x.pb, x.pbo)}">${G(t)}</span></span>`).join("")}</div>
       <div class="thhs">${ok ? (on ? '<span class="thon">✓ In use</span>' : `<button class="btn pri" data-use="${x.k}">Use ${x.n}</button>`) : `<span class="thlk">🔒 ${thLockText(x)}</span>`}</div></div>`;
   };
@@ -2611,7 +2445,7 @@ function ascUnlock(why) {
   }
   const cols = ["#c0192d", "#e07a12", "#b8860b", "#2d56c8", "#d63a76", "#7b3fc4"];
   o.innerHTML = `<div><div class="ring"><i></i><i></i><i></i>${UDSVG}${cols.map((c, i) => `<b class="orb" style="color:${c};--a:${i * 60}deg"></b>`).join("")}</div>
-    <h2>You have ascended</h2><p>${why === "bot" ? "You defeated the Ultimate Deity at its full 3500 Elo. Its own throne is yours: the Ascended theme is unlocked." : "The makers’ secret, found. Every theme is unlocked, including Ascended, the reward for beating the Ultimate Deity at 3500 Elo."}</p>
+    <h2>You have ascended</h2><p>${why === "bot" ? "You defeated Reficul at his full 3500 Elo. His own throne is yours: the Ascended theme is unlocked." : "The makers’ secret, found. Every theme is unlocked, including Ascended, the reward for beating Reficul at 3500 Elo."}</p>
     <div class="btns"><button class="btn pri" id="asc-use">Use the Ascended theme</button><button class="btn" id="asc-no">Later</button></div></div>`;
   o.hidden = false;
   sfx("chime");

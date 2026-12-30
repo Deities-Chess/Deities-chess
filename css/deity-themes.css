@@ -456,7 +456,7 @@
 :root[data-skin="escort"] .htitle {
   text-shadow: 0 0 20px #f0cf6344;
 }
-/* Porphyry Throne: live imperial background accents */
+/* The Throne Room: live imperial background accents */
 :root[data-fx="porphyry"] {
   --sheen: #ffe2a038;
 }
@@ -714,5 +714,40 @@
   box-shadow:
     0 0 0 2px #ffb04a,
     0 0 60px -10px #ff6a2a99,
+    var(--sh-lg);
+}
+/* ---------- the painted themes: words that stand on the picture itself stay readable ---------- */
+:root:is([data-skin="story"], [data-skin="forest"]) .hero {
+  position: relative;
+  isolation: isolate;
+}
+:root:is([data-skin="story"], [data-skin="forest"]) .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 40px -14% auto;
+  height: 460px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 86%, transparent) 35%, transparent);
+  pointer-events: none;
+}
+:root:is([data-skin="story"], [data-skin="forest"])
+  :is(.hdesc, .lhead, .lhead .note, .rail .rn, .bwrap .rk, .bwrap .fl, footer) {
+  color: var(--ink);
+  text-shadow:
+    0 1px 2px var(--bg),
+    0 0 12px var(--bg),
+    0 0 26px var(--bg);
+}
+:root[data-skin="forest"] .htitle {
+  background: linear-gradient(180deg, #fffbe9, #ffd1e2 55%, #f08bb8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 12px #06201fcc);
+}
+:root[data-skin="forest"] .board {
+  box-shadow:
+    0 0 0 2px #f08bb8,
+    0 0 60px -10px #ff9cc699,
     var(--sh-lg);
 }

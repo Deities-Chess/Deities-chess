@@ -1,7 +1,7 @@
-// Deities Chess · The board (play.html): a game on one screen, against the Ultimate Deity, or a lesson
+// Deities Chess · The board (play.html): a game on one screen, against Reficul, or a lesson
 //   play.html             the game in progress (or a new one)
 //   play.html?new=local   a new game on this device (&mode=trap for Jester's Trap, &mode=ghost for Ghost Escort)
-//   play.html?new=bot     a new game against the Ultimate Deity, with the settings from ultimate-deity.html
+//   play.html?new=bot     a new game against Reficul, with the settings from ultimate-deity.html
 //   play.html?lesson=tut&i=2, ?lesson=puz&i=4, ?lesson=gen   a lesson, puzzle or random puzzle
 function pageBoot() {
   const q = new URLSearchParams(location.search),

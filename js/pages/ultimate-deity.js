@@ -1,5 +1,5 @@
 // Deities Chess · Settings for a game against the computer (ultimate-deity.html)
-// ultimate-deity.html is the Ultimate Deity; ultimate-deity.html?jester=1 is the Jester, who plays Jester's Trap
+// ultimate-deity.html is Reficul; ultimate-deity.html?jester=1 is the Jester, who plays Jester's Trap
 function pageBoot() {
   try {
     const b = JSON.parse(localStorage.getItem("dc-bot") || "null");

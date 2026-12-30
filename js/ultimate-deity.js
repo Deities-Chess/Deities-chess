@@ -1,4 +1,4 @@
-// Deities Chess · The Ultimate Deity (computer opponent)
+// Deities Chess · Reficul (computer opponent)
 /* ---------- computer opponent (Stockfish) ---------- */
 let sfw = null,
   sfQ = Promise.resolve(),
@@ -715,7 +715,7 @@ function botHTML() {
     <div class="btns"><button class="btn" id="botnew">New game, same settings</button><button class="btn" id="botoff">Back to two players</button></div></div>`;
   const seg = (k, opts) =>
     `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(botCfg[k]) === String(v)}">${l}</button>`).join("")}</div>`;
-  return `<div class="pl bot"><h3 style="margin-bottom:4px">Against the Ultimate Deity</h3>
+  return `<div class="pl bot"><h3 style="margin-bottom:4px">Against Reficul</h3>
     <div class="note">Your colour</div>${seg("me", [
       ["w", "White"],
       ["b", "Black"],
@@ -729,7 +729,43 @@ function botHTML() {
     <label for="lvl" class="note" style="min-height:0">Strength: <b id="lvlv" style="color:var(--ink)">${botCfg.elo} Elo · ${ELN(botCfg.elo)}</b></label>
     <input type="range" id="lvl" min="500" max="3500" step="100" value="${botCfg.elo}" aria-valuetext="${botCfg.elo} Elo">
     <div class="lv"><span>500 · beginner</span><span>3500 · superhuman</span></div><div class="note" style="font-size:12px">Elo is an estimate for ordinary chess; deity powers aren't part of it.</div>
-    <div class="btns" style="margin-top:8px"><button class="btn pri" id="botgo">Challenge the Ultimate Deity</button></div></div>`;
+    <div class="btns" style="margin-top:8px"><button class="btn pri" id="botgo">Challenge Reficul</button></div></div>`;
+}
+// ---- which strengths of Reficul this device has beaten ----
+// Kept apart from the past games, because only the last 50 games are stored. Games won before this
+// existed are read from the past games. A game with a move taken back does not count.
+const isReficul = (who) => !who || who === "ud";
+function udBeaten() {
+  const got = new Set();
+  try {
+    const a = JSON.parse(localStorage.getItem("dc-ud-beaten") || "[]");
+    if (Array.isArray(a)) a.forEach((e) => got.add(+e));
+  } catch (e) {}
+  for (const g of loadGames())
+    if (g.mode === "bot" && isReficul(g.who) && g.me && !g.undone && outcome(g) === g.me)
+      got.add(botElo({ elo: g.elo, lvl: g.lvl }));
+  // the Ascended theme is the reward for 3500 Elo, unless the makers' secret opened it
+  if (ascOK() && !allOK()) got.add(3500);
+  return [...got].filter((e) => e >= 500 && e <= 3500).sort((a, b) => a - b);
+}
+function udRecord() {
+  if (!S.bot || !isReficul(S.bot.who) || S.phase !== "over" || S.lesson || S.undone) return;
+  if (outcome(S) !== opp(S.bot.c)) return;
+  const got = udBeaten(),
+    e = botElo(S.bot);
+  if (!got.includes(e)) got.push(e);
+  localStorage.setItem("dc-ud-beaten", JSON.stringify(got));
+}
+// the ladder under the strength slider: one mark for every strength, gold once it is beaten
+function udLadderHTML() {
+  const got = udBeaten(),
+    top = got[got.length - 1],
+    near = new Set(got.map((e) => Math.round(e / 100)));
+  let marks = "";
+  for (let i = 5; i <= 35; i++)
+    marks += `<i${near.has(i) ? ' class="on"' : ""} title="${i * 100} Elo${near.has(i) ? " · beaten" : ""}"></i>`;
+  return `<div class="udlad"><div class="udmarks" aria-hidden="true">${marks}</div>
+    <p class="udbest">${top ? `Highest Elo beaten: <b>${top} Elo · ${ELN(top)}</b>` : "You have not beaten Reficul yet. Win without taking a move back and the Elo you beat is marked here."}</p></div>`;
 }
 function saveBot() {
   try {
