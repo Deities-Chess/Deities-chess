@@ -542,7 +542,7 @@ function netPopHTML() {
     <div class="npcode"><span>Game code</span><b>${hx(net.code)}</b></div>
     <p class="note" style="margin:0">You play ${CN[net.me]}${net.me === "w" ? " · share the code with your opponent." : ""}${isRated() ? " · <b>Rated game</b>." : ""}</p>
     ${rateLine() ? `<p class="note">${rateLine()}</p>` : ""}
-    <div class="btns"><button class="btn pri" id="copynet">Copy code</button>${net.me === "b" && !canAct() ? '<button class="btn" id="rejoinnet">Rejoin</button>' : ""}<button class="btn" id="leavenet">Leave</button></div>`;
+    <div class="btns"><button class="btn pri" id="copynet">Copy code</button>${net.me === "b" && !canAct() ? '<button class="btn" id="rejoinnet">Rejoin</button>' : ""}<button class="btn" id="leavenet">Leave</button>${frOppHTML()}</div>`;
 }
 async function copyCode(t) {
   let ok = false;
@@ -587,6 +587,7 @@ function openNetPop() {
       close();
       join(net.code);
     };
+  frOppWire();
   const lv = $("#leavenet");
   if (lv)
     lv.onclick = () => {

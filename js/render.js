@@ -324,6 +324,7 @@ function render() {
     const pc = $("#pchip");
     if (pc) pc.innerHTML = hdrChip();
   }
+  frHook();
   // pages without a board draw their own parts (js/pages/)
   if (!inGame) {
     if (typeof pageRender === "function") pageRender();

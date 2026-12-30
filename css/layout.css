@@ -34,6 +34,7 @@ header .in {
 }
 #themes.hib,
 #past.hib,
+#frbtn.hib,
 #menub.hib,
 #musb.hib {
   width: 38px;
@@ -663,6 +664,7 @@ body[data-screen="menu"] .home.band {
   }
   #themes.hib,
   #past.hib,
+  #frbtn.hib,
   #menub.hib,
   #musb.hib {
     width: 34px;

@@ -13,6 +13,7 @@ const PAGES = {
   login: "login.html",
   acct: "account.html",
   lb: "leaderboard.html",
+  friends: "friends.html",
   past: "past-games.html",
   rules: "how-to-play.html",
 };
