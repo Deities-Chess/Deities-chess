@@ -90,3 +90,29 @@ def master(y,out,lufs,ratio=2.0,fade_out=1.5,br='128k',title=''):
     af=comp+f'volume={g:.2f}dB,alimiter=limit=0.84:level=false:attack=4:release=80'
     subprocess.run(['ffmpeg','-y','-v','error','-i',tmp,'-af',af,'-ar','44100','-c:a','libmp3lame','-b:a',br,'-map_metadata','-1','-metadata','title='+title,'-metadata','album=Deities Chess',out],check=True); os.remove(tmp)
     print(out,round(os.path.getsize(out)/1e6,2),'MB','LUFS/LRA/peak',lu(out),'sec',len(y)/SR)
+def near(pc,lo): # the pitch class pc, first one at or above lo
+    q=p(pc+'0')
+    while q<lo: q+=12
+    return q
+def swells(s,parts,bars,lo=86,hi=120):
+    """every part breathes: each phrase of `bars` bars swells to its middle and eases off"""
+    end=int(max(b+d for T in s.t.values() for b,d,_,_ in T['n'])/s.bar)+1
+    for k in parts:
+        for a in range(0,end,bars): s.dyn(k,a,a+bars*.6,lo,hi); s.dyn(k,a+bars*.6,a+bars,hi,lo)
+def strings(s,b0,seq,CH,v=66,parts=('vln2','vla','celli','bass'),dur=None):
+    """held chords, close to the middle of each instrument"""
+    d=(dur or s.bar)+.04
+    for i,c in enumerate(seq):
+        r,t,f=CH[c]
+        for k in parts:
+            if k=='bass': s.n(k,b0+i,0,d,near(r,33),v)
+            elif k=='celli': s.n(k,b0+i,0,d,near(r,45),v); s.n(k,b0+i,0,d,near(f,50),v-6)
+            elif k=='vla': s.n(k,b0+i,0,d,near(t,57),v)
+            elif k=='vln2': s.n(k,b0+i,0,d,near(f,62),v)
+            else: [s.n(k,b0+i,0,d,q,v) for q in(near(r,55),near(t,58),near(f,62))]
+def pluck(s,name,b0,seq,CH,pat,step,v=66,lo=43):
+    """broken chords: pat is a list of chord steps (0 root, 1 third, 2 fifth, 3 root above ...), None = rest"""
+    for i,c in enumerate(seq):
+        r=near(CH[c][0],lo); up=[r]+[near(CH[c][1],r),near(CH[c][2],r)]; up+=[q+12 for q in up]+[q+24 for q in up]
+        for k,x in enumerate(pat):
+            if x is not None: s.n(name,b0+i,k*step,min(step*4,s.bar-k*step),up[x],v+(8 if k==0 else -4 if k%2 else 0))
