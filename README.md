@@ -4,7 +4,7 @@
 
 Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-**Version 1.6.2** · Made by Nathan Borkovec and Marvin Schunke
+**Version 1.7.0** · Made by Nathan Borkovec and Marvin Schunke
 
 ## Play
 
