@@ -84,7 +84,8 @@ const BG = (() => {
     nextDraw = 0,
     T = 0,
     wait = 0,
-    ease = 1;
+    ease = 1,
+    covered = false; // something opaque is in front (the main menu's scene): nothing is drawn
   const R = (a, b) => a + Math.random() * (b - a),
     PI2 = Math.PI * 2,
     cl = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -2041,7 +2042,7 @@ const BG = (() => {
   // (a theme can set its own fps), the browser is not woken in between, and it stops while the game rests.
   function frame(now) {
     raf = 0;
-    if (!th || document.hidden) return;
+    if (!th || covered || document.hidden) return;
     const gap = 1000 / (TH[th].fps || 30);
     if (now >= nextDraw - 4) {
       nextDraw = Math.max(nextDraw + gap, now + gap / 2);
@@ -2074,7 +2075,7 @@ const BG = (() => {
     raf = wait = 0;
   }
   function go() {
-    if (!th) return;
+    if (!th || covered) return;
     if (RM) {
       T = 7;
       try {
@@ -2111,9 +2112,15 @@ const BG = (() => {
         halt();
       }
     },
+    cover(on) {
+      covered = on;
+      cv.style.visibility = on ? "hidden" : "";
+      if (on) halt();
+      else go();
+    },
     burst() {
       REST.stir();
-      if (th && st && !RM && !REST.on)
+      if (th && !covered && st && !RM && !REST.on)
         try {
           TH[th].burst(st);
         } catch (e) {}
@@ -2312,7 +2319,7 @@ let thTab = null;
 function thLockText(x) {
   if (x.k === "ascended") return "Beat Reficul at 3500 Elo to unlock.";
   if (x.k === "story")
-    return "Read the prologue of the campaign (in the lobby, two slides to the left) to unlock.";
+    return "Read the prologue of the campaign (on the main menu) to unlock.";
   if (x.d)
     return `Reach level 5 in ${SHORT[x.d]} random puzzles to unlock (you are on level ${gLevels()[x.d]}).`;
   return "";

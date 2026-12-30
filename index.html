@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="css/royal.css?v=1.8.0" />
     <link rel="stylesheet" href="css/friends.css?v=1.8.0" />
     <link rel="stylesheet" href="css/lobby.css?v=1.8.0" />
+    <link rel="stylesheet" href="css/menu.css?v=1.8.0" />
     <script src="js/theme-init.js?v=1.8.0"></script>
   </head>
   <body data-page="menu">
@@ -89,32 +90,7 @@
     <div id="netpop" class="netpop" role="dialog" aria-label="Online game" hidden></div>
 
     <main id="home" class="band home lobby">
-      <div class="lstage" id="stage" style="--at: 2">
-        <section class="lp camp" data-p="camp" aria-label="Campaign">
-          <div class="lpin">
-            <div class="campwrap">
-              <div class="campscene" id="campscene"></div>
-              <div class="campfg">
-                <span class="campsoon">Chapters One and Two</span>
-                <h2 class="camph">The Campaign</h2>
-                <p class="campdesc">
-                  A kingdom at war, the peaks of Olympus, the forge of the Horse Smith, and something stirring
-                  far below.
-                </p>
-                <div class="campbtns">
-                <a class="bookbtn campgo" href="campaign.html">
-                  <span class="bookic" aria-hidden="true"></span><b>Enter the campaign</b
-                  ><small id="campgo-d">Chapter One: The Fallen Crown</small>
-                </a>
-                <button class="bookbtn" id="bookgo" type="button">
-                  <span class="bookic" aria-hidden="true"></span><b>Read the prologue</b
-                  ><small>Read it to unlock The Pact theme</small>
-                </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+      <div class="lstage" id="stage" style="--at: 1">
         <section class="lp learn" data-p="learn" aria-label="Learn and puzzles">
           <div class="lpin">
             <div class="lhead">
@@ -125,14 +101,20 @@
           </div>
         </section>
         <section class="lp mainp" data-p="main" aria-label="Main menu">
+          <div class="mscene" id="mscene" aria-hidden="true"></div>
           <div class="lpin" id="homein">
-            <div class="hero">
+            <div class="hero mfront">
               <div class="crown" id="crown" aria-hidden="true"></div>
               <h2 class="htitle">Deities Chess</h2>
-              <p class="hdesc">
-                Chess with the powers of the gods. Draft two deities, unlock a third when your king reaches
-                the far rank, and bend the rules of the board.
-              </p>
+              <p class="hdesc">Chess with the powers of the gods.</p>
+              <div class="mstory">
+                <a class="mcamp" id="m-camp" href="campaign.html"
+                  ><small id="m-camp-k">The campaign</small><b id="m-camp-t">The Fallen Crown</b
+                  ><span class="mroad" id="m-camp-r" aria-hidden="true"></span
+                  ><span class="mgo" id="m-camp-go">Begin the story</span></a
+                >
+                <button class="mpro" id="bookgo" type="button">Read the prologue</button>
+              </div>
               <nav class="menu rmenu" aria-label="Main menu">
                 <a class="mbtn cont" id="m-cont" href="play.html" hidden
                   ><span class="mic">▶</span><b>Continue game</b><small id="m-cont-d"></small
@@ -154,11 +136,11 @@
                 >
                 <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
                   ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
-                  ><b>Challenge Reficul</b><small id="m-ai-d">The computer, from 500 to 3500 Elo</small></a
+                  ><b>Challenge Reficul</b><small id="m-ai-d">From 500 to 3500 Elo</small></a
                 >
                 <a class="mbtn jst" id="m-jester" href="ultimate-deity.html?jester=1"
                   ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
-                  ><small>New game mode: Jester's Trap</small></a
+                  ><small>He plays Jester's Trap</small></a
                 >
                 <div class="mmodes" aria-label="Game modes">
                   <span class="mmh">Game modes</span>
@@ -218,7 +200,7 @@
       <button class="lgo r" id="lgo-r" type="button">
         <span>Leaderboard</span><i aria-hidden="true">›</i>
       </button>
-      <div class="ldots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i></div>
+      <div class="ldots" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
       <div class="book" id="book" role="dialog" aria-modal="true" aria-label="The prologue" hidden>
         <div class="bkin">
           <div class="bkpage"></div>
@@ -271,6 +253,10 @@
     <script src="js/render.js?v=1.8.0"></script>
     <script src="js/themes.js?v=1.8.0"></script>
     <script src="js/classic-themes.js?v=1.8.0"></script>
+    <script src="js/campaign-art.js?v=1.8.0"></script>
+    <script src="js/campaign-scenes.js?v=1.8.0"></script>
+    <script src="js/campaign-scenes-2.js?v=1.8.0"></script>
+    <script src="js/menu-scene.js?v=1.8.0"></script>
     <script src="js/pages/menu.js?v=1.8.0"></script>
     <script src="js/lobby.js?v=1.8.0"></script>
     <script src="js/main.js?v=1.8.0"></script>

@@ -57,7 +57,7 @@ const CH1 = [
   {
     s: "grief",
     b: 1,
-    a: "A towering shadow with horns and burning eyes rises from the fog behind Valerie.",
+    a: "A fallen angel rises from the fog behind Valerie, with silver hair, burnt wings and a broken halo.",
     t: "<p>In her despair she calls on the one power that death obeys: Reficul, the mighty heir of the underworld.</p><p>The torches gutter. The fog rises, and it has eyes.</p>",
     fx: [[100, "wind"], [900, "dread"]],
   },

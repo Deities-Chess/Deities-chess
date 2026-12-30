@@ -1,0 +1,552 @@
+/* Deities Chess · The front of the main menu: a scene from the campaign (js/menu-scene.js) with the menu before it.
+   Moving parts change transform and opacity only, and the page has no blur, so the scene is painted once. */
+
+/* the top bar floats over the scene */
+:root body[data-page="menu"][data-screen="menu"] header.band {
+  position: absolute;
+  inset: 0 0 auto;
+  background: none;
+  overflow: visible;
+}
+.lp.mainp {
+  position: relative;
+  align-items: center;
+  justify-items: start;
+  min-height: 100svh;
+  padding-top: 72px;
+  padding-bottom: 30px;
+  padding-inline: clamp(24px, 7vw, 132px);
+  background: #120b17;
+  color: #fff4e0;
+}
+.mscene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+/* the stage always covers the screen; --fx says which part stays in view when the sides are cut off */
+.msst {
+  --fx: 0.8;
+  position: absolute;
+  width: max(104cqw, 184.9cqh);
+  aspect-ratio: 16 / 9;
+  bottom: -2cqh;
+  left: calc((100cqw - max(104cqw, 184.9cqh)) * var(--fx));
+}
+.mspl,
+.msst .ly,
+.ms-ref {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.msst .bit {
+  position: absolute;
+  overflow: visible;
+}
+.mspl {
+  will-change: transform;
+  transform: translate3d(calc(var(--mx, 0) * var(--d) * -9px), calc(var(--my, 0) * var(--d) * -4px), 0);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+[data-light="night"] .ms-val {
+  filter: brightness(0.66) saturate(0.85);
+}
+/* darkness behind the menu and along the edges, so that every word is easy to read */
+.mscene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0e0714f0 0, #0e0714d9 26%, #0e071470 46%, transparent 62%),
+    linear-gradient(180deg, #0e071499, transparent 16% 78%, #0e0714b3);
+}
+.ms-ref {
+  opacity: 0.86;
+}
+.ms-fall {
+  animation: msFall 13s calc(var(--i) * -4.4s) linear infinite;
+}
+@keyframes msFall {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(70%, 260%) rotate(50deg);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-20%, 540%) rotate(-20deg);
+    opacity: 0;
+  }
+}
+.ms-cloud {
+  animation: msCloud 46s calc(var(--i) * -13s) ease-in-out infinite alternate;
+}
+@keyframes msCloud {
+  from {
+    transform: translateX(-16%);
+  }
+  to {
+    transform: translateX(16%);
+  }
+}
+.ms-mist {
+  animation: msCloud 34s calc(var(--i) * -17s) ease-in-out infinite alternate;
+}
+.ms-flag {
+  transform-origin: 4% 50%;
+  animation: msFlag 1.9s calc(var(--i) * -0.7s) ease-in-out infinite alternate;
+}
+@keyframes msFlag {
+  from {
+    transform: skewY(-5deg);
+  }
+  to {
+    transform: skewY(7deg) scaleX(0.92);
+  }
+}
+.ms-val,
+.ms-horse {
+  transform-origin: 50% 97%;
+  animation: msBreathe 3.4s ease-in-out infinite alternate;
+}
+.ms-horse {
+  animation-duration: 2.7s;
+}
+@keyframes msBreathe {
+  to {
+    transform: scale(1.004, 1.012);
+  }
+}
+.ms-mote {
+  animation: msMote 9s calc(var(--i) * -1.7s) linear infinite;
+}
+@keyframes msMote {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(260%, -1500%);
+    opacity: 0;
+  }
+}
+.msst .a-smoke {
+  animation: msSmoke 9s calc(var(--i) * (-9s / var(--n))) linear infinite;
+}
+@keyframes msSmoke {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(60%, -190%) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- the menu in front ---------- */
+.lp.mainp .lpin {
+  position: relative;
+  margin: 0;
+  width: min(540px, 100%);
+}
+.mfront.hero {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  justify-items: start;
+  gap: 0;
+}
+.mfront .crown {
+  display: flex;
+  width: auto;
+  height: 46px;
+  margin: 0 0 8px -4px;
+  gap: 5px;
+  transform: none;
+}
+.mfront .crown span {
+  position: static;
+  width: 37px;
+  height: 45px;
+  margin: 0;
+  transform: none;
+  animation: none;
+}
+:root .mfront .htitle {
+  margin: 0;
+  font: 900 clamp(40px, min(5vw, 9vh), 74px) / 1 "Cinzel Decorative", Cinzel, var(--tf);
+  white-space: nowrap;
+  letter-spacing: 0;
+  background: linear-gradient(180deg, #fff8e2 20%, #ffd57a 62%, #d08a2a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+:root .mfront .hdesc {
+  display: block;
+  max-width: none;
+  margin: 8px 0 clamp(12px, 2.6vh, 24px);
+  color: #f0dfc8;
+  font-size: 16px;
+}
+.mstory {
+  width: 100%;
+  margin-bottom: clamp(12px, 2.2vh, 20px);
+}
+.mcamp {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: clamp(12px, 2vh, 18px) 20px;
+  border-radius: 16px;
+  background: linear-gradient(170deg, #ffe7a3, #f0bd49 58%, #d9992b);
+  color: #2c1608;
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px #fff3c4 inset,
+    0 18px 40px -16px #000;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+.mcamp:hover,
+.mcamp:focus-visible {
+  transform: translateY(-2px) scale(1.01);
+}
+.mcamp small {
+  grid-column: 1/-1;
+  font: 700 13px/1.3 var(--ui);
+  color: #5c3208;
+}
+.mcamp b {
+  grid-column: 1/-1;
+  font: 800 clamp(23px, 3.6vh, 30px) / 1.15 var(--tf);
+}
+.mgo {
+  font: 700 15px/1.2 var(--ui);
+  grid-column: 2;
+  grid-row: 3;
+}
+.mgo::after {
+  content: " →";
+}
+/* the eight chapters of the road: walked, next, still ahead */
+.mroad {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 210px;
+  height: 20px;
+  margin-top: 6px;
+}
+.mroad::before {
+  content: "";
+  position: absolute;
+  inset: 9px 4px auto;
+  height: 2px;
+  background: #7a480e66;
+}
+.mroad i {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e9b955;
+  box-shadow: inset 0 0 0 2px #7a480e;
+}
+.mroad i.done {
+  background: #6d1222;
+  box-shadow: inset 0 0 0 2px #6d1222;
+}
+.mroad i.next {
+  width: 17px;
+  height: 17px;
+  background: #fff8e2;
+  box-shadow: inset 0 0 0 4px #6d1222;
+}
+.mpro {
+  margin: 4px 0 0;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: #ffdc94;
+  font: 600 14px/1.3 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffdc9488;
+  cursor: pointer;
+}
+.mpro:hover {
+  color: #fff;
+}
+
+/* the other ways to play: dark plates, so that the story keeps the light */
+.mfront .rmenu {
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.mfront .rmenu .mbtn,
+.mfront .mmode {
+  grid-template-columns: 38px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 11px;
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+  min-height: 60px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 1px solid #f3cf8a45;
+  background: #21131fe6;
+  color: #fff4e0;
+  box-shadow: none;
+}
+.mfront .rmenu .mbtn:hover,
+.mfront .rmenu .mbtn:focus-visible,
+.mfront .mmode:hover,
+.mfront .mmode:focus-visible {
+  border-color: #ffd57a;
+  background: #3a1f2ff2;
+  box-shadow: none;
+}
+.mfront .rmenu .mbtn::after {
+  display: none;
+}
+.mfront .rmenu .mbtn b,
+.mfront .mmode b {
+  grid-column: 2;
+  font: 700 15px/1.2 var(--tf);
+  color: #fff4e0;
+}
+.mfront .rmenu .mbtn small,
+.mfront .mmode small {
+  display: block;
+  grid-column: 2;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: #dcc6b4;
+  opacity: 1;
+}
+.mfront .rmenu .mbtn .mic,
+.mfront .rmenu .mbtn.ud .udmini,
+.mfront .mmi {
+  grid-column: 1;
+  grid-row: 1/3;
+  width: 38px;
+  height: 38px;
+}
+.mfront .rmenu .mic {
+  color: #ffd57a;
+  background: #3a2130;
+  box-shadow: inset 0 0 0 1px #ffd57a66;
+}
+.mfront .rmenu .mbtn.ud .mic,
+.mfront .rmenu .mbtn.jst .mic {
+  background: none;
+  box-shadow: none;
+}
+.mfront .mic svg {
+  width: 21px;
+  height: 21px;
+}
+.mfront .mic .fg {
+  width: 34px;
+  height: 38px;
+}
+.mfront .rmenu .mbtn.cont {
+  grid-column: 1/-1;
+  border-color: #ffd57a;
+}
+.mfront .mmodes {
+  grid-column: 1/-1;
+  gap: 9px;
+  margin: 2px 0 0;
+}
+.mfront .mmh {
+  justify-self: start;
+  letter-spacing: 0;
+  text-transform: none;
+  font: 600 14px/1.3 var(--ui);
+  color: #ffdc94;
+}
+.mfront .mmh::before,
+.mfront .mmh::after {
+  display: none;
+}
+.mfront .rmenu .msub {
+  grid-column: 1/-1;
+  justify-content: start;
+  margin-top: 2px;
+}
+.mfront .msub a[class],
+.mfront .msub a {
+  padding: 7px 14px;
+  border: 1px solid #f3cf8a45;
+  background: #21131fe6;
+  color: #ffe9c4;
+  box-shadow: none;
+}
+.mfront .msub a:hover,
+.mfront .msub a:focus-visible {
+  border-color: #ffd57a;
+  background: #3a1f2f;
+}
+
+/* the bar at the top, the arrows and the dots take the scene's colours while the menu is in front */
+body.mfrontp[data-screen="menu"] header.band :is(.hchip, .hib)[class],
+body.mfrontp .lgo {
+  color: #fff4e0 !important;
+  border-color: #f3cf8a55 !important;
+  background: #21131fe6 !important;
+}
+body.mfrontp .lgo i {
+  color: #ffd57a;
+}
+body.mfrontp .ldots {
+  background: #21131fcc;
+}
+body.mfrontp .ldots i {
+  background: #fff4e066;
+}
+body.mfrontp .ldots i.on {
+  background: #ffd57a;
+}
+body.mfrontp > footer {
+  position: relative;
+  background: #120b17;
+  color: #cbb6a6;
+}
+body.mfrontp > footer a {
+  color: #ffdc94;
+}
+
+/* the opening */
+.mopen .msst {
+  transform-origin: 78% 60%;
+  animation: msPush 7s cubic-bezier(0.16, 0.6, 0.3, 1) both;
+}
+@keyframes msPush {
+  from {
+    transform: scale(1.12);
+  }
+}
+.mopen .mfront > * {
+  animation: msRise 1s 0.15s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+.mopen .mfront > .htitle {
+  animation-delay: 0.3s;
+}
+.mopen .mfront > .hdesc {
+  animation-delay: 0.45s;
+}
+.mopen .mfront > .mstory {
+  animation-delay: 0.6s;
+}
+.mopen .mfront > .menu {
+  animation-delay: 0.75s;
+}
+@keyframes msRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* low windows */
+@media (max-width: 999px) {
+  .lp.mainp {
+    padding-bottom: 110px;
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .mfront .crown,
+  .mfront .mmode small {
+    display: none;
+  }
+  .mfront .mmode {
+    min-height: 48px;
+    grid-template-rows: auto;
+  }
+  .mfront .mmi {
+    grid-row: 1;
+  }
+}
+/* phones and upright tablets: the picture on top, the menu below it */
+@media (max-width: 760px), (max-width: 999px) and (orientation: portrait) {
+  .lp.mainp {
+    align-items: start;
+    padding: 0 16px 120px;
+  }
+  .mscene {
+    bottom: auto;
+    height: min(62svh, 560px);
+  }
+  .msst {
+    --fx: 0.79;
+    bottom: 0;
+  }
+  .mscene::after {
+    background: linear-gradient(180deg, #0e071499, transparent 22% 48%, #120b17d9 80%, #120b17);
+  }
+  .lp.mainp .lpin {
+    width: min(560px, 100%);
+    margin: 0 auto;
+    padding-top: calc(min(62svh, 560px) - 172px);
+  }
+  .mfront.hero {
+    justify-items: center;
+    text-align: center;
+  }
+  .mfront .crown {
+    display: none;
+  }
+  .mcamp {
+    text-align: left;
+  }
+  .mfront .htitle {
+    font-size: min(10.6vw, 60px) !important;
+  }
+  .mfront .hdesc {
+    margin: 4px 0 14px !important;
+  }
+}
+@media (max-width: 480px) {
+  .mfront .rmenu,
+  .mfront .mmodes {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mscene *,
+  .mfront * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* the small icons hold still: the scene is what moves here */
+.mfront .mmode.ghost .mmi,
+.mfront .udmini,
+.mfront .udmini * {
+  animation: none !important;
+}

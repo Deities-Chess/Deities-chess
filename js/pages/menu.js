@@ -1,9 +1,79 @@
 // Deities Chess · Main menu (index.html): the lobby, see js/lobby.js
+let msTimer = 0;
+// The scene hides the theme's moving background, so that one rests while the menu is in front (it is needed again
+// as soon as the menu slides aside). quiet: no slide, the page opens like this
+function menuCover(on, quiet) {
+  document.body.classList.toggle("mfrontp", on);
+  clearTimeout(msTimer);
+  if (on) msTimer = setTimeout(() => BG.cover(true), quiet || RM ? 0 : 800);
+  else BG.cover(false);
+}
+// the scene shifts a little with the mouse; css moves the planes (--mx and --my go from -1 to 1)
+function menuParallax(el) {
+  if (RM || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  let queued = false,
+    x = 0,
+    y = 0;
+  addEventListener(
+    "pointermove",
+    (e) => {
+      x = (e.clientX / innerWidth) * 2 - 1;
+      y = (e.clientY / innerHeight) * 2 - 1;
+      if (queued || lobbyAt !== "main") return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        el.style.setProperty("--mx", x.toFixed(3));
+        el.style.setProperty("--my", y.toFixed(3));
+      });
+    },
+    { passive: true },
+  );
+}
+// The small movements in the scene run like a film, at 24 pictures a second: every change makes the browser put the whole
+// screen together again, so this takes about a quarter less work than the usual 60 would. The film stops when the menu slides
+// aside, when the game rests, and after 20 seconds without input; the next input starts it again.
+function menuFilm(el) {
+  if (RM) return;
+  const reel = el.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity);
+  reel.forEach((a) => a.pause());
+  let timer = 0,
+    last = 0,
+    seen = 0;
+  const step = () => {
+    const now = performance.now();
+    if (now - seen > 20000 || REST.on || document.hidden || lobbyAt !== "main") {
+      clearInterval(timer);
+      timer = 0;
+      return;
+    }
+    const dt = Math.min(now - last, 100);
+    last = now;
+    for (const a of reel) a.currentTime += dt;
+  };
+  const stir = () => {
+    seen = performance.now();
+    if (timer) return;
+    last = seen;
+    timer = setInterval(step, 1000 / 24);
+  };
+  for (const e of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "focus"]) addEventListener(e, stir, { passive: true });
+  stir();
+}
 function pageBoot() {
   $("#crown").innerHTML = KEYS.map((d, i) => `<span style="--i:${i}">${figSvg(d)}</span>`).join("");
   $("#m-jfig").innerHTML = figSvg("joker");
   $("#m-trapfig").innerHTML = figSvg("joker");
+  const sc = $("#mscene");
+  sc.innerHTML = CA_DEFS + CA2_DEFS + menuScene(campGet().ch);
+  menuParallax(sc);
+  // the opening (a slow approach, and the title appears) plays once per visit, not each time you come back
+  try {
+    if (!RM && !sessionStorage.getItem("dc-opened")) document.body.classList.add("mopen");
+    sessionStorage.setItem("dc-opened", "1");
+  } catch (e) {}
   lobbyBoot();
+  menuFilm(sc);
 }
 function pageRender() {
   const c = $("#m-cont");
@@ -11,10 +81,17 @@ function pageRender() {
   if (!c.hidden)
     $("#m-cont-d").textContent =
       `${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
-  // the campaign button names the chapter that comes next
-  const n = Math.min(campGet().ch, 1) + 1;
-  $("#campgo-d").textContent = `Chapter ${["One", "Two"][n - 1]}: ${BATTLES[n].t}`;
+  // the campaign button names the chapter that comes next, and shows how far the road has been walked
+  const done = campGet().ch,
+    b = BATTLES[done + 1],
+    num = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+  $("#m-camp-k").textContent = `The campaign · Chapter ${num[done]}${b ? "" : " is being written"}`;
+  $("#m-camp-t").textContent = b ? b.t : "Princess Valerie's road";
+  $("#m-camp-go").textContent = !b ? "See the map" : done ? "Continue the story" : "Begin the story";
+  $("#m-camp-r").innerHTML = num
+    .map((x, i) => `<i class="${i < done ? "done" : i === done && b ? "next" : ""}"></i>`)
+    .join("");
   const top = udBeaten().pop();
-  if (top) $("#m-ai-d").textContent = `The computer · highest Elo beaten: ${top}`;
+  if (top) $("#m-ai-d").textContent = `Highest Elo beaten: ${top}`;
   lobbyRender();
 }
