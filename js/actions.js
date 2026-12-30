@@ -130,7 +130,7 @@ function play(m, promo) {
   S = T;
   S.last = { from: m.from, to: m.to };
   let fx = d.fx || "";
-  if (m.promo) d.text += "=" + G(promo || "q");
+  if (m.promo) d.text += (m.type === "intercept" ? " and promotes to " : "=") + G(promo || "q");
   if (info.recharged) fx = (fx ? fx + " · " : "") + "Horse Smith recharged";
   if (info.martyr) fx = (fx ? fx + " · " : "") + `Martyr takes the ${PN[info.martyr.t].toLowerCase()} down`;
   const prevL = S.log[S.log.length - 1],
