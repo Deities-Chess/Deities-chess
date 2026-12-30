@@ -109,6 +109,10 @@ body[data-screen="menu"] .home.band.lobby {
 }
 /* on a wide screen they stand together in the middle of the top bar */
 @media (min-width: 1000px) {
+  /* a long player name is shortened before it reaches them */
+  body[data-page="menu"] .brand {
+    max-width: calc(min(50vw - 40px, 620px) - 217px);
+  }
   .lgo {
     position: absolute;
     top: 12px;
