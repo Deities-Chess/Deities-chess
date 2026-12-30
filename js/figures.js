@@ -1,6 +1,6 @@
 // Deities Chess · Deity figures
 /* ---------- deity figures ---------- */
-const VER = "1.8.0";
+const VER = "2.0.0";
 const SH = '<ellipse cx="40" cy="95" rx="24" ry="4" fill="#00000030"/>';
 const FIG = {
   cupid:
