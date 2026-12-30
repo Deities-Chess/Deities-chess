@@ -1,7 +1,7 @@
 // Deities Chess · Main menu (index.html): the lobby, see js/lobby.js
 let msTimer = 0;
-// The scene hides the theme's moving background, so that one rests while the menu is in front (it is needed again
-// as soon as the menu slides aside). quiet: no slide, the page opens like this
+// The scene hides the theme's moving background, so that one rests while Story is in front (it is needed again
+// as soon as Story slides aside). quiet: no slide, the page opens like this
 function menuCover(on, quiet) {
   document.body.classList.toggle("mfrontp", on);
   clearTimeout(msTimer);
@@ -19,7 +19,7 @@ function menuParallax(el) {
     (e) => {
       x = (e.clientX / innerWidth) * 2 - 1;
       y = (e.clientY / innerHeight) * 2 - 1;
-      if (queued || lobbyAt !== "main") return;
+      if (queued || lobbyAt !== "story") return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
@@ -31,7 +31,7 @@ function menuParallax(el) {
   );
 }
 // The small movements in the scene run like a film, at 24 pictures a second: every change makes the browser put the whole
-// screen together again, so this takes about a quarter less work than the usual 60 would. The film stops when the menu slides
+// screen together again, so this takes about a quarter less work than the usual 60 would. The film stops when Story slides
 // aside, when the game rests, and after 20 seconds without input; the next input starts it again.
 function menuFilm(el) {
   if (RM) return;
@@ -42,7 +42,7 @@ function menuFilm(el) {
     seen = 0;
   const step = () => {
     const now = performance.now();
-    if (now - seen > 20000 || REST.on || document.hidden || lobbyAt !== "main") {
+    if (now - seen > 20000 || REST.on || document.hidden || lobbyAt !== "story") {
       clearInterval(timer);
       timer = 0;
       return;
@@ -81,12 +81,13 @@ function pageRender() {
   if (!c.hidden)
     $("#m-cont-d").textContent =
       `${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
+  $("#m-battle").hidden = !(resumable() && S.camp);
   // the campaign button names the chapter that comes next, and shows how far the road has been walked
   const done = campGet().ch,
     b = BATTLES[done + 1],
     num = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
   $("#m-camp-k").textContent = `The campaign · Chapter ${num[done]}${b ? "" : " is being written"}`;
-  $("#m-camp-t").textContent = b ? b.t : "Princess Valerie's road";
+  $("#m-camp-t").textContent = b ? b.t : "The road goes on";
   $("#m-camp-go").textContent = !b ? "See the map" : done ? "Continue the story" : "Begin the story";
   $("#m-camp-r").innerHTML = num
     .map((x, i) => `<i class="${i < done ? "done" : i === done && b ? "next" : ""}"></i>`)

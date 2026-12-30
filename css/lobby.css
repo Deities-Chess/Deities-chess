@@ -1,4 +1,4 @@
-/* Deities Chess · The lobby: three screens side by side (learn, menu, leaderboard) that slide */
+/* Deities Chess · The lobby: four screens side by side (story, play, learn, leaderboard) that slide */
 
 body[data-screen="menu"] .home.band.lobby {
   display: block;
@@ -10,13 +10,13 @@ body[data-screen="menu"] .home.band.lobby {
 .lstage {
   display: flex;
   align-items: flex-start;
-  width: 300%;
-  transform: translateX(calc(var(--at, 1) * -33.3333%));
+  width: 400%;
+  transform: translateX(calc(var(--at, 0) * -25%));
   transition: transform 0.75s cubic-bezier(0.65, 0, 0.25, 1);
   will-change: transform;
 }
 .lp {
-  width: 33.3333%;
+  width: 25%;
   min-height: 100svh;
   display: grid;
   align-items: start;
@@ -39,115 +39,96 @@ body[data-screen="menu"] .home.band.lobby {
   max-width: 960px;
   margin: 0 auto;
 }
-.lp.mainp {
-  align-items: center;
-}
-/* the arrows at the edges and the dots at the bottom */
-.lgo {
-  position: fixed;
-  top: 50%;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  color: var(--ink);
-  font: 700 13px/1 var(--ui);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  box-shadow: 0 8px 22px -10px #0008;
-  transition:
-    transform 0.2s,
-    background 0.2s;
-}
-.lgo i {
-  font: 700 26px/0.8 var(--tf);
-  font-style: normal;
-  color: var(--gold);
-}
-.lgo.l {
-  left: 12px;
-}
-.lgo.r {
-  right: 12px;
-}
-.lgo.l:hover {
-  transform: translateX(-3px);
-}
-.lgo.r:hover {
-  transform: translateX(3px);
-}
-.ldots {
-  position: fixed;
+/* the tabs: in the top bar on a wide screen, along the bottom on a small one */
+.lnav {
+  position: absolute;
+  top: 9px;
   left: 50%;
-  bottom: 16px;
   z-index: 20;
   display: flex;
-  gap: 8px;
+  gap: 2px;
   transform: translateX(-50%);
-  padding: 7px 10px;
+  padding: 4px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow: 0 8px 22px -12px #0008;
 }
-.ldots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
+.lnav button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: 700 14px/1 var(--ui);
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    width 0.3s,
-    background 0.3s;
 }
-.ldots i.on {
-  width: 22px;
-  border-radius: 99px;
-  background: var(--gold);
+.lnav button:hover {
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
 }
-/* on a wide screen they stand together in the middle of the top bar */
+.lnav button[aria-current] {
+  background: linear-gradient(180deg, #ffe7a3, #e6ae3c);
+  color: #2c1608;
+}
+.lnav i {
+  display: none;
+  font-style: normal;
+}
 @media (min-width: 1000px) {
-  /* a long player name is shortened before it reaches them */
+  /* a long player name is shortened before it reaches the tabs */
   body[data-page="menu"] .brand {
-    max-width: calc(min(50vw - 40px, 620px) - 217px);
-  }
-  .lgo {
-    position: absolute;
-    top: 12px;
-    height: 38px;
-    padding-block: 0;
-  }
-  .lgo.l {
-    left: auto;
-    right: calc(50% + 50px);
-  }
-  .lgo.r {
-    right: auto;
-    left: calc(50% + 50px);
-  }
-  .ldots {
-    position: absolute;
-    top: 20px;
-    bottom: auto;
+    max-width: calc(min(50vw - 40px, 620px) - 236px);
   }
 }
 @media (max-width: 999px) {
-  .lgo {
+  .lnav {
+    position: fixed;
     top: auto;
-    bottom: 10px;
-    padding: 9px 12px;
-    font-size: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(440px, calc(100vw - 24px));
+    background: var(--card);
   }
-  .lgo span {
-    max-width: 92px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .lnav button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 6px;
   }
-  .ldots {
-    bottom: 58px;
+  .lnav span {
+    display: none;
+  }
+  .lnav i {
+    display: inline;
+  }
+}
+
+/* ---------- Play ---------- */
+.lp.playp {
+  align-items: center;
+}
+.playp .hero {
+  max-width: 660px;
+}
+@media (min-width: 700px) {
+  .playp .rmenu {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .playp :is(.mbtn.cont, .mmodes, .msub) {
+    grid-column: 1/-1;
+  }
+  .playp .mmode {
+    grid-template-columns: 44px 1fr;
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    column-gap: 14px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  .playp .mmi {
+    grid-row: 1/3;
   }
 }
 

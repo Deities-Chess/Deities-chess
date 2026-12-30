@@ -85,7 +85,7 @@ const BG = (() => {
     T = 0,
     wait = 0,
     ease = 1,
-    covered = false; // something opaque is in front (the main menu's scene): nothing is drawn
+    covered = false; // something opaque is in front (the lobby's Story scene): nothing is drawn
   const R = (a, b) => a + Math.random() * (b - a),
     PI2 = Math.PI * 2,
     cl = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -2319,7 +2319,7 @@ let thTab = null;
 function thLockText(x) {
   if (x.k === "ascended") return "Beat Reficul at 3500 Elo to unlock.";
   if (x.k === "story")
-    return "Read the prologue of the campaign (on the main menu) to unlock.";
+    return "Read the prologue of the campaign (in the main menu, under Story) to unlock.";
   if (x.d)
     return `Reach level 5 in ${SHORT[x.d]} random puzzles to unlock (you are on level ${gLevels()[x.d]}).`;
   return "";

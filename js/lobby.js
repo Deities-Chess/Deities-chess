@@ -1,8 +1,9 @@
 // Deities Chess · The lobby (index.html) and the royal leaderboard (also used by leaderboard.html)
 //
-// The lobby is three screens side by side. The main menu is in the middle, in front of a scene from the campaign
-// (js/menu-scene.js); sliding right shows the leaderboard, sliding left shows Learn & Puzzles. The campaign's prologue is
-// a little book that opens from the main menu. Reading it to the end unlocks The Pact theme.
+// The lobby is four screens side by side, with a tab for each: Story (the campaign, in front of a scene from it, see
+// js/menu-scene.js), Play (every other way to play, in front of the chosen theme), Learn & Puzzles and the leaderboard.
+// It opens on Story for a new player, and later on whichever of Story and Play was used last. The campaign's prologue is
+// a little book that opens from Story. Reading it to the end unlocks The Pact theme.
 
 /* ---------- the royal leaderboard: a podium for the top three, then the roll of honour ---------- */
 // Marvin is always listed first, with a rating 25 above the best other player (only on the leaderboard;
@@ -73,9 +74,10 @@ function lbWire() {
 }
 
 /* ---------- the lobby ---------- */
-const LOBBY = ["learn", "main", "lb"];
-const LOBBY_NAME = { learn: "Learn & Puzzles", main: "Menu", lb: "Leaderboard" };
-let lobbyAt = "main",
+const LOBBY = ["story", "play", "learn", "lb"];
+const LOBBY_HASH = { lb: "#leaderboard", learn: "#learn" };
+const LOBBY_KEY = "dc-lobby";
+let lobbyAt = "story",
   lbAsked = false;
 function lobbyGo(k, quiet) {
   if (!LOBBY.includes(k)) return;
@@ -83,7 +85,7 @@ function lobbyGo(k, quiet) {
   if (!st) return;
   const was = lobbyAt;
   lobbyAt = k;
-  menuCover(k === "main", quiet);
+  menuCover(k === "story", quiet);
   st.style.setProperty("--at", LOBBY.indexOf(k));
   st.dataset.at = k;
   document.querySelectorAll(".lp").forEach((p) => {
@@ -92,32 +94,20 @@ function lobbyGo(k, quiet) {
     if (on) p.removeAttribute("inert");
     else p.setAttribute("inert", "");
   });
-  const i = LOBBY.indexOf(k),
-    L = LOBBY[i - 1],
-    R = LOBBY[i + 1];
-  const lb = $("#lgo-l"),
-    rb = $("#lgo-r");
-  if (lb) {
-    lb.hidden = !L;
-    if (L) lb.querySelector("span").textContent = LOBBY_NAME[L];
-  }
-  if (rb) {
-    rb.hidden = !R;
-    if (R) rb.querySelector("span").textContent = LOBBY_NAME[R];
-  }
-  document.querySelectorAll(".ldots i").forEach((d, j) => d.classList.toggle("on", j === i));
+  document.querySelectorAll(".lnav button").forEach((b) => {
+    if (b.dataset.lgo === k) b.setAttribute("aria-current", "true");
+    else b.removeAttribute("aria-current");
+  });
+  if (k === "story" || k === "play")
+    try {
+      localStorage.setItem(LOBBY_KEY, k);
+    } catch (e) {}
   if (!quiet && was !== k) sfx("card");
-  // the slide is kept in the address (#leaderboard, #learn), but a login link's address is left alone
-  if (!quiet || k !== "main")
+  // the leaderboard and Learn are kept in the address (#leaderboard, #learn), but a login link's address is left alone
+  if (!quiet)
     try {
       if (!/access_token=|error_description=/.test(location.hash))
-        history.replaceState(
-          null,
-          "",
-          k === "main"
-            ? location.pathname
-            : "#" + (k === "lb" ? "leaderboard" : "learn"),
-        );
+        history.replaceState(null, "", LOBBY_HASH[k] || location.pathname);
     } catch (e) {}
   if (k === "lb" && !lbAsked) {
     lbAsked = true;
@@ -131,11 +121,12 @@ function lobbyStep(d) {
 }
 function lobbyBoot() {
   const h = (location.hash || "").slice(1);
-  lobbyGo(h === "leaderboard" ? "lb" : h === "learn" ? "learn" : "main", true);
-  $("#lgo-l").onclick = () => lobbyStep(-1);
-  $("#lgo-r").onclick = () => lobbyStep(1);
+  let last = "story";
+  try {
+    if (localStorage.getItem(LOBBY_KEY) === "play") last = "play";
+  } catch (e) {}
+  lobbyGo(h === "leaderboard" ? "lb" : h === "learn" ? "learn" : h === "campaign" ? "story" : last, true);
   document.querySelectorAll("[data-lgo]").forEach((b) => (b.onclick = () => lobbyGo(b.dataset.lgo)));
-  document.querySelectorAll(".ldots i").forEach((d, j) => (d.onclick = () => lobbyGo(LOBBY[j])));
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input,textarea,select") || !$("#ov").hidden || ($("#book") && !$("#book").hidden))
       return;
