@@ -193,12 +193,39 @@ body.bossfight .rail .fig i.pc {
   font-size: 16px;
 }
 /* all six at once, in the last battle */
-body.bossfight .rail:has(.fig:nth-of-type(5)) .fig {
+body.bossfight .rail.many .fig {
   gap: 3px;
-  padding: 0 6px 0 2px;
-  font-size: 11px;
+  padding: 0 5px 0 1px;
+  font-size: 10px;
+  letter-spacing: -0.01em;
 }
-body.bossfight .rail:has(.fig:nth-of-type(5)) .fig i.pc {
+body.bossfight .rail.many {
+  gap: 4px;
+}
+/* only the pieces she has taken are left of the label, after the deities */
+body.bossfight .rail.many .rn {
+  order: 9;
+  font-size: 0;
+}
+body.bossfight .rail.many .rn i {
+  font-size: 14px;
+}
+/* the six of each side stand in two rows of three when the battle opens */
+body.bossfight .msf:has(> :nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: 6px 10px;
+}
+body.bossfight .msf:has(> :nth-child(5)) svg {
+  width: clamp(48px, 7vw, 84px);
+  height: auto;
+}
+body.bossfight .rail.many .fig svg {
+  width: 17px;
+  height: 21px;
+}
+body.bossfight .rail.many .fig i.pc {
   display: none;
 }
 .bossf {
