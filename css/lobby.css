@@ -115,7 +115,7 @@ body[data-screen="menu"] .home.band.lobby {
     grid-template-columns: 1fr 1fr;
     width: 100%;
   }
-  .playp :is(.mbtn.cont, .mmodes, .msub) {
+  .playp :is(.mbtn.cont, .mbtn.rush, .mmodes, .msub) {
     grid-column: 1/-1;
   }
   .playp .mmode {
@@ -246,6 +246,19 @@ body[data-screen="menu"] .home.band.lobby {
 .rmenu .mbtn.jst .mic {
   background: radial-gradient(circle, #f6eaff, #c9a6ff);
   box-shadow: 0 0 0 2px #ffd65a;
+}
+.rmenu .mbtn.rush {
+  background:
+    linear-gradient(120deg, #1c0a10, #5a1118 55%, #a8371a) padding-box,
+    linear-gradient(135deg, #ffd65a, #a8371a 45%, #5a1118 70%, #ffd65a) border-box;
+}
+.rmenu .mbtn.rush b,
+.rmenu .mbtn.rush small {
+  color: #fff1dc;
+}
+.rmenu .mbtn.rush .mic {
+  color: #ffd98a;
+  background: radial-gradient(circle, #5a1118, #1c0a10);
 }
 .rmenu .msub {
   justify-content: center;

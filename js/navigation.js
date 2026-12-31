@@ -7,6 +7,7 @@ const PAGES = {
   menu: "index.html",
   camp: "campaign.html",
   play: "play.html",
+  rush: "boss-rush.html",
   online: "online.html",
   ai: "ultimate-deity.html",
   tut: "tutorial.html",
@@ -102,6 +103,7 @@ function startLocal() {
   goGame();
 }
 function again() {
+  if (S.rush) return rushAgain();
   if (S.camp) return campWon() ? go("camp", "?after=" + S.camp) : startBattle(S.camp);
   if (S.bot) {
     botCfg.elo = botElo(S.bot);

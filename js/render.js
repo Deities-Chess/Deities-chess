@@ -214,11 +214,13 @@ function panelHTML() {
     head = S.result;
     sub = net
       ? "Start a new game to play again."
-      : S.camp
-        ? campWon()
-          ? campB().fell + "."
-          : campB().lost
-        : "Start a new game or undo to explore.";
+      : S.rush
+        ? rushOver().sub
+        : S.camp
+          ? campWon()
+            ? campB().fell + "."
+            : campB().lost
+          : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
     head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
     sub =
@@ -279,11 +281,11 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : `Face ${campB().her ? "her" : "him"} again`) : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
+      ? `<button class="btn" id="again">${S.rush ? rushOver().btn : S.camp ? (campWon() ? "Continue the story" : `Face ${campB().her ? "her" : "him"} again`) : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
       : "",
     net || S.phase === "draft"
       ? ""
-      : (S.camp && S.phase === "play" && skipOn() ? '<button class="btn" id="skipb">Win this battle</button>' : "") + `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
+      : (S.camp && S.phase === "play" && skipOn() ? '<button class="btn" id="skipb">Win this battle</button>' : "") + (S.rush ? "" : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`),
     live
       ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",

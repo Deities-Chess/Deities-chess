@@ -407,7 +407,7 @@ function showPage(i) {
   if (P.battle) {
     const n = stCh + 1,
       won = c.won >= n,
-      g = S && S.camp === n && S.phase === "play" && S.log.length;
+      g = S && S.camp === n && !S.rush && S.phase === "play" && S.log.length;
     r.innerHTML =
       (won ? '<button class="btn" type="button" id="sbskip">Continue the story</button>' : skipOn() ? '<button class="btn" type="button" id="sbskip">Win without a fight</button>' : "") +
       (g ? `<a class="btn" href="play.html?battle=${n}">Start again</a><a class="btn pri" href="play.html" id="sbnext">Return to the battle</a>` : `<a class="btn pri" href="play.html?battle=${n}" id="sbnext">${P.battle}</a>`);
