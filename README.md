@@ -67,6 +67,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
 | `assets/audio/` | The soundtrack: `menu.mp3` ("The Pact"), `market.mp3`, `road.mp3` and `forest.mp3` for the menu, `underworld.mp3` and `whispers.mp3` for the menu and dark scenes, `boss.mp3`, `jester.mp3`, `mirror.mp3` and `reficul.mp3` for battles, `misty-morning.mp3`, `candle.mp3` and `stone.mp3` for other games |
+| `tools/fx-art/` | The scripts that draw the pictures in `assets/img/fx/` from the figures of the story and the deity landscapes |
 | `tools/soundtrack/` | The notes of all songs but "Misty Morning", and the script that records them with sampled instruments |
 | `assets/img/` | Logo, browser icons and the Reficul emblem |
 | `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql`, `update-1.6.sql` and `update-friends.sql` to update one) |
