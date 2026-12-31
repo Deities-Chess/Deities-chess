@@ -8,22 +8,11 @@
 // An act belongs to one move (S.fx.n). When the next move comes early, whatever still holds pieces is dropped.
 const FXS = (() => {
   const PI2 = Math.PI * 2;
-  // drawn by tools/fx-art from the story's figures and the deity landscapes
+  // drawn by tools/fx-art from the story's props and the deity landscapes
   const ART = {
-    assassin: "assets/img/fx/assassin.png",
-    lunge: "assets/img/fx/lunge.png",
-    smith: "assets/img/fx/smith.png",
-    martyr: "assets/img/fx/martyr.png",
-    cupid: "assets/img/fx/cupid.png",
-    escort: "assets/img/fx/escort.png",
-    jester: "assets/img/fx/jester.png",
-    horse: "assets/img/fx/horse.png",
-    rider: "assets/img/fx/rider.png",
     shoe: "assets/img/fx/shoe.png",
     masksmile: "assets/img/fx/masksmile.png",
-    masksad: "assets/img/fx/masksad.png",
     maskevil: "assets/img/fx/maskevil.png",
-    valerie: "assets/img/fx/valerie.png",
     "land-assassin": "assets/img/fx/land-assassin.jpg",
     "land-forge": "assets/img/fx/land-forge.jpg",
     "land-martyr": "assets/img/fx/land-martyr.jpg",
@@ -35,13 +24,13 @@ const FXS = (() => {
   };
   // what each deity needs, fetched as soon as it is in the game
   const NEEDS = {
-    assassin: ["assassin", "lunge", "land-assassin"],
-    horse: ["smith", "horse", "rider", "shoe", "valerie", "land-forge", "land-celestial"],
-    martyr: ["martyr", "land-martyr"],
-    escort: ["escort", "land-escort"],
-    cupid: ["cupid", "land-cupid"],
-    joker: ["jester", "masksmile", "masksad", "maskevil", "land-joker"],
-    third: ["land-ascended", "assassin", "smith", "martyr", "cupid", "escort", "jester"],
+    assassin: ["land-assassin"],
+    horse: ["shoe", "land-forge", "land-celestial"],
+    martyr: ["land-martyr"],
+    escort: ["land-escort"],
+    cupid: ["land-cupid"],
+    joker: ["masksmile", "maskevil", "land-joker"],
+    third: ["land-ascended"],
   };
   const pics = {};
   const load = (k) => {
@@ -169,6 +158,7 @@ const FXS = (() => {
     if (cv) {
       cv.remove();
       cv.width = cv.height = 1; // gives its memory back
+      if (copy) copy.width = copy.height = 1;
     }
   }
   /* dur: length · solid: until when it holds pieces (hide) or covers the board · delay · cues: [[ms, function], ...]
@@ -272,7 +262,7 @@ const FXS = (() => {
     G.drawImage(pieceSheet(t, c, o.tint), -1, -1, 2, 2);
     G.restore();
   }
-  // one of the painted figures: its feet (or, with mid, its middle) at (x, y), h squares high. false while it is loading
+  // one of the painted props: its feet (or, with mid, its middle) at (x, y), h squares high. false while it is loading
   function fig(k, x, y, h, o = {}) {
     const im = pics[k];
     if (!im || !im.ok) return load(k), false;
@@ -646,6 +636,11 @@ const FXS = (() => {
         G.arc(o.x, o.y, open, 0, PI2);
         G.clip();
       }
+      if (o.zoom) {
+        G.translate(o.zoom.x, o.zoom.y);
+        G.scale(o.zoom.k, o.zoom.k);
+        G.translate(-o.zoom.x, -o.zoom.y);
+      }
       G.fillStyle = o.sky || "#1a0c18";
       G.fillRect(-0.1, -0.1, 8.2, 8.2);
       if (im && im.ok) {
@@ -687,7 +682,107 @@ const FXS = (() => {
     G.translate(Math.sin(u * 34) * d, Math.cos(u * 27) * d * 0.7);
   };
 
+  /* ---------- what makes a blow land ---------- */
+  // the clock of a scene stands still for L ms at the moment of the blow
+  const freeze = (t, hit, L) => (t < hit ? t : t < hit + L ? hit : t - L);
+  // the whole board is knocked, k in squares; x, y: the way of the blow
+  function jolt(k = 0.1, x = 0, y = 1) {
+    const b = document.getElementById("board");
+    if (!b || !b.animate) return;
+    const f = (u) => ({ transform: `translate(${(x * u * k * s).toFixed(1)}px,${(y * u * k * s).toFixed(1)}px)` });
+    b.animate([f(0), f(1), f(-0.62), f(0.4), f(-0.24), f(0.12), f(0)], { duration: 220 + 900 * Math.min(0.3, k), easing: "linear" });
+  }
+  // the picture leans in on (x, y) before the blow and is thrown back by it. For the zoom of land()
+  const lean = (t, a, hit, x, y, k = 0.1) => ({ x, y, k: 1 + k * 0.6 * io(at(t, a, hit)) * (1 - at(t, hit, hit + 60)) + k * 1.5 * (t >= hit ? Math.pow(1 - at(t, hit, hit + 420), 3) : 0) });
+  const flash = (t, hit, col = "#fff", L = 220, a = 0.9) => {
+    if (t < hit || t > hit + L) return;
+    alpha(a * Math.pow(1 - at(t, hit, hit + L), 2), () => {
+      G.fillStyle = col;
+      G.fillRect(-0.1, -0.1, 8.2, 8.2);
+    });
+  };
+  // wedges of light around (x, y), from r0 outwards. u: 0 long .. 1 gone
+  const rays = (x, y, r0, r1, n, col, a, seed = 1, w = 0.05) =>
+    alpha(a, () => {
+      G.fillStyle = col;
+      G.beginPath();
+      for (let i = 0; i < n; i++) {
+        const q = ((i + 0.7 * rn(i, seed)) / n) * PI2,
+          b = w * (0.4 + rn(i, seed + 1)),
+          r = mix(r0, r1, 0.35 * rn(i, seed + 2)),
+          R = r1 * (0.75 + 0.5 * rn(i, seed + 3));
+        G.moveTo(x + Math.cos(q) * r, y + Math.sin(q) * r);
+        G.lineTo(x + Math.cos(q - b) * R, y + Math.sin(q - b) * R);
+        G.lineTo(x + Math.cos(q + b) * R, y + Math.sin(q + b) * R);
+      }
+      G.fill();
+    });
+  // light is drawn in towards (x, y) while a blow is gathered. u: 0..1
+  function gather(x, y, u, col, r = 3, n = 26) {
+    if (u <= 0 || u >= 1) return;
+    G.save();
+    G.lineCap = "round";
+    G.strokeStyle = col;
+    for (let i = 0; i < n; i++) {
+      const v = (u * 1.9 + rn(i, 31)) % 1,
+        q = rn(i, 32) * PI2,
+        d = r * (1 - v * v),
+        e = d + 0.7 * v;
+      G.globalAlpha = Math.sin(v * Math.PI) * Math.min(1, u * 4) * 0.9;
+      G.lineWidth = 0.02 + 0.035 * rn(i, 33);
+      G.beginPath();
+      G.moveTo(x + Math.cos(q) * d, y + Math.sin(q) * d);
+      G.lineTo(x + Math.cos(q) * e, y + Math.sin(q) * e);
+      G.stroke();
+    }
+    G.restore();
+  }
+  // a wall of air: a ring that is thick at the front and thin behind
+  const blast = (x, y, r, col, a, flat = 1) => {
+    if (r <= 0) return;
+    for (const [k, w, o] of [[1, 0.2, 0.28], [1, 0.09, 0.8], [0.985, 0.03, 1]]) ring(x, y, r * k, w * Math.min(1, r), o === 1 ? "#ffffff" : col, a * o, r * k * flat);
+  };
+  // everything painted so far is cut along a line through (x, y) at the angle w, and the halves slip apart by d
+  let copy;
+  function split(x, y, w, d, col) {
+    if (d < 0.003 || !cv) return;
+    copy = copy || sheet(1, 1);
+    if (copy.width !== cv.width || copy.height !== cv.height) {
+      copy.width = cv.width;
+      copy.height = cv.height;
+    }
+    const g = copy.getContext("2d");
+    g.globalCompositeOperation = "copy";
+    g.drawImage(cv, 0, 0);
+    const c = Math.cos(w),
+      n = Math.sin(w);
+    G.save();
+    round(-0.06, -0.06, 8.12, 8.12, 0.06);
+    G.clip();
+    G.fillStyle = col;
+    G.fillRect(-0.1, -0.1, 8.2, 8.2);
+    for (const e of [-1, 1]) {
+      const mx = (c * 0.55 - n * 0.5) * d * e,
+        my = (n * 0.55 + c * 0.5) * d * e,
+        P = (u, v) => [x + mx + c * u - n * v, y + my + n * u + c * v];
+      G.save();
+      G.beginPath();
+      [P(-14, 0), P(14, 0), P(14, 14 * e), P(-14, 14 * e)].forEach((p, i) => (i ? G.lineTo(...p) : G.moveTo(...p)));
+      G.clip();
+      G.drawImage(copy, view.x + mx, view.y + my, view.w, view.h);
+      G.restore();
+      G.strokeStyle = "#fff";
+      G.lineWidth = 0.035;
+      G.beginPath();
+      G.moveTo(...P(-14, 0));
+      G.lineTo(...P(14, 0));
+      G.stroke();
+    }
+    G.restore();
+  }
+
   return {
+    freeze, jolt, lean, flash, rays, gather, blast, split,
     add, busy, skip, free, need, stop, xy, load,
     get G() { return G; },
     get view() { return view; },

@@ -150,7 +150,7 @@ function playFx(f) {
           break;
         case "horse":
           SCN.horse(f);
-          land = 2200;
+          land = 2300;
           break;
         case "escort":
           SCN.escort(f);
@@ -207,11 +207,9 @@ function playFx(f) {
     if (f.hsact) {
       pulseFig(f.hsact.c, "horse");
       if (f.vsac) {
-        SCN.valerie(f.hsact, land + 150);
-        land += 3000;
+        land += SCN.valerie(f.hsact, land + 150) - 100;
       } else {
-        SCN.awaken(f.hsact, land + 100);
-        land += 1500;
+        land += SCN.awaken(f.hsact, land + 100) - 200;
       }
     }
     if (f.recharged) {

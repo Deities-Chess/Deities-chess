@@ -79,6 +79,40 @@ const SFX = {
     tone(130, 0, 0.16, { type: "sine", g: 0.3, to: 62, a: 0.003 });
     tone(210, 0.05, 0.07, { type: "triangle", g: 0.1 });
   },
+  // the blow of an ability: a crack, then a depth that is felt more than heard
+  boom() {
+    noise(0, 0.05, { g: 0.7, type: "highpass", f: 1800, q: 0.6 });
+    noise(0, 0.5, { g: 0.8, f: 260, to: 70, q: 0.5 });
+    tone(118, 0, 0.75, { g: 0.6, to: 31, a: 0.002 });
+    tone(58, 0.02, 1.1, { type: "triangle", g: 0.3, to: 28 });
+    noise(0.08, 1, { g: 0.12, f: 420, to: 120, q: 0.5 });
+  },
+  // the same for an ordinary capture, short
+  thud() {
+    tone(120, 0, 0.26, { g: 0.42, to: 42, a: 0.002 });
+    noise(0, 0.14, { g: 0.35, f: 240, to: 90, q: 0.6 });
+  },
+  // a blade is drawn: steel that sings upwards
+  draw() {
+    noise(0, 0.42, { g: 0.2, f: 2600, to: 7600, q: 3 });
+    tone(2100, 0.06, 0.7, { g: 0.03, to: 3150, a: 0.1 });
+  },
+  // a card that cuts
+  cut() {
+    noise(0, 0.1, { g: 0.45, f: 2400, to: 6400, q: 1 });
+    noise(0.05, 0.05, { g: 0.4, f: 900, q: 1.4 });
+    tone(1900, 0.05, 0.16, { type: "triangle", g: 0.05, to: 1500 });
+  },
+  // the fire of the forge rushes up
+  forge() {
+    noise(0, 0.75, { g: 0.32, f: 160, to: 1300, q: 0.7 });
+    tone(55, 0, 0.8, { type: "sawtooth", g: 0.05, to: 110, a: 0.3 });
+  },
+  // halberd on halberd
+  clang() {
+    noise(0, 0.06, { g: 0.5, type: "highpass", f: 2600, q: 0.7 });
+    [830, 1370, 2210, 3190].forEach((f, i) => tone(f, 0, 0.9 - i * 0.16, { type: "triangle", g: 0.09 - i * 0.017, to: f * 0.985, a: 0.002 }));
+  },
   // iron on stone: a gate or a shield closes
   gate() {
     noise(0, 0.12, { g: 0.4, f: 500, q: 0.8 });

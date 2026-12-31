@@ -1,4 +1,4 @@
-// Draws the pictures the ability animations use (assets/img/fx) from the story's own drawings and the deity landscapes.
+// Draws the pictures the ability animations use (assets/img/fx) from the story's props and the deity landscapes.
 // Only needed when one of those drawings changes. Serve the website, then:
 //   node tools/fx-art/bake.js http://localhost:8123 <folder for the raw pictures>
 //   python3 tools/fx-art/pack.py <folder for the raw pictures> assets/img/fx
@@ -6,19 +6,8 @@ const { chromium } = require("playwright");
 const [, , site, out, only] = process.argv; // "figs" or "lands" draws only those
 // name: [drawing, width, height, x of its middle, y of its feet, scale]
 const FIGS = {
-  assassin: ["caAss()", 340, 420, 170, 400, 1.7],
-  lunge: ["caLunge()", 640, 400, 300, 380, 1.5],
-  smith: ["caSmithF({arms:'work'})", 460, 500, 210, 480, 1.6],
-  martyr: ["caMartyr({arms:'bless'})", 400, 470, 200, 455, 1.7],
-  cupid: ["caCupid({arms:'aim'})", 600, 470, 300, 440, 1.6],
-  escort: ["caEscort()", 340, 440, 160, 425, 1.6],
-  jester: ["caJester({arms:'juggle',face:'smile'})", 320, 380, 160, 365, 1.7],
-  valerie: ["caVal({mood:'calm'})", 340, 400, 170, 385, 1.6],
-  horse: ["caHorse2({run:true})", 640, 420, 320, 400, 1.4],
-  rider: ["caRider()", 620, 460, 310, 440, 1.5],
   shoe: ["caHorseshoe()", 200, 200, 100, 100, 1.6],
   masksmile: ["CA_MASK.smile(1)", 80, 80, 40, 40, 4],
-  masksad: ["CA_MASK.sad(1)", 80, 80, 40, 40, 4],
   maskevil: ["CA_MASK.evil(1)", 80, 80, 40, 40, 4],
 };
 const LANDS = ["assassin", "forge", "martyr", "escort", "cupid", "joker", "ascended", "celestial"];
@@ -48,6 +37,8 @@ const LANDS = ["assassin", "forge", "martyr", "escort", "cupid", "joker", "ascen
     await p.evaluate((k) => {
       document.documentElement.dataset.skin = k;
       BG.set(k);
+      // the near layer of the kingdom at night shows Valerie and her horse: the scene wants the kingdom alone
+      document.getElementById("bgfront").style.display = k === "celestial" ? "none" : "";
     }, k);
     await p.waitForTimeout(2500);
     await p.screenshot({ path: `${out}/land-${k}.png` });
