@@ -4,7 +4,7 @@
 // the campaign: before chapter one it is dusk, after it night (the king lives, the pact is signed, and one forge burns in the fields), and
 // after chapter two first light (the horse is with her, and smoke rises over Placadonis). Then: ash and no horse (3), a clear night of stars
 // with the horse back and the candles burning on Olympus (4), a rose morning over a castle whose windows are dark (5), a red night (6),
-// the gate to the underworld (7), and at the end the morning on which she looks out with her father, and nobody watches from the clouds (8).
+// the gate to the underworld (7), and at the end Christmas morning, which has a picture of its own (js/menu-christmas.js).
 // It is drawn with the campaign's own figures (js/campaign-art.js, js/campaign-scenes-2.js) on the same 1200 x 675 stage:
 // five still planes that shift a little with the mouse, and a few small moving pieces. Only transform and opacity ever
 // change, so the planes are painted once. Styles: css/menu.css.
@@ -19,7 +19,6 @@ const MS_LIGHT = [
   { k: "rose", dark: 1, sky: [[0, "#4a2a62"], [0.35, "#a4588e"], [0.6, "#ee93ae"], [0.8, "#ffc6b8"], [1, "#fff0dc"]], br: ["#ffe4ea", "#7a4a86", "#ff9ec0"], cloud: ["#d984ae", "#a45f98"], far: ["#93608f", "#734a7c"], hill: ["#7a7a52", "#40452e"], cliff: ["#4e2c48", "#1c0f1e"], rim: "#ffc2d6", grass: "#241224", sun: "url(#k-rose)", disc: "#fff4f0" },
   { k: "blood", night: 1, dark: 1, sky: [[0, "#10040c"], [0.45, "#3a0c1c"], [0.75, "#7a1c26"], [1, "#b8443a"]], br: ["#d9564a", "#14040c", "#6a1424"], cloud: ["#4a1626", "#2c0c1a"], far: ["#3f1626", "#2c0f1e"], hill: ["#38202a", "#170c14"], cliff: ["#26121c", "#0a0508"], rim: "#e0605a", grass: "#0a0508", sun: "url(#k-redg)", disc: "#ffb0a0" },
   { k: "gate", night: 1, dark: 1, sky: [[0, "#050308"], [0.4, "#160a1c"], [0.7, "#4a1426"], [1, "#ff6a2a"]], br: ["#8a3a4a", "#05030a", "#3a1430"], cloud: ["#24122a", "#140a1a"], far: ["#241424", "#180c1a"], hill: ["#241822", "#0e080e"], cliff: ["#1a0f18", "#050306"], rim: "#ff8a4a", grass: "#060306", sun: "url(#k-violet)", disc: "#d9c2ff" },
-  { k: "peace", sky: [[0, "#3f86c8"], [0.35, "#8cc4ea"], [0.62, "#ffe2b0"], [0.82, "#ffd07a"], [1, "#fff4d0"]], br: ["#ffffff", "#5a9ad4", "#ffe9b8"], cloud: ["#ffffff", "#ffe6c4"], far: ["#8aa8c8", "#6f90b4"], hill: ["#86ac4a", "#3f6a2c"], cliff: ["#5a4a3a", "#241c14"], rim: "#fff0b8", grass: "#2a3a18", sun: "url(#k-sun)", disc: "#fffbe6" },
 ];
 // the king from behind, beside his daughter
 const caKingBack = () =>
@@ -29,12 +28,13 @@ const caKingBack = () =>
 // no light in any window
 const msDark = (h) => h.replace(/#ffd98a|#ffcf6a|#ffe08a|#ffc65a|#ffb347|#ffd27a/gi, "#0c0a18").replace(/url\(#k-glow\)/g, "none");
 function menuScene(ch) {
-  const n = Math.min(ch, 8),
+  if (ch >= 8) return menuChristmas();
+  const n = ch,
     L = MS_LIGHT[n],
     r = caRnd(31),
     night = n === 1 || !!L.night,
-    horseOn = n === 2 || (n > 3 && n < 8),
-    war = n > 1 && n < 8,
+    horseOn = n === 2 || n > 3,
+    war = n > 1,
     plane = (d, h) => `<div class="mspl" style="--d:${d}">${h}</div>`;
   const defs = `<svg width="0" height="0" style="position:absolute"><defs>${caLin("ms-sky", L.sky)}${caLin("ms-far", [[0, L.far[0]], [1, L.far[1]]])}${caLin("ms-hill", [[0, L.hill[0]], [1, L.hill[1]]])}${caLin("ms-cliff", [[0, L.cliff[0]], [1, L.cliff[1]]])}</defs></svg>`;
 
@@ -45,13 +45,13 @@ function menuScene(ch) {
       y = r(0, night ? 300 : 170),
       s = r(0.6, 1.9),
       o = r(3, 9);
-    if ((n === 8 || Math.abs(x - 872) > 240)) sky += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(s)}" fill="#fff" opacity="${n1(o) / 10}"/>`; // none shine through Reficul
+    if (Math.abs(x - 872) > 240) sky += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(s)}" fill="#fff" opacity="${n1(o) / 10}"/>`; // none shine through Reficul
   }
   const sx = night ? 1040 : 742,
     sy = night ? 120 : 372;
   const sun = caBit(sx - 300, sy - 300, 600, 600, caE(sx, sy, 300, 300, L.sun), "ms-glow") + (night ? caLayer(caE(sx, sy, 34, 34, L.disc)) : "");
   // Reficul, the fallen angel, watching from the clouds; now and then he loses a feather
-  const refi = n === 8 ? "" :
+  const refi =
     `<div class="ms-ref">` + caLayer(caG(872, 486, 0.72, caRef())) + `</div>` +
     [[742, 236, 24], [1010, 250, -18], [800, 300, 40]].map(([x, y, a], i) => caBit(x - 20, y - 6, 40, 44, caFeather(x, y, 34, a, 6), "ms-fall", `--i:${i}`)).join("");
   const cl = (x, y, s, i, c = 0) => caBit(x - 100 * s, y - 62 * s, 240 * s, 90 * s, caCloud(x, y, s, L.cloud[c], 0.92, L.rim), "ms-cloud", `--i:${i}`);
@@ -81,7 +81,7 @@ function menuScene(ch) {
   const val =
     caE(932, 600, 90, 12, "url(#k-shade)") +
     caG(932, 602, 0.47, caValBack());
-  const horse = n === 8 ? caBit(970, 262, 230, 352, caE(1062, 598, 100, 12, "url(#k-shade)") + caG(1062, 600, 0.5, caKingBack()), "ms-val", "--i:1") : horseOn ? caBit(976, 330, 230, 280, caG(1092, 588, [0.7, 0.7], caHorse2({ saddle: true })), "ms-horse") : "";
+  const horse = horseOn ? caBit(976, 330, 230, 280, caG(1092, 588, [0.7, 0.7], caHorse2({ saddle: true })), "ms-horse") : "";
   let em = "";
   for (let i = 0; i < 6; i++) {
     const x = r(560, 1160),
