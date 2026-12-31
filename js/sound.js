@@ -73,6 +73,35 @@ const SFX = {
     noise(0, 0.09, { g: 0.5, f: 1800, q: 2 });
     tone(190, 0, 0.08, { type: "triangle", g: 0.15 });
   },
+  // a heavy piece is set down: hooves or stone
+  step() {
+    noise(0, 0.08, { g: 0.4, f: 900, q: 1.4 });
+    tone(130, 0, 0.16, { type: "sine", g: 0.3, to: 62, a: 0.003 });
+    tone(210, 0.05, 0.07, { type: "triangle", g: 0.1 });
+  },
+  // iron on stone: a gate or a shield closes
+  gate() {
+    noise(0, 0.12, { g: 0.4, f: 500, q: 0.8 });
+    tone(98, 0, 0.4, { type: "triangle", g: 0.3, to: 60 });
+    tone(740, 0.01, 0.6, { type: "triangle", g: 0.06, to: 715 });
+  },
+  // a bowstring is drawn, creaks and is let go
+  bow() {
+    for (let i = 0; i < 5; i++) noise(i * 0.045, 0.03, { g: 0.1, f: 500 + i * 90, q: 6 });
+    tone(196, 0.24, 0.3, { type: "triangle", g: 0.18, to: 150, a: 0.002 });
+    noise(0.24, 0.3, { g: 0.22, f: 1200, to: 4200, q: 0.8 });
+  },
+  poof() {
+    noise(0, 0.3, { g: 0.35, f: 1500, to: 260, q: 0.6 });
+    [784, 1175].forEach((f, i) => tone(f, 0.05 + i * 0.07, 0.25, { type: "square", g: 0.045 }));
+  },
+  gallop() {
+    for (let i = 0; i < 4; i++)
+      [0, 0.07, 0.14].forEach((d, k) => {
+        noise(i * 0.24 + d, 0.06, { g: 0.26, f: 420 + k * 90, q: 1.6 });
+        tone(110 + k * 14, i * 0.24 + d, 0.08, { type: "sine", g: 0.16, to: 60 });
+      });
+  },
   capture() {
     // a crisp contact click, woody knock and chesty thud layered into one satisfying "thock"
     noise(0, 0.03, { g: 0.42, type: "highpass", f: 2500, q: 0.8 });

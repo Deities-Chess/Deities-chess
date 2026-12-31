@@ -84,6 +84,16 @@
 .sq.drag-from > .pc {
   visibility: hidden;
 }
+/* while the stage of js/fx-stage.js shows what stands here */
+.sq.fxhide > * {
+  visibility: hidden;
+}
+.fxcv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
 .sq.dragover {
   box-shadow:
     inset 0 0 0 4px var(--gold),

@@ -724,6 +724,11 @@ function maybeBot() {
       if (r0 === late) botStop(); // what the engine may still say no longer counts
       const r = r0 && r0 !== late ? r0 : botGlance(c);
       if (!r) return;
+      // the scene of an ability is played to its end before the answer comes
+      if (typeof FXS !== "undefined" && FXS.busy()) {
+        await FXS.free();
+        if (gen !== botGen || S.turn !== c || S.phase !== "play") return;
+      }
       botBusy = false;
       if (r.claim) doClaim(c, r.claim.d, r.claim.re);
       else play(r.m, r.pr);
