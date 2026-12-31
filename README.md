@@ -58,6 +58,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `friends.html` | Friend list: requests, who is online, and invitations to a game |
 | `leaderboard.html` | Ratings of all players with a rated game |
 | `past-games.html` | Finished games on this device, with game review |
+| `boss-rush.html` | The Boss Rush: all eight bosses of the story in one run |
 | `how-to-play.html` | The deity powers and table rules |
 
 | Folder | What is in it |

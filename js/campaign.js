@@ -133,17 +133,19 @@ function campEasier() {
   campSet({ ease: { ...c.ease, [S.camp]: campEase(S.camp) + 1 }, lost: { ...c.lost, [S.camp]: 0 } });
   startBattle(S.camp);
 }
-const campCanEase = () => S.camp && !campWon() && (campGet().lost[S.camp] | 0) >= 3 && campElo(S.camp) > 500;
+const campCanEase = () => S.camp && !S.rush && !campWon() && (campGet().lost[S.camp] | 0) >= 3 && campElo(S.camp) > 500;
 // the boss has a power that never runs out (S.endless), only the Royal Escort is held to ESC_RIDES; Princess Valerie's own deities work as in any other game
 function startBattle(n) {
   n = BATTLES[n] && campGet().ch >= n - 1 ? n : 1;
-  const b = BATTLES[n],
-    elo = campElo(n);
+  campBoard(n, campElo(n), campTeam(n));
+}
+// sets up the board for battle n. more(S): what the Boss Rush adds before the board is drawn
+function campBoard(n, elo, team, more) {
+  const b = BATTLES[n];
   botStop();
   S = fresh();
   S.camp = n;
   S.bot = { c: "b", lvl: eloCfg(elo).lv, elo, who: b.who };
-  const team = campTeam(n);
   S.dei = { w: team, b: b.all || b.same ? team.slice() : [b.d] };
   if (!b.all && !b.same) S.endless = { b: true };
   S.third = { w: "claimed", b: "claimed" }; // no third deity in these battles
@@ -155,6 +157,7 @@ function startBattle(n) {
   if (S.dei.b.includes("joker")) S.pw.b.joker.id = S.board[I(1, 2 + Math.floor(Math.random() * 4))].id;
   if (team.includes("joker")) S.pending = { queue: ["w"] };
   S.fx = { n: rid(), k: "start" };
+  if (more) more(S);
   flip = false;
   pre = psel = null;
   lastFx = null;
@@ -178,6 +181,7 @@ let campShown = null,
   campOver = null;
 function campHook() {
   if (typeof bossStage === "function") bossStage();
+  if (S.rush) return rushHook();
   if (!S.camp || S.phase !== "over") return void (campOver = null);
   // everything below happens once, when the battle ends (not when a finished battle is opened again)
   if (campOver === S.gid) return;
@@ -284,6 +288,7 @@ function skipTry(s) {
 function campSkip() {
   const n = S.camp;
   if (!n || !skipOn()) return;
+  if (S.rush) return rushSkip();
   botStop();
   campWin(n);
   S = fresh();

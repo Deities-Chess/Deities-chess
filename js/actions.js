@@ -701,7 +701,7 @@ function doClaim(c, d, isRe) {
   }
 }
 function undo() {
-  if (net || !S.hist.length) return;
+  if (net || S.rush || !S.hist.length) return; // no move is taken back in a Boss Rush
   botStop();
   const h = S.hist;
   do {

@@ -1,0 +1,182 @@
+/* Deities Chess · The Boss Rush: the row of bosses, its page (boss-rush.html) and the message after a battle (play.html) */
+.rushc.hcard {
+  max-width: 940px;
+  color: #f6e8d2;
+  background: radial-gradient(120% 70% at 50% 0%, #5a1420, transparent 70%), linear-gradient(#2a0a12, #14060b);
+  border: 2px solid #c9962a;
+}
+.rushc h2 {
+  color: #ffdf9a;
+}
+.rushc .note,
+.rushc .rlead {
+  color: #e2cbb0;
+}
+.rushc .rlead {
+  max-width: 620px;
+  margin: 6px auto 16px;
+  text-align: center;
+}
+.rrow {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.rrow li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+}
+.rpic {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 2px solid #7a5a3a;
+  background: radial-gradient(circle at 50% 35%, #6a4a58, #21121c 75%);
+}
+.rface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+.rpic i {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #14060b;
+  border: 1px solid #c9962a;
+  color: #ffdf9a;
+  font: 700 12px/20px var(--ui);
+}
+.rrow b {
+  margin-top: 6px;
+  font: 700 13px/1.15 var(--ui);
+  color: #ffeccb;
+}
+.rrow small {
+  font-size: 12px;
+  color: #d3b896;
+}
+.rsay {
+  font: 700 11px/1.3 var(--ui);
+  color: #ffcf6a;
+}
+.rrow .next .rpic {
+  border-color: #ffcf4a;
+  box-shadow: 0 0 0 3px #ffcf4a55;
+}
+.rrow .fell .rpic {
+  border-color: #ff5a4a;
+}
+.rrow .fell .rsay {
+  color: #ff9a8c;
+}
+.rrow .down .rface {
+  filter: grayscale(1) brightness(0.55);
+}
+/* a beaten boss is struck through */
+.rrow .down .rpic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 47%, #e0503c 47.5% 52.5%, transparent 53%);
+  border-radius: 12px;
+}
+.rrow .fresh .rpic::after {
+  animation: rstrike 0.5s 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes rstrike {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.rrow .dark .rface {
+  filter: brightness(0);
+  opacity: 0.75;
+}
+.rbox {
+  margin-top: 16px;
+  padding: 16px;
+  text-align: center;
+  border-radius: 16px;
+  background: #0005;
+  border: 1px solid #c9962a66;
+}
+.rbox p {
+  margin: 0 0 10px;
+}
+.rbox .btns {
+  justify-content: center;
+}
+.rteam {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rteam button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 96px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  border: 2px solid #7a5a3a;
+  background: #f3e4c6;
+  color: #2c1608;
+  font: 700 13px/1.1 var(--ui);
+  cursor: pointer;
+}
+.rteam .fg {
+  width: 52px;
+  height: 62px;
+}
+.rteam button[aria-pressed="false"] {
+  background: #b9a68a;
+}
+.rteam button[aria-pressed="true"] {
+  border-color: #ffcf4a;
+  box-shadow: 0 0 0 3px #ffcf4a77;
+}
+.rbest {
+  margin: 14px 0 0;
+  text-align: center;
+}
+.cwon.rwon > div {
+  width: min(860px, 100%);
+  max-width: 860px;
+  max-height: calc(100svh - 24px);
+  overflow: auto;
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .rrow {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px 8px;
+  }
+  .cwon.rwon > div {
+    padding: 18px 14px;
+  }
+  .rteam button {
+    width: 88px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rrow .fresh .rpic::after {
+    animation: none;
+  }
+}
