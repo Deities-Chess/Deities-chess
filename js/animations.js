@@ -1520,7 +1520,7 @@ function playFx(f) {
         pulseFig(f.c, f.d);
         break;
       case "start":
-        startFx(S.camp ? `Chapter ${["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][S.camp - 1]}: ${campB().t}` : "");
+        startFx(S.camp === 9 ? `Reficul's Side: ${campB().t}` : S.camp ? `Chapter ${["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][S.camp - 1]}: ${campB().t}` : "");
         break;
       case "claim":
         ascendFx(f);

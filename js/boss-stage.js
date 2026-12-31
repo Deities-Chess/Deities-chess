@@ -174,14 +174,14 @@ function bossStage() {
   }
 }
 function bossUp(who) {
-  if (!$("#bossdefs")) document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA3_DEFS + BOSS_DEFS);
+  if (!$("#bossdefs")) document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA3_DEFS + CA5_DEFS + BOSS_DEFS);
   const f = BOSS_FIG[who],
     r = caRnd(9),
     lay = (cls, k) => (f[k] ? bossSvg(cls, f[k]()) : ""),
     arms = f.hands();
   document.body.insertAdjacentHTML(
     "afterbegin",
-    `<div id="arena" class="ar-${who}" aria-hidden="true"><div class="acover"><svg viewBox="0 0 1200 675">${BOSS_ARENA[who]()}</svg></div><div class="adim"></div><div class="acover">${BOSS_ALIVE[who]()}</div></div>`,
+    `<div id="arena" class="ar-${who}" aria-hidden="true"><div class="acover"><svg viewBox="0 0 1200 675">${(BOSS_ARENA[campB().arena] || BOSS_ARENA[who])()}</svg></div><div class="adim"></div><div class="acover">${(BOSS_ALIVE[campB().arena] || BOSS_ALIVE[who])()}</div></div>`,
   );
   let sparks = "",
     burst = "";

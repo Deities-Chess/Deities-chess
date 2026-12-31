@@ -709,6 +709,208 @@ const CH8 = [
     end: true,
   },
 ];
+// the bonus story: how Reficul fell. It opens once chapter eight is finished
+const CH9 = [
+  {
+    s: "starlight",
+    a: "Night above the clouds. Reficul, an angel with white wings and a golden halo, flies across the sky and lights the stars.",
+    t: "<h3>Reficul's Side · The Broken Halo</h3><p>Long before anyone wrote down his name in fear, he was the brightest of the angels.</p><p>Every evening he flew across the whole sky and lit the stars, one after another, by hand. And every evening the gods were <b>asleep</b>.</p>",
+    fx: [[600, "chime"], [2200, "chime"], [3900, "chime"]],
+  },
+  {
+    s: "prayer",
+    a: "A child kneels on a dark field between burnt cottages and prays to a single bright star.",
+    t: "<p>One winter a war came, and after the war a fever. In a burnt village a child knelt down and prayed to the brightest star, because it looked as if somebody lived there.</p><p>She prayed for three nights. The gods did not wake up. But the star was Reficul's, and <b>he heard her</b>.</p>",
+    fx: [[400, "wind"], [2600, "chime"]],
+  },
+  {
+    s: "keeper",
+    b: 0,
+    a: "Reficul and the Martyr stand together in the temple on Olympus, among a thousand candles.",
+    t:
+      say("Reficul", "You keep the candles of the living. Hers is almost gone. Light it again!", "ref") +
+      say("Martyr", "You know my law, old friend. A life is bought with a life, and nobody has offered one for her.", "mar") +
+      say("Reficul", "Then change the law.", "ref") +
+      say("Martyr", "I only keep it. I am sorry.", "mar"),
+    fx: [[400, "chime"]],
+  },
+  {
+    s: "keeper",
+    b: 1,
+    a: "The temple is darker now. Before the two friends stands a small candle that has gone out.",
+    t: "<p>It is a very small candle. It goes out between them without a sound.</p>" + say("Reficul", "You <b>could</b> have. You all could have. You simply did not want to wake them.", "ref") + "<p>They have been friends since the first night of the world. That evening Reficul leaves without saying good night, and one star stays dark.</p>",
+    fx: [[500, "wind"], [1700, "dread"]],
+  },
+  {
+    s: "vanity",
+    b: 0,
+    a: "In the hall of heaven stands a tall mirror in a golden frame. Reficul looks at himself in it.",
+    t: "<p>In the hall of the gods stands a mirror in a golden frame. Whoever looks into it sees who he is.</p><p>For a thousand years Reficul has walked past it without turning his head. Tonight he stops, and sees someone who would have saved her.</p>",
+    fx: [[500, "chime"]],
+  },
+  {
+    s: "vanity",
+    b: 1,
+    a: "Reficul now wears a golden crown, in the hall and in the mirror. He smiles.",
+    t: "<p>One of the sleepers has let his crown fall. Reficul picks it up to put it back.</p><p>He does not put it back.</p>" + say("Reficul", "They have the power, and they sleep. I am awake. Then why am I the one who <b>kneels</b>?", "ref"),
+    fx: [[300, "clang"], [2200, "dread"]],
+  },
+  {
+    s: "usurper",
+    b: 0,
+    a: "Three white thrones above the clouds. Two gods are asleep. Reficul stands with the crown before the highest throne, which is empty.",
+    t: "<p>The highest throne of heaven stands empty. No god has ever dared to sit on it, and none of them will say why.</p><p>Reficul climbs the steps. Only until she is avenged, he thinks. Only until the world is fair.</p>",
+    fx: [[300, "steps"], [2300, "wind"]],
+  },
+  {
+    s: "usurper",
+    b: 1,
+    a: "Four angels bow before Reficul.",
+    t: "<p>By morning half of heaven has seen him there. He looks as if he had never stood anywhere else.</p>" + say("Reficul", "They sleep, and we serve. Follow me, and nobody will ever have to kneel again.", "ref") + "<p>And the angels <b>bow</b>. He likes it. By evening he has stopped thinking about the child.</p>",
+    fx: [[400, "bells"], [2600, "chime"]],
+  },
+  {
+    s: "warning",
+    a: "The Martyr stands alone between Reficul and the throne, with a candle in his hands.",
+    t:
+      say("Martyr", "I should have wept with you that night. But come down. You wanted to save one child, and now you want to be worshipped.", "mar") +
+      say("Reficul", "You let her die for a law. Step aside.", "ref") +
+      say("Martyr", "I cannot. And whoever strikes me down <b>falls with me</b>. That is a law as well.", "mar") +
+      say("Reficul", "Angels do not fall.", "ref"),
+    fx: [[300, "chime"], [3000, "dread"]],
+  },
+  {
+    s: "rule9",
+    a: "The Martyr beside a chessboard. A white queen captures a glowing black bishop, and both of them burn up.",
+    t: "<h3>The battle for the highest throne</h3><ul class='goal'><li>This time <b>you are Reficul</b>, and you play White. <b>Checkmate the Martyr's king.</b></li><li>You have taken the powers of <b>all six deities</b>. First choose the pawn in which your Jester hides.</li><li>A bishop of his that has captured something is armed. Whatever takes it <b>falls with it, every single time</b>. Only your king can take it safely.</li></ul>",
+    battle: "Reach for the throne",
+  },
+  {
+    s: "victory9",
+    b: 0,
+    a: "The Martyr spreads his arms before Reficul, who wears the crown and smiles.",
+    t: "<h3>Checkmate</h3><p>Heaven holds its breath. There is nobody left between Reficul and the throne.</p>" + say("Reficul", "You see? Nothing happened.", "ref") + say("Martyr", "I am so sorry, my friend.", "mar"),
+    fx: [[200, "recharge"]],
+    after: true,
+  },
+  {
+    s: "victory9",
+    b: 1,
+    a: "The halo above Reficul's head breaks apart. The crown is gone, and his smile with it.",
+    t: "<p>It is a very small sound, like a glass that is set down too hard.</p><p>Reficul raises his hand to his halo. <b>It has a crack.</b></p>",
+    fx: [[500, "clang"], [1600, "clang"], [2400, "dread"]],
+  },
+  {
+    s: "shatter",
+    a: "Reficul crashes through the golden mirror. Behind the glass there is only darkness.",
+    t: "<p>The floor of heaven no longer carries him. He reaches for the throne, for the steps, for the hand of his friend.</p><p>Behind him stands the mirror. He falls <b>through it</b>, and the Martyr, who has caught him by the sleeve, is dragged along. The glass cuts both his hands, and he has to let go.</p>",
+    fx: [[600, "clang"], [900, "thunder"], [1500, "clang"]],
+  },
+  {
+    s: "plunge",
+    a: "Reficul falls head first into the dark. His wings are burning, and pieces of his halo fall with him.",
+    t: "<p>He falls past the stars he has lit himself. One after another they grow small.</p><p>His wings catch fire on the third day. On the ninth they are black. Nobody up there is awake to see it.</p>",
+    fx: [[200, "wind"], [1600, "thunder"], [3200, "wind"]],
+  },
+  {
+    s: "arrival",
+    b: 0,
+    a: "The underworld. Reficul, with burnt wings and a broken halo, stands before an empty black throne on which an iron crown lies.",
+    t: "<p>At the bottom of everything there is a throne, too. It is black, and on it lies a crown of iron. No one is there to guard it.</p><p>Reficul laughs for the first time since he fell.</p>" + say("Reficul", "Then I shall be king <b>here</b>.", "ref"),
+    fx: [[300, "dread"], [2600, "wind"]],
+  },
+  {
+    s: "arrival",
+    b: 1,
+    a: "The iron crown turns to smoke before Reficul can touch it.",
+    t: "<p>The crown runs through his fingers like smoke. Letters begin to glow on the back of the throne:</p><p class='song'><i>“He alone shall wear me<br />before whom a living king has knelt.”</i></p><p>Nobody down here is living. So he is not a king. He is only the <b>heir</b>.</p>",
+    fx: [[500, "wind"], [2300, "dread"]],
+  },
+  {
+    s: "offer",
+    b: 0,
+    a: "The Martyr has come down into the underworld in a beam of light, with a candle. Reficul stands across from him.",
+    t:
+      "<p>The Martyr had fallen only as far as the mountain. The mirror fell with him, and since it has tasted his blood it is a door that <b>opens for him alone</b>. So he climbs down to the bottom of the world.</p>" +
+      say("Martyr", "Come home. Say that you are sorry, and I will carry you up myself.", "mar") +
+      "<p>The way is open. It would only take one word.</p>",
+    fx: [[300, "steps"], [2400, "chime"]],
+  },
+  {
+    s: "offer",
+    b: 1,
+    a: "The candle has gone out. Red light glows around Reficul.",
+    t:
+      "<p>Reficul looks at the candle for a long time. Then he bends down and <b>blows it out</b>.</p>" +
+      say("Reficul", "I begged for mercy once, and you taught me that everything has its price. I have learned it. From tonight on, everyone pays. And I shall set the price.", "ref") +
+      "<p>Nobody pushes him this time. He <b>chooses</b> it.</p>",
+    fx: [[700, "wind"], [2200, "dread"]],
+  },
+  {
+    s: "vigil",
+    b: 0,
+    a: "The Martyr stands on Olympus before the mirror, whose glass is black now. A candle burns upside down with a blue flame.",
+    t: "<p>On Olympus, where the snow never melts, the Martyr sets up the black mirror and stays beside it, to guard the door that only he can open.</p><p>He lights a candle for his friend all the same. It turns itself over in his hand and burns <b>upside down</b>.</p>",
+    fx: [[500, "wind"], [2600, "chime"]],
+  },
+  {
+    s: "bargain",
+    b: 0,
+    a: "A young Jester with freckles stretches out his hand to Reficul.",
+    t: "<p>He learns to wait, and he learns to listen. The living call down to him when nobody else will answer. They want so little, and they never read to the end.</p>" + say("Young Jester", "Make them love me. All of them. I will give you anything!", "jes") + say("Reficul", "Anything is a big word. I shall take something <b>small</b>.", "ref"),
+    fx: [[500, "jingle"], [2600, "dread"]],
+  },
+  {
+    s: "bargain",
+    b: 1,
+    a: "The Jester has no face any more. It floats above Reficul's hand, and masks hang in the air around them.",
+    t: "<p>It is a nice face, with freckles. Reficul has no use for it. But he knows now how a pact is made, and that people will sign for <b>love</b> what they would never sign for gold.</p>",
+    fx: [[400, "clang"], [1800, "jingle"]],
+  },
+  {
+    s: "vigil",
+    b: 1,
+    a: "Reficul appears in the black mirror. Almost all the candles before the Martyr have gone out.",
+    t: "<p>For every soul that signs, a candle goes out on Olympus. The Martyr knows each of them by name. He could open the door. But his own law binds his hands: if he strikes Reficul, they will only fall together once more.</p>" + say("Martyr", "It has to be somebody else. Somebody who has lost everything to you, and <b>learns to love again</b>. I shall wait for them.", "mar"),
+    fx: [[500, "dread"], [2300, "wind"]],
+  },
+  {
+    s: "scheme",
+    b: 0,
+    a: "Reficul looks into a pool in the rock. It shows the king of Hadevlnyia and Princess Valerie in the throne room.",
+    t: "<p>Centuries later he finds in the black water what he has been looking for: a king who would die for his people.</p>" + say("Reficul", "He will never kneel. Not for his life, and not for his crown.", "ref") + "<p>Then he sees who is standing next to him.</p>" + say("Reficul", "But <b>she</b> would sign anything.", "ref"),
+    fx: [[400, "wind"], [2800, "dread"]],
+  },
+  {
+    s: "scheme",
+    b: 1,
+    a: "The Assassin rises beside the pool.",
+    t: say("Reficul", "Jester, there is a gate in Hadevlnyia. Leave it open tonight.", "ref") + "<p>Something thin and dark rises from the floor beside him, with a blade in each hand.</p>" + say("Reficul", "And you: before the ink is dry.", "ref") + "<p>Above them, in a kingdom on a knife's edge, <b>a storm begins to gather</b>.</p>",
+    fx: [[400, "jingle"], [1900, "slash"], [3400, "thunder"]],
+  },
+  {
+    s: "ruins",
+    b: 0,
+    a: "After the last battle. Reficul sits among the ruins of the underworld at a table of black stone.",
+    t: "<p>You know the rest. The princess came down the stairs, and the crown of iron broke.</p><p>They are ringing the bells up there now. He can hear them through the rock. They think that it is over.</p>" + say("Reficul", "It was a good plan. I would do it again.", "ref"),
+    fx: [[600, "bells"], [3400, "dread"]],
+  },
+  {
+    s: "ruins",
+    b: 1,
+    a: "Chess pieces stand on the stone table before him.",
+    t: "<p>He finds the pieces in the rubble, one after another, and wipes the dust off each of them. He sets them up. He has always been good at putting small lights in the right place.</p>" + say("Reficul", "The highest throne is still empty. And I have <b>time</b>.", "ref"),
+    fx: [[500, "thud"], [1500, "thud"], [2500, "thud"]],
+  },
+  {
+    s: "ruins",
+    b: 2,
+    a: "The Jester, with his own face, has sat down at the table.",
+    t: "<p>A small bell rings. The Jester climbs over a fallen tower, sits down on a stone and looks at the board.</p>" + say("Jester", "You always take White, my lord.", "jes") + say("Reficul", "Of course. <b>Your move comes after mine.</b>", "ref") + "<p class='fin'>To be continued?</p>",
+    fx: [[300, "jingle"], [3200, "thud"]],
+    end: true,
+  },
+];
 // every chapter: its name, its place on the map (CAMP_STOPS) is the same as its place in this list
 const CHAPTERS = [
   { t: "The Fallen Crown", pages: CH1 },
@@ -719,4 +921,5 @@ const CHAPTERS = [
   { t: "The Last Mask", pages: CH6 },
   { t: "The Mirror of Olympus", pages: CH7 },
   { t: "The Throne Below", pages: CH8 },
+  { t: "The Broken Halo", pages: CH9 },
 ];

@@ -2705,3 +2705,69 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
   color: #f4e6c4;
   text-align: center;
 }
+
+/* ---------- the bonus story, Reficul's side ---------- */
+:is(.s-starlight, .s-prayer, .s-keeper, .s-vanity, .s-usurper, .s-warning, .s-victory9, .s-vigil, .s-offer, .s-arrival, .s-bargain, .s-scheme, .s-ruins) .cam {
+  animation: camIn 14s ease-out both;
+}
+.s-shatter .cam {
+  animation: camShake 0.5s 0.7s linear both;
+}
+.a-starlit {
+  animation:
+    aStarlit 0.9s calc(0.5s + var(--i) * 0.45s) ease-out both,
+    aFlick 2.6s calc(1.4s + var(--i) * 0.45s) ease-in-out infinite alternate;
+}
+@keyframes aStarlit {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+}
+.a-suckin {
+  transform-origin: 50% 52%;
+  animation: aSuckIn 4.4s 0.6s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+@keyframes aSuckIn {
+  to {
+    opacity: 0;
+    transform: scale(0.12) rotate(150deg);
+  }
+}
+.a-tumble {
+  transform-origin: 50% 49%;
+  animation: aTumble 5s ease-in-out infinite alternate;
+}
+@keyframes aTumble {
+  from {
+    transform: translateY(-3%) rotate(-7deg);
+  }
+  to {
+    transform: translateY(3%) rotate(7deg);
+  }
+}
+.a-upfly {
+  animation: aUpFly 2.6s calc(var(--i) * -0.5s) linear infinite;
+}
+@keyframes aUpFly {
+  from {
+    opacity: 1;
+    transform: translateY(500%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-600%) rotate(220deg);
+  }
+}
+.pic:not([data-beat="0"]) .a-dissolve {
+  animation: aDissolve 2.6s 0.8s ease-in both;
+}
+@keyframes aDissolve {
+  to {
+    opacity: 0.12;
+    transform: translateY(16%) scale(0.92);
+  }
+}

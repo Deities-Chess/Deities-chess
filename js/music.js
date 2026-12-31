@@ -71,7 +71,7 @@ function musPick() {
 // the next song of a kind: taken from the shuffled queue (dc-music-q), which is refilled once it is empty
 function musNext(k) {
   const all = SONGS[k];
-  if (k === "boss") return all.find((s) => s.ch && s.ch === musGame().camp) || all[0];
+  if (k === "boss") return all.find((s) => s.ch && s.ch === (campB().song || musGame().camp)) || all[0];
   if (all.length < 2) return all[0];
   let o = {};
   try {
