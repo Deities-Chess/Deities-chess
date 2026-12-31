@@ -1794,13 +1794,15 @@ const { MOVES, SCN } = (() => {
         },
       });
     },
-    // the third deity answers the king: its weapon falls from the stars before the throne
-    ascend(f) {
+    // a deity answers the king: its weapon falls from the stars before the throne. For the third deity in a game, and,
+    // a little faster and without a board, for every choice in the draft (o: { sub, from: the card it opens from, done })
+    ascend(f, o) {
       const D = 2900,
         H = 120,
         hit = 1240,
-        k = kingSq(S.board, f.c),
-        a = xy(k < 0 ? 28 : k),
+        V = o ? 1.22 : 1, // speed
+        k = o ? -1 : kingSq(S.board, f.c),
+        a = o ? o.from : xy(k < 0 ? 28 : k),
         col = COL[f.d],
         gy = 6.5, // where it strikes
         arm = (t) => {
@@ -1819,12 +1821,22 @@ const { MOVES, SCN } = (() => {
           });
         };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420,
-        cues: [cue(0, "ascend"), cue(hit - 60, "horse"), boom(hit, 0.28)],
-        draw(T) {
-          const t = freeze(T, hit, H);
-          shake(t, hit, 0.12, 400);
-          land("ascended", t, D, { x: a.x, y: a.y, on: [], col: "#ffd65a", shade: "#0a0418", veil: "#0a041830", zoom: lean(t, 800, hit, 4, 5, 0.1) }, () => {
+        big: true, dur: (D + H) / V, solid: (D + H - 420) / V, alone: !!o, done: o && o.done,
+        cues: [cue(0, "ascend"), cue((hit - 60) / V, "horse"), boom(hit / V, 0.28)],
+        draw(ms) {
+          const T = ms * V,
+            t = freeze(T, hit, H);
+          shake(t, hit, o ? 0.2 : 0.12, 400);
+          if (o) alpha(1 - at(t, D - 420, D), () => {
+            // the frame that the board has in a game
+            round(-0.17, -0.17, 8.34, 8.34, 0.16);
+            G().fillStyle = "#2a1038";
+            G().fill();
+            G().lineWidth = 0.05;
+            G().strokeStyle = "#e0a83a";
+            G().stroke();
+          });
+          land("ascended", t, D, { x: a.x, y: a.y, bare: !!o, on: [], col: "#ffd65a", shade: "#0a0418", veil: "#0a041830", zoom: lean(t, 800, hit, 4, 5, 0.1) }, () => {
             const s = hump(t, 300, 700, D - 700, D - 380),
               g = G(),
               b = { x: 4, y: gy };
@@ -1861,11 +1873,11 @@ const { MOVES, SCN } = (() => {
             }
             strikeFrame(T, hit, H, 4, gy, col, () => arm(hit), "#07030c");
             flash(T, hit + H, "#fff6d8", 240, 0.8);
-            title(t, D, DEI[f.d].n, col, [7], f.re ? "RECHARGED" : "THE THIRD DEITY");
+            title(t, D, DEI[f.d].n, col, [7], o ? o.sub : f.re ? "RECHARGED" : "THE THIRD DEITY");
           });
         },
       });
-      return D + H;
+      return (D + H) / V;
     },
   };
   // reduced motion: the squares light up and the name is shown, nothing moves

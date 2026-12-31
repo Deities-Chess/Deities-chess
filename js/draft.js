@@ -121,6 +121,7 @@ function draftHTML() {
   </div>`;
 }
 function wireDraft() {
+  if (S.phase === "draft" && scr === "game" && typeof FXS !== "undefined") FXS.need(["third"]);
   const tg = document.getElementById("trapgo");
   if (tg) tg.onclick = trapGo;
   document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));

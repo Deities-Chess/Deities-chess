@@ -69,12 +69,42 @@ const FXS = (() => {
   /* ---------- where things are ---------- */
   const xy = (i) => ({ x: (flip ? 7 - F(i) : F(i)) + 0.5, y: (flip ? 7 - R(i) : R(i)) + 0.5 });
   const sqEl = (i) => document.querySelector(`#board [data-i="${i}"]`);
+  // a scene with alone: true needs no board. It is shown in the middle of the window, and the page behind it goes dark
+  let dim = null;
+  function middle() {
+    const W = document.documentElement.clientWidth,
+      H = innerHeight,
+      k = Math.min(W * 0.92, H * 0.8, 640),
+      x = (W - k) / 2,
+      y = (H - k) / 2;
+    return { left: x, top: y, right: x + k, bottom: y + k };
+  }
+  function curtain(on) {
+    const fx = document.getElementById("fx");
+    if (on && !dim) {
+      dim = document.createElement("div");
+      dim.className = "fxdim";
+      fx.prepend(dim);
+      fx.classList.add("alone");
+    } else if (!on && dim) {
+      // it stays for a moment, so that the tap that ends a scene does not also choose a card
+      const d = dim;
+      dim = null;
+      d.classList.add("out");
+      setTimeout(() => {
+        d.remove();
+        if (!dim) fx.classList.remove("alone");
+      }, 380);
+    }
+  }
   function place() {
-    const a = sqEl(flip ? 63 : 0),
-      fx = document.getElementById("fx");
-    if (!a || !fx) return false;
-    const r = a.getBoundingClientRect(),
-      z = sqEl(flip ? 0 : 63).getBoundingClientRect();
+    const fx = document.getElementById("fx"),
+      solo = acts.some((o) => o.alone),
+      a = solo ? null : sqEl(flip ? 63 : 0);
+    if (!fx || (!solo && !a)) return false;
+    curtain(solo);
+    const r = solo ? middle() : a.getBoundingClientRect(),
+      z = solo ? r : sqEl(flip ? 0 : 63).getBoundingClientRect();
     s = (z.right - r.left) / 8;
     if (!(s > 4)) return false;
     // the canvas reaches a little over the edge of the board, but never past the page (no scroll bars)
@@ -131,6 +161,7 @@ const FXS = (() => {
       cur = S && S.fx ? S.fx.n : null;
     acts = acts.filter((a) => {
       const t = now - a.t0;
+      if (t >= a.dur && a.done && a.n === cur) setTimeout(a.done, 0);
       return t < a.dur && (a.n === cur || t >= (a.solid || 0));
     });
     if (!acts.length || !place()) return stop();
@@ -155,6 +186,7 @@ const FXS = (() => {
   function stop() {
     acts = [];
     hold(new Set());
+    curtain(false);
     if (cv) {
       cv.remove();
       cv.width = cv.height = 1; // gives its memory back
@@ -162,7 +194,7 @@ const FXS = (() => {
     }
   }
   /* dur: length · solid: until when it holds pieces (hide) or covers the board · delay · cues: [[ms, function], ...]
-     big: a scene that covers the board */
+     big: a scene that covers the board · alone: it is shown without a board · done: called when it has ended or was skipped */
   function add(a) {
     a.n = S && S.fx ? S.fx.n : null;
     a.t0 = performance.now() + (a.delay || 0);
@@ -180,7 +212,7 @@ const FXS = (() => {
   document.addEventListener(
     "pointerdown",
     (e) => {
-      if (busy() && performance.now() - Math.max(...bigs().map((a) => a.t0)) > 250 && e.target.closest && e.target.closest("#board")) skip();
+      if (busy() && performance.now() - Math.max(...bigs().map((a) => a.t0)) > 250 && e.target.closest && e.target.closest("#board, .fxdim")) skip();
     },
     { capture: true, passive: true },
   );
@@ -651,7 +683,7 @@ const FXS = (() => {
       G.fillStyle = o.veil || "#0a050c33";
       G.fillRect(-0.1, -0.1, 8.2, 8.2);
       S.board.forEach((p, i) => {
-        if (!p || o.on.includes(i)) return;
+        if (!p || o.bare || o.on.includes(i)) return;
         const c = xy(i);
         piece(p.t, p.c, c.x, c.y, { tint: o.shade || "#0a050c", a: 0.16 });
       });
@@ -783,7 +815,7 @@ const FXS = (() => {
 
   return {
     freeze, jolt, lean, flash, rays, gather, blast, split,
-    add, busy, skip, free, need, stop, xy, load,
+    add, busy, skip, free, need, stop, xy, load, middle,
     get G() { return G; },
     get view() { return view; },
     cl, at, eo, ei, io, back, hump, mix, rn, PI2,

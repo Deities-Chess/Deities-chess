@@ -88,6 +88,27 @@
 .sq.fxhide > * {
   visibility: hidden;
 }
+/* a scene without a board (the draft): the page behind it goes dark */
+#fx.alone {
+  z-index: 80;
+}
+.fxdim {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: #07030cd9;
+  animation: fxdim 0.25s both;
+}
+.fxdim.out {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.3s;
+}
+@keyframes fxdim {
+  from {
+    opacity: 0;
+  }
+}
 .fxcv {
   position: absolute;
   left: 0;

@@ -473,7 +473,7 @@ function render() {
     if (f.k === "end") BG.burst();
     requestAnimationFrame(() => playFx(f));
     if (S.camp && typeof bossReact === "function") setTimeout(() => bossReact(f), 250);
-    if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" || f.k === "chaos" ? 2600 : 650);
+    if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" && f.d ? 5000 : f.k === "start" || f.k === "chaos" ? 2600 : f.k === "draft" ? 2500 : 650);
   }
   {
     const d = $("details.setup");

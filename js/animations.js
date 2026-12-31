@@ -177,9 +177,17 @@ function playFx(f) {
     switch (f.k) {
       case "draft":
         sfx("pick");
-        pulseFig(f.c, f.d);
+        if (!RM) chosenFx(f, dealAgain);
         break;
       case "start":
+        if (f.d && !RM) {
+          sfx("pick");
+          chosenFx(f, () => {
+            if (!net) clkT0 = performance.now(); // White's clock does not run during the scene
+            startFx("");
+          });
+          break;
+        }
         startFx(S.camp ? `Chapter ${["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][S.camp - 1]}: ${campB().t}` : "");
         break;
       case "trapgo":
@@ -230,6 +238,25 @@ function playFx(f) {
   } catch (e) {
     console.error(e);
   }
+}
+// a deity is chosen in the draft: its weapon falls, out of the card that was picked
+function chosenFx(f, done) {
+  const m = FXS.middle(),
+    e = document.querySelector(`.dcc[data-d="${f.d}"]`),
+    r = e && e.getBoundingClientRect(),
+    k = (m.right - m.left) / 8,
+    lim = (v) => Math.max(0, Math.min(8, v));
+  SCN.ascend(f, {
+    from: r ? { x: lim((r.left + r.width / 2 - m.left) / k), y: lim((r.top + r.height / 2 - m.top) / k) } : { x: 4, y: 6 },
+    sub: `${CN[f.c]}'s ${S.dei[f.c].length > 1 ? "second" : "first"} deity`.toUpperCase(),
+    done,
+  });
+}
+// the cards are dealt for the next choice when the scene is over
+function dealAgain() {
+  if (S.phase !== "draft") return;
+  dealKey = null;
+  render();
 }
 /* reduced motion: a sound, light on the squares and the name of the ability */
 function calmFx(f) {
