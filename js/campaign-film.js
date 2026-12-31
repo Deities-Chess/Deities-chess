@@ -23,7 +23,7 @@ function campFilm() {
   land.className = "filml";
   land.innerHTML =
     `<div class="fnight"></div><svg viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d) => `<g><path pathLength="1" d="${d}"/><path pathLength="1" d="${d}"/></g>`).join("")}</svg>` +
-    CAMP_STOPS.map((s) => `<i class="flamp" style="${pct(s.x, s.y)}"></i>`).join("") +
+    CAMP_STOPS.slice(0, BONUS).map((s) => `<i class="flamp" style="${pct(s.x, s.y)}"></i>`).join("") +
     [0, 1, 2, 3].map(() => `<i class="fring" style="${pct(home.x, home.y)}"></i>`).join("");
   map.appendChild(land);
   // on the window: two dark bars, the last words and the buttons
@@ -112,7 +112,7 @@ function campFilm() {
         document.body.classList.remove("filming");
         VIEW.fit();
         VIEW.stir();
-        mapNote(0);
+        mapNote(campGet().ch === BONUS ? BONUS : 0); // the bonus story has just opened
         const b = document.querySelector('[data-stop="0"]');
         b.focus({ preventScroll: true });
       };

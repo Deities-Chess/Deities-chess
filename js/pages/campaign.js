@@ -83,16 +83,19 @@ Object.assign(SFX, {
 });
 
 /* ---------- the map ---------- */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "✦"],
   LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 const NUM = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+const BONUS = 8, // the bonus story is the ninth in the list, and hidden until the campaign is finished
+  chName = (i) => (i === BONUS ? "Bonus story" : `Chapter ${NUM[i]}`),
+  stops = () => CAMP_STOPS.slice(0, campGet().ch >= BONUS ? BONUS + 1 : BONUS);
 function mapNote(i) {
   const s = CAMP_STOPS[i],
     C = CHAPTERS[i],
     c = campGet(),
     open = openCh(i);
   $("#mnote").innerHTML = open
-    ? `<div><b>Chapter ${NUM[i]} · ${C.t}</b><p>${c.ch > i ? "Finished. Open the book again whenever you like." : i ? `The road leads on: ${s.n}. Open the book to continue.` : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
+    ? `<div><b>${chName(i)} · ${C.t}</b><p>${c.ch > i ? "Finished. Open the book again whenever you like." : i === BONUS ? "The story is over, but one of them has not told his side yet." : i ? `The road leads on: ${s.n}. Open the book to continue.` : "Hadevlnyia is waiting. Open the book to begin."}</p></div><button class="btn pri" type="button" id="mopen">Open the book</button>`
     : `<div><b>Chapter ${NUM[i]} · ${s.n}</b><p>${i === c.ch ? "The road leads on, but this chapter is still being written." : s.d + (C ? " Finish the chapter before it first." : " This chapter is still locked.")}</p></div>`;
   if (open) $("#mopen").onclick = () => openStory(i, 0);
   document.querySelectorAll("#mlist button").forEach((b, k) => b.setAttribute("aria-current", k === i));
@@ -105,7 +108,7 @@ function pickStop(i) {
 // where Valerie waits after so many chapters: [the stop on the map, is the horse with her]. After the last she is home again
 const CAMP_AT = [[0], [0], [1, 1], [2], [3, 1], [4, 1], [5, 1], [6], [0, 1]];
 // the chapter the road has reached
-const nextCh = () => Math.min(campGet().ch, CAMP_STOPS.length - 1);
+const nextCh = () => Math.min(campGet().ch, stops().length - 1);
 function drawMap() {
   const c = campGet(),
     [here, horse] = CAMP_AT[Math.min(c.ch, 8)];
@@ -116,12 +119,12 @@ function drawMap() {
     `<svg class="mapnow" viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#c9343f" : "#7a5a2c", i < c.ch ? 8 : 4, `stroke-dasharray="${i < c.ch ? "20 16" : "4 18"}"`)).join("")}</svg>` +
     (horse ? `<svg class="mval mhorse" style="left:${CAMP_STOPS[here].x / 32 + 3.4}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-220 -335 420 345" aria-hidden="true">${caHorse2({ saddle: 1 })}</svg>` : "") +
     `<svg class="mval" style="left:${CAMP_STOPS[here].x / 32 - 2.6}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-80 -325 160 335" aria-hidden="true">${caVal()}</svg>` +
-    CAMP_STOPS.map((s, i) => {
+    stops().map((s, i) => {
       const o = openCh(i);
-      return `<button class="mstop ${o ? "open" : "lock"}${o && i === c.ch ? " next" : ""}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="Chapter ${i + 1}: ${s.n}${o ? "" : ", locked"}"><i>${o ? ROMAN[i] : LOCK}</i><b>${s.n}</b></button>`;
+      return `<button class="mstop ${o ? "open" : "lock"}${o && i === c.ch ? " next" : ""}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="${chName(i)}: ${s.n}${o ? "" : ", locked"}"><i>${o ? ROMAN[i] : LOCK}</i><b>${s.n}</b></button>`;
     }).join("");
-  $("#mlist").innerHTML = CAMP_STOPS.map(
-    (s, i) => `<li><button type="button" class="${openCh(i) ? "" : "lock"}" title="${s.n}" aria-label="Show chapter ${i + 1} on the map: ${s.n}">${ROMAN[i]}</button></li>`,
+  $("#mlist").innerHTML = stops().map(
+    (s, i) => `<li><button type="button" class="${openCh(i) ? "" : "lock"}" title="${s.n}" aria-label="Show on the map: ${chName(i)}, ${s.n}">${ROMAN[i]}</button></li>`,
   ).join("");
   document.querySelectorAll("[data-stop]").forEach((b) => (b.onclick = () => pickStop(+b.dataset.stop)));
   // the numbers below the map take you to a place
@@ -339,7 +342,7 @@ function stClear() {
 function openStory(ch, i) {
   stCh = ch;
   $("#sb").hidden = false;
-  $("#sb").setAttribute("aria-label", `Chapter ${NUM[ch]}: ${CHAPTERS[ch].t}`);
+  $("#sb").setAttribute("aria-label", `${chName(ch)}: ${CHAPTERS[ch].t}`);
   document.body.style.overflow = "hidden";
   VIEW.stop();
   document.querySelector(".cmp").setAttribute("inert", "");
@@ -365,7 +368,7 @@ function closeStory() {
   document.querySelector(`[data-stop="${at}"]`).focus({ preventScroll: true });
 }
 // the dark pages have their own music (musMood in js/music.js); it only changes when the mood does
-const DARK_PAGES = new Set("storm strike face grief pact contract taken empty masks rule6 noface vow mirror rule7 gate7 descent drowned throne8 soul allies rule8 crownbreak holdgate".split(" "));
+const DARK_PAGES = new Set("storm strike face grief pact contract taken empty masks rule6 noface vow mirror rule7 gate7 descent drowned throne8 soul allies rule8 crownbreak holdgate victory9 shatter plunge offer vigil arrival bargain scheme ruins".split(" "));
 let stMood = "";
 function bookMood(m) {
   if (m === stMood || typeof musMood !== "function") return;
@@ -510,7 +513,7 @@ function pageBoot() {
   // the map has its own look: the theme's moving background stays off here
   BG.set(null);
   BG.set = () => {};
-  document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA2_DEFS + CA3_DEFS);
+  document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA2_DEFS + CA3_DEFS + CA5_DEFS);
   drawMap();
   mapNote(nextCh());
   VIEW.boot();

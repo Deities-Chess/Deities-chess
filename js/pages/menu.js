@@ -93,9 +93,10 @@ function pageRender() {
   const done = campGet().ch,
     b = BATTLES[done + 1],
     num = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-  $("#m-camp-k").textContent = b ? `The campaign · Chapter ${num[done]}` : "The campaign · All eight chapters";
-  $("#m-camp-t").textContent = b ? b.t : "So this is Christmas";
-  $("#m-camp-go").textContent = !b ? "Read it again" : done ? "Continue the story" : "Begin the story";
+  const bonus = done >= 8 && b; // Reficul's side is open, the main story is told
+  $("#m-camp-k").textContent = b && !bonus ? `The campaign · Chapter ${num[done]}` : "The campaign · All eight chapters";
+  $("#m-camp-t").textContent = b && !bonus ? b.t : "So this is Christmas";
+  $("#m-camp-go").textContent = !b ? "Read it again" : bonus ? "Read Reficul's side" : done ? "Continue the story" : "Begin the story";
   $("#m-camp-r").innerHTML = num
     .map((x, i) => `<i class="${i < done ? "done" : i === done && b ? "next" : ""}"></i>`)
     .join("");

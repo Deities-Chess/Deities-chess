@@ -188,7 +188,7 @@ function playFx(f) {
           });
           break;
         }
-        startFx(S.rush ? `Boss ${S.rush.at} of 8: ${BotName()}` : S.camp ? `Chapter ${["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][S.camp - 1]}: ${campB().t}` : "");
+        startFx(S.rush ? `Boss ${S.rush.at} of 8: ${BotName()}` : S.camp === 9 ? `Reficul's Side: ${campB().t}` : S.camp ? `Chapter ${["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][S.camp - 1]}: ${campB().t}` : "");
         break;
       case "trapgo":
         startFx("Jester's Trap");

@@ -4,6 +4,7 @@
 // js/campaign-art.js, js/campaign-scenes.js and js/campaign-map.js. This file is loaded by every page.
 //   play.html?battle=1    chapter one: Valerie against the Assassin
 //   play.html?battle=2    chapter two: Valerie against the Horse Smith, and so on to 8
+//   play.html?battle=9    the bonus story: Reficul against the Martyr
 // Progress is kept on this device (dc-camp): { ch: chapters finished, won: battles won, dei: deities earned,
 // lost: defeats in a row and ease: steps of 100 Elo given, both by battle, team: the deities
 // she brings, by battle }
@@ -106,6 +107,20 @@ const BATTLES = {
     after: "Her father is free.",
     lost: "Only checkmate frees the king.",
   },
+  // the bonus story: the player is Reficul, and the Martyr guards the highest throne
+  9: {
+    who: "martyr",
+    d: "martyr",
+    elo: 1500,
+    t: "The Broken Halo",
+    six: true, // White has all six deities
+    say: "martyr9",
+    arena: "heaven",
+    song: 8,
+    fell: "The Martyr has fallen",
+    after: "Nobody stands between Reficul and the throne.",
+    lost: "Only checkmate clears the way to the throne.",
+  },
 };
 // the deities Valerie takes into battle n: two of those she has won. The Royal Escort serves no one who also calls on
 // the Assassin or Cupid, as in any other game
@@ -114,7 +129,7 @@ function campTeam(n) {
   const b = BATTLES[n],
     c = campGet(),
     out = [];
-  if (b.all) return KEYS.slice();
+  if (b.all || b.six) return KEYS.slice();
   if (b.dei) return b.dei.slice();
   // what she chose for this battle, or else the newest two that fit together
   const saved = c.team[n];
@@ -123,7 +138,7 @@ function campTeam(n) {
   return out;
 }
 // does she have to leave anyone behind? then the book asks her whom to bring
-const campPicks = (n) => !BATTLES[n].all && !BATTLES[n].dei && (campGet().dei.length > 2 || !campGet().dei.every((a) => campGet().dei.every((b) => a === b || campFit(a, b))));
+const campPicks = (n) => !BATTLES[n].all && !BATTLES[n].six && !BATTLES[n].dei && (campGet().dei.length > 2 || !campGet().dei.every((a) => campGet().dei.every((b) => a === b || campFit(a, b))));
 const campB = () => BATTLES[S.camp] || BATTLES[1];
 // after three defeats in a row a battle can be fought 100 Elo lower, and again after three more
 const campEase = (n) => Math.max(0, (campGet().ease[n] | 0));
