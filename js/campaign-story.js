@@ -698,7 +698,7 @@ const CH8 = [
   {
     s: "peace",
     a: "The king and the Royal Escort of Placadonis at a table with the treaty between them. Valerie stands beside them, smiling.",
-    t: "<p>In spring the envoy of Placadonis comes back. With him comes a knight with a red plume, who has asked to carry the ink.</p><p>One stroke of the quill, and the war is over. Outside in the fields somebody is shoeing a black horse and grumbling about the state of her hooves.</p>",
+    t: "<p>On Christmas Eve the envoy of Placadonis comes back. With him comes a knight with a red plume, who has asked to carry the ink.</p><p>One stroke of the quill, and so this is Christmas. Outside in the fields somebody is shoeing a black horse and grumbling about the state of her hooves.</p>",
     fx: [[500, "scratch"], [2600, "bells"], [4400, "anvil"]],
   },
   {
