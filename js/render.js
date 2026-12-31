@@ -534,7 +534,7 @@ const SKINS = [
   {
     k: "porphyry",
     n: "The Throne Room",
-    t: "The king's court of oxblood, white marble and gold, alive with gilded light.",
+    t: "The great hall of Hadevlnyia, open to the kingdom, with the treaty still waiting on its table.",
     band: "#5c1622",
     on: "#f8ece4",
     lt: "#efe5d7",
@@ -549,7 +549,7 @@ const SKINS = [
   {
     k: "olympus",
     n: "Mount Olympus",
-    t: "The home of the gods: white marble, gilded clouds and lightning.",
+    t: "The temple of candles above the clouds. One of the candles burns upside down.",
     band: "#efe3c7",
     on: "#3a2c08",
     lt: "#fbf8f1",
@@ -564,7 +564,7 @@ const SKINS = [
   {
     k: "hades",
     n: "Banished Underworld",
-    t: "Where the banished wander: obsidian and ash, lit by the fires below.",
+    t: "Hadevlnyia hangs upside down above black water, and Reficul's throne stands empty.",
     band: "#2a0d0d",
     on: "#ffe0cc",
     lt: "#5e5558",
@@ -579,7 +579,7 @@ const SKINS = [
   {
     k: "celestial",
     n: "The Night of Hope",
-    t: "A clear night after the war, with starlight, moonlight and silver.",
+    t: "The first clear night after the war: Valerie and the black horse look down on every lit window.",
     band: "#121b4d",
     on: "#ffffff",
     lt: "#dfe5fb",
@@ -594,7 +594,7 @@ const SKINS = [
   {
     k: "jade",
     n: "The Path of Wars",
-    t: "Red lanterns, jade and gold along the road the armies took.",
+    t: "The road to burning Placadonis, with red lanterns and blossoms where the armies meet.",
     band: "#7d1515",
     on: "#f6d58a",
     lt: "#e6eedf",

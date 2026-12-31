@@ -163,188 +163,130 @@ const BG = (() => {
     }
     X.globalAlpha = 1;
   }
-  // ---- The Throne Room (porphyry): living imperial court ----
-  function leafShape(G, l, w) {
-    G.beginPath();
-    G.moveTo(0, 0);
-    G.bezierCurveTo(l * 0.12, -w, l * 0.66, -w * 0.92, l, 0);
-    G.bezierCurveTo(l * 0.66, w * 0.92, l * 0.12, w, 0, 0);
-    G.closePath();
-  }
-  function laurelWreath(G, cx, cy, R0, rot, col, alpha, berries) {
-    G.save();
-    G.translate(cx, cy);
-    G.rotate(rot);
-    G.strokeStyle = col;
-    G.fillStyle = col;
-    G.lineCap = "round";
-    const a0 = Math.PI / 2,
-      a1 = -Math.PI * 0.36,
-      N = 14;
-    G.globalAlpha = alpha * 0.85;
-    G.lineWidth = Math.max(1.2, R0 * 0.012);
-    for (const m of [1, -1]) {
-      G.beginPath();
-      if (m > 0) G.arc(0, 0, R0, a0, a1, true);
-      else G.arc(0, 0, R0, Math.PI - a0, Math.PI - a1, false);
-      G.stroke();
+  // ---- landscapes: a far and a near picture ----
+  // The far picture is drawn on the background canvas. The near one is an element of its own in front of it, so
+  // moving it costs no drawing at all: both only get a new css transform while the mouse moves.
+  const front = document.createElement("div");
+  front.id = "bgfront";
+  front.setAttribute("aria-hidden", "true");
+  cv.after(front);
+  let near = null; // the painted landscape whose near picture is up
+  function setFront(pic) {
+    if (near === pic) return;
+    near = pic;
+    front.replaceChildren();
+    cv.classList.toggle("deep", !!pic);
+    if (!pic) {
+      cv.style.transform = "";
+      return;
     }
-    G.globalAlpha = alpha;
-    for (let i = 0; i <= N; i++) {
-      const t = i / N,
-        a = a0 + (a1 - a0) * t;
-      for (const m of [1, -1]) {
-        const an = m > 0 ? a : Math.PI - a,
-          px = Math.cos(an) * R0,
-          py = Math.sin(an) * R0,
-          tan = m > 0 ? an - Math.PI / 2 : an + Math.PI / 2;
-        const len = R0 * (0.15 + 0.085 * Math.sin(t * Math.PI)),
-          wid = len * 0.31;
-        for (const s of [-1, 1]) {
-          G.save();
-          G.translate(px, py);
-          G.rotate(tan + s * (0.5 + 0.1 * Math.sin(i * 1.7 + m)));
-          G.translate(R0 * 0.012 * s, 0);
-          leafShape(G, len, wid);
-          G.fill();
-          G.restore();
-        }
-        if (berries && i % 3 === 1) {
-          G.beginPath();
-          G.arc(px + Math.cos(an) * R0 * 0.07, py + Math.sin(an) * R0 * 0.07, R0 * 0.02, 0, PI2);
-          G.fill();
-        }
+    front.append(pic.front);
+    // the lights of the near picture flicker by themselves (css, so they rest with everything else)
+    for (const [i, l] of (pic.lamps || []).entries()) {
+      const e = document.createElement("i");
+      e.style.cssText = `left:${(l.x / pic.W) * 100}%;top:${(l.y / pic.H) * 100}%;--r:${l.r.toFixed(1)}px;--c:${l.c};animation-delay:${(-i * 0.73).toFixed(2)}s`;
+      front.append(e);
+    }
+    slide();
+    follow(); // the mouse may have moved while the picture was being painted
+  }
+  const look = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, t: 0 };
+  function slide() {
+    // the near picture goes with the mouse, the far one a little against it
+    const { x, y } = look;
+    front.style.transform = `translate3d(${(x * Math.min(W * 0.024, 44)).toFixed(2)}px,${(y * H * 0.02).toFixed(2)}px,0) scale(1.06)`;
+    cv.style.transform = near ? `translate3d(${(-x * W * 0.008).toFixed(2)}px,${(-y * H * 0.007).toFixed(2)}px,0) scale(1.022)` : "";
+  }
+  function glide(now) {
+    const k = 1 - Math.exp(-Math.min(50, now - look.t) / 140);
+    look.t = now;
+    look.x += (look.tx - look.x) * k;
+    look.y += (look.ty - look.y) * k;
+    const more = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) > 0.002;
+    slide();
+    look.raf = more && near && !covered ? requestAnimationFrame(glide) : 0;
+  }
+  function follow() {
+    if (look.raf || !near || covered) return;
+    look.t = performance.now();
+    look.raf = requestAnimationFrame(glide);
+  }
+  if (!RM)
+    addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType !== "mouse") return;
+        look.tx = cl((e.clientX / W) * 2 - 1, -1, 1);
+        look.ty = cl((e.clientY / H) * 2 - 1, -1, 1);
+        follow();
+      },
+      { passive: true },
+    );
+  // A landscape is painted once per window size; each frame only copies the far picture and moves a few light
+  // things over it. While the window is being resized the old pictures are stretched, and new ones are painted
+  // when the size has settled. Only the landscape in use is kept in memory.
+  const canvas = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  };
+  const seeded = (n) => () => {
+    n = (n + 0x6d2b79f5) | 0;
+    let t = Math.imul(n ^ (n >>> 15), 1 | n);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // a soft round puff in one colour, used for smoke, mist and clouds
+  const puff = (rgb) => {
+    const c = canvas(96, 96),
+      g = c.getContext("2d"),
+      r = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    r.addColorStop(0, `rgba(${rgb},.9)`);
+    r.addColorStop(0.5, `rgba(${rgb},.38)`);
+    r.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = r;
+    g.fillRect(0, 0, 96, 96);
+    return c;
+  };
+  let drop = null; // forgets the pictures of the landscape in use
+  // version() names the version to paint (the Throne Room has one for day and one for night)
+  const painted = (paint, version = () => 0) => {
+    let pic = null,
+      want = "", // the window size a new picture is waiting for
+      timer = 0;
+    const forget = () => {
+      clearTimeout(timer);
+      timer = 0;
+      pic = null;
+    };
+    const make = (extra) => {
+      const v = version();
+      pic = { ...paint(W, H), v, ...extra };
+      setFront(pic);
+      want = "";
+      if (REST.on) go(); // nothing else would put it on the screen while the game rests
+    };
+    return () => {
+      if (drop !== forget) {
+        if (drop) drop();
+        drop = forget;
       }
-    }
-    G.globalAlpha = alpha * 0.75;
-    G.lineWidth = Math.max(1.4, R0 * 0.016);
-    for (const s of [-1, 1]) {
-      G.beginPath();
-      G.moveTo(s * R0 * 0.05, R0 * 0.99);
-      G.quadraticCurveTo(s * R0 * 0.22, R0 * 1.1, s * R0 * 0.27, R0 * 1.25);
-      G.stroke();
-    }
-    G.beginPath();
-    G.arc(0, R0 * 1.005, R0 * 0.045, 0, PI2);
-    G.fill();
-    G.restore();
-  }
-  // pre-rendered once per resize: the wreath and gilded leaf are bitmaps each frame, not dozens of paths and gradients
-  function wreathSprite(col, R0, berries) {
-    const s = Math.ceil(R0 * 3.05),
-      q = Math.min(window.devicePixelRatio || 1, 1.25),
-      c = document.createElement("canvas");
-    c.width = c.height = Math.ceil(s * q);
-    c.css = s;
-    const g = c.getContext("2d");
-    g.scale(q, q);
-    laurelWreath(g, s / 2, s / 2, R0, 0, col, 1, berries);
-    return c;
-  }
-  function leafSprite(dark) {
-    const c = document.createElement("canvas");
-    c.width = 96;
-    c.height = 80;
-    const g = c.getContext("2d");
-    const lg = g.createLinearGradient(8, 0, 88, 0);
-    lg.addColorStop(0, dark ? "#ffe7a8" : "#d8a93a");
-    lg.addColorStop(1, dark ? "#d99a22" : "#a9771a");
-    g.fillStyle = lg;
-    g.translate(8, 40);
-    leafShape(g, 80, 80 * 0.39);
-    g.fill();
-    g.strokeStyle = dark ? "rgba(255,247,220,.65)" : "rgba(255,246,220,.8)";
-    g.lineWidth = 2.8;
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(80 * 0.86, 0);
-    g.stroke();
-    return c;
-  }
-  function glowDot(hex) {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const x = c.getContext("2d"),
-      r = parseInt(hex.slice(1, 3), 16),
-      g = parseInt(hex.slice(3, 5), 16),
-      b = parseInt(hex.slice(5, 7), 16);
-    const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
-    gr.addColorStop(0.32, `rgba(${r},${g},${b},.55)`);
-    gr.addColorStop(0.68, `rgba(${r},${g},${b},.16)`);
-    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
-    x.fillStyle = gr;
-    x.fillRect(0, 0, 256, 256);
-    return c;
-  }
-  function rayBurst(col, R0) {
-    const s = Math.ceil(R0 * 4.8),
-      c = document.createElement("canvas");
-    c.width = c.height = s;
-    const x = c.getContext("2d");
-    x.translate(s / 2, s / 2);
-    x.fillStyle = col;
-    for (let i = 0; i < 48; i++) {
-      const a = (i * PI2) / 48,
-        w = i % 2 ? 0.021 : 0.038;
-      x.beginPath();
-      x.moveTo(Math.cos(a - w) * R0 * 0.55, Math.sin(a - w) * R0 * 0.55);
-      x.lineTo(Math.cos(a - w * 0.3) * R0 * 2.4, Math.sin(a - w * 0.3) * R0 * 2.4);
-      x.lineTo(Math.cos(a + w * 0.3) * R0 * 2.4, Math.sin(a + w * 0.3) * R0 * 2.4);
-      x.lineTo(Math.cos(a + w) * R0 * 0.55, Math.sin(a + w) * R0 * 0.55);
-      x.closePath();
-      x.fill();
-    }
-    x.globalCompositeOperation = "destination-in";
-    const g = x.createRadialGradient(0, 0, R0 * 0.5, 0, 0, R0 * 2.4);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(0.1, "rgba(0,0,0,1)");
-    g.addColorStop(0.42, "rgba(0,0,0,.5)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = g;
-    x.fillRect(-s / 2, -s / 2, s, s);
-    return c;
-  }
-  function porphyryDark() {
-    try {
-      const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
-      if (m && m.length >= 3) return +m[0] * 0.299 + +m[1] * 0.587 + +m[2] * 0.114 < 128;
-    } catch (e) {}
-    return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-  }
-  function porMote(dark, any) {
-    const z = Math.random();
-    return {
-      x: R(0, W),
-      y: any ? R(0, H) : H + R(8, 40),
-      z,
-      s: (dark ? R(0.7, 2.2) : R(0.6, 1.9)) * (0.6 + z * 0.6),
-      v: R(5, z > 0.7 ? 22 : 13),
-      f: R(0.35, 1.1),
-      o: R(0, PI2),
-      sw: R(5, 20),
-      a: R(0.35, 0.9),
-      c: Math.random(),
+      if (!pic) {
+        // the page itself comes first; with reduced motion there is only one frame, so paint at once
+        if (RM) make();
+        else if (!timer) timer = setTimeout(() => make(REST.on ? {} : { born: T }), 40);
+      } else if (pic.v !== version()) make();
+      else if (pic.W !== W || pic.H !== H) {
+        if (want !== W + "x" + H) {
+          want = W + "x" + H;
+          clearTimeout(timer);
+          timer = setTimeout(make, 260);
+        }
+      } else if (near !== pic) setFront(pic);
+      return pic;
     };
-  }
-  function porLeaf(any) {
-    return {
-      x: R(-30, W + 30),
-      y: any ? R(0, H) : -R(30, 90),
-      s: R(15, 32),
-      v: R(11, 26),
-      f: R(0.6, 1.35),
-      o: R(0, PI2),
-      amp: R(18, 46),
-      r: R(-0.8, 0.8),
-      vr: R(-0.35, 0.35),
-      t: R(0, 6),
-    };
-  }
-  function porGlint() {
-    const d = R(1.1, 1.9);
-    return { x: R(0, W), y: R(0, H), r: R(6, 15), t: R(0, d), d };
-  }
+  };
   // the drawing tools handed to themes defined in other files
   const K = {
     X,
@@ -367,408 +309,6 @@ const BG = (() => {
     },
   };
   const TH = {
-    porphyry: {
-      fps: 30,
-      init() {
-        const dark = porphyryDark(),
-          M = Math.max(W, H),
-          R0 = cl(Math.min(W, H) * 0.29, 108, 272);
-        const blobs = dark
-          ? [
-              {
-                c: "#7a2030",
-                a: 0.62,
-                r: 0.64,
-                x: 0.05,
-                y: 0.03,
-                ax: 0.035,
-                ay: 0.03,
-                f: 0.11,
-                o: 0,
-                ba: 0.22,
-              },
-              {
-                c: "#5c1622",
-                a: 0.56,
-                r: 0.6,
-                x: 0.96,
-                y: 0.96,
-                ax: 0.03,
-                ay: 0.035,
-                f: 0.09,
-                o: 2.1,
-                ba: 0.22,
-              },
-              {
-                c: "#c98a1e",
-                a: 0.17,
-                r: 0.44,
-                x: 0.9,
-                y: 0.05,
-                ax: 0.035,
-                ay: 0.03,
-                f: 0.13,
-                o: 1.2,
-                ba: 0.3,
-              },
-              {
-                c: "#e0a81c",
-                a: 0.14,
-                r: 0.42,
-                x: 0.08,
-                y: 0.94,
-                ax: 0.03,
-                ay: 0.03,
-                f: 0.1,
-                o: 3.7,
-                ba: 0.3,
-              },
-              {
-                c: "#8a2a3a",
-                a: 0.36,
-                r: 0.48,
-                x: 0.54,
-                y: 0.44,
-                ax: 0.05,
-                ay: 0.04,
-                f: 0.08,
-                o: 4.6,
-                ba: 0.3,
-              },
-            ]
-          : [
-              {
-                c: "#7a2030",
-                a: 0.14,
-                r: 0.64,
-                x: 0.05,
-                y: 0.02,
-                ax: 0.035,
-                ay: 0.03,
-                f: 0.11,
-                o: 0,
-                ba: 0.22,
-              },
-              {
-                c: "#8a2a3a",
-                a: 0.1,
-                r: 0.58,
-                x: 0.96,
-                y: 0.96,
-                ax: 0.03,
-                ay: 0.035,
-                f: 0.09,
-                o: 2.1,
-                ba: 0.22,
-              },
-              {
-                c: "#e0a81c",
-                a: 0.22,
-                r: 0.46,
-                x: 0.9,
-                y: 0.05,
-                ax: 0.035,
-                ay: 0.03,
-                f: 0.13,
-                o: 1.2,
-                ba: 0.3,
-              },
-              {
-                c: "#c9a227",
-                a: 0.16,
-                r: 0.44,
-                x: 0.08,
-                y: 0.94,
-                ax: 0.03,
-                ay: 0.03,
-                f: 0.1,
-                o: 3.7,
-                ba: 0.3,
-              },
-              {
-                c: "#e0a81c",
-                a: 0.11,
-                r: 0.42,
-                x: 0.54,
-                y: 0.44,
-                ax: 0.05,
-                ay: 0.04,
-                f: 0.08,
-                o: 4.6,
-                ba: 0.35,
-              },
-            ];
-        blobs.forEach((b) => (b.spr = glowDot(b.c)));
-        const glints = Array.from({ length: Math.round(cl(W / 230, 3, 6)) }, () => porGlint());
-        const bw = dark ? 170 : 230,
-          base = X.createLinearGradient(0, 0, W, H),
-          sg = X.createLinearGradient(-bw / 2, 0, bw / 2, 0);
-        if (dark) {
-          base.addColorStop(0, "#241017");
-          base.addColorStop(0.5, "#170a0d");
-          base.addColorStop(1, "#0b0406");
-          sg.addColorStop(0, "rgba(255,214,140,0)");
-          sg.addColorStop(0.5, "rgba(255,214,140,.085)");
-          sg.addColorStop(1, "rgba(255,214,140,0)");
-        } else {
-          base.addColorStop(0, "#faf6f0");
-          base.addColorStop(0.48, "#f5efe7");
-          base.addColorStop(1, "#efe3d7");
-          sg.addColorStop(0, "rgba(255,252,244,0)");
-          sg.addColorStop(0.5, "rgba(255,253,248,.8)");
-          sg.addColorStop(1, "rgba(255,252,244,0)");
-        }
-        return {
-          dark,
-          M,
-          R: R0,
-          cx: W * 0.5,
-          cy: H * 0.44,
-          blobs,
-          rays: rayBurst(dark ? "#ffcf70" : "#c99a2a", R0),
-          raysA: dark ? 0.085 : 0.16,
-          wcol: dark ? "#ffd98a" : "#a9771a",
-          wA: dark ? 0.25 : 0.28,
-          wreath: wreathSprite(dark ? "#ffd98a" : "#a9771a", R0, dark),
-          leafSpr: leafSprite(dark),
-          mGlow: glowDot("#ffcf70"),
-          gGlow: glowDot(dark ? "#ffe8b4" : "#b8860b"),
-          base,
-          sheenGrad: sg,
-          bw,
-          motes: Array.from({ length: count(17000, 36, 120) }, () => porMote(dark, true)),
-          leaves: Array.from({ length: cl(Math.round(W / 160), 4, 9) }, () => porLeaf(true)),
-          glints,
-          baseG: glints.length,
-          sp: [],
-          rings: [],
-          nova: 0,
-          nextG: R(0.8, 2.4),
-          chk: 0,
-          slow: null,
-          slowT: 0,
-        };
-      },
-      burst(s) {
-        s.nova = 1;
-        for (let i = 0; i < 2; i++) s.rings.push({ t: -i * 0.16, d: 1.3 + i * 0.35 });
-        const n = Math.round(cl(W / 14, 46, 86));
-        for (let i = 0; i < n; i++) {
-          const a = R(0, PI2),
-            v = R(140, 600);
-          s.sp.push({
-            x: s.cx,
-            y: s.cy,
-            vx: Math.cos(a) * v,
-            vy: Math.sin(a) * v,
-            l: R(0.7, 1.8),
-            L: 1.8,
-            w: R(1.2, 2.8),
-          });
-        }
-        for (let i = 0; i < 5; i++)
-          s.glints.push({
-            x: R(W * 0.15, W * 0.85),
-            y: R(H * 0.15, H * 0.72),
-            r: R(10, 24),
-            t: -R(0, 0.5),
-            d: R(1.4, 2.4),
-          });
-        for (let i = 0; i < 4; i++) s.leaves.push(porLeaf(false));
-      },
-      draw(s, dt) {
-        s.chk += dt;
-        if (s.chk > 0.7) {
-          s.chk = 0;
-          if (porphyryDark() !== s.dark) Object.assign(s, TH.porphyry.init());
-        }
-        const d = s.dark,
-          M = s.M,
-          cx = s.cx,
-          cy = s.cy,
-          rays = s.rays.width;
-        // The velvet glows and the sunburst are soft and creep along, but cover the screen several times over:
-        // they are painted small, 10 times a second, and that picture is reused for the frames in between.
-        s.slowT -= dt;
-        if (!s.slow || s.slowT <= 0) {
-          s.slowT = 0.1;
-          if (!s.slow) {
-            s.slow = document.createElement("canvas");
-            s.slow.width = Math.ceil(W / 2);
-            s.slow.height = Math.ceil(H / 2);
-          }
-          const G = s.slow.getContext("2d");
-          G.setTransform(s.slow.width / W, 0, 0, s.slow.height / H, 0, 0);
-          G.fillStyle = s.base;
-          G.fillRect(0, 0, W, H);
-          // velvet glows of porphyry and candle gold, drifting like silk
-          G.globalCompositeOperation = d ? "lighter" : "source-over";
-          for (const b of s.blobs) {
-            const x =
-              W * (b.x + Math.sin(T * b.f + b.o) * b.ax + Math.sin(T * b.f * 0.6 + b.o * 1.7) * b.ax * 0.4);
-            const y =
-              H * (b.y + Math.cos(T * b.f * 0.83 + b.o) * b.ay + Math.cos(T * b.f * 0.5 + b.o) * b.ay * 0.4);
-            const r = M * b.r * (1 + 0.05 * Math.sin(T * b.f * 0.7 + b.o));
-            G.globalAlpha = cl(b.a * (1 + b.ba * Math.sin(T * b.f * 1.25 + b.o * 2)), 0, 1);
-            G.drawImage(b.spr, x - r, y - r, r * 2, r * 2);
-          }
-          G.globalAlpha = 1;
-          // slowly turning sunburst
-          G.save();
-          G.translate(cx, cy);
-          G.rotate(T * 0.012);
-          G.globalAlpha = s.raysA * (0.82 + 0.18 * Math.sin(T * 0.42 + 1));
-          G.drawImage(s.rays, -rays / 2, -rays / 2, rays, rays);
-          G.restore();
-          G.globalAlpha = 1;
-          G.globalCompositeOperation = "source-over";
-        }
-        X.globalCompositeOperation = "source-over";
-        X.drawImage(s.slow, 0, 0, W, H);
-        X.globalCompositeOperation = d ? "lighter" : "source-over";
-        // coronation glow on theme switch, game end or unlock
-        if (s.nova > 0) {
-          s.nova = Math.max(0, s.nova - dt * 0.9);
-          glow(cx, cy, M * 0.4, "#ffd98a", s.nova * (d ? 0.36 : 0.28));
-        }
-        // laurel wreath emblem, pre-rendered and turned as one sprite
-        X.globalCompositeOperation = "source-over";
-        X.save();
-        X.translate(cx, cy);
-        X.rotate(-T * 0.017);
-        X.globalAlpha = s.wA * (0.86 + 0.14 * Math.sin(T * 0.5));
-        X.drawImage(s.wreath, -s.wreath.css / 2, -s.wreath.css / 2, s.wreath.css, s.wreath.css);
-        X.restore();
-        X.globalAlpha = 1;
-        X.globalCompositeOperation = d ? "lighter" : "source-over";
-        // expanding gold rings from a burst
-        for (let i = s.rings.length - 1; i >= 0; i--) {
-          const q = s.rings[i];
-          q.t += dt;
-          if (q.t < 0) continue;
-          if (q.t > q.d) {
-            s.rings.splice(i, 1);
-            continue;
-          }
-          const p = q.t / q.d;
-          X.strokeStyle = d ? "#ffe2a6" : "#b8860b";
-          X.globalAlpha = (1 - p) * (1 - p) * (d ? 0.75 : 0.5);
-          X.lineWidth = (d ? 3.2 : 2.4) * (1 - p * 0.6);
-          X.beginPath();
-          X.arc(cx, cy, p * M * 0.64, 0, PI2);
-          X.stroke();
-        }
-        X.globalAlpha = 1;
-        // polished sheen sweeping across the marble
-        const ph = (T * 0.055) % 1,
-          bx = -W * 0.65 + ph * (W * 2.3);
-        X.save();
-        X.translate(bx, H * 0.5);
-        X.rotate(0.52);
-        X.fillStyle = s.sheenGrad;
-        X.fillRect(-s.bw / 2, -H * 1.6, s.bw, H * 3.2);
-        X.restore();
-        X.globalCompositeOperation = "source-over";
-        // gilded laurel leaves drifting down through the court
-        for (const p of s.leaves) {
-          p.t += dt;
-          p.y += p.v * dt;
-          p.x += (Math.sin(T * p.f + p.o) * p.amp + 10) * dt;
-          p.r += p.vr * dt;
-          if (p.y > H + 70 || p.x > W + 90) Object.assign(p, porLeaf(false));
-          const fl = Math.cos(p.t * p.f * 1.5 + p.o),
-            sc = 0.25 + 0.75 * Math.abs(fl),
-            ls = p.s / 80;
-          X.save();
-          X.translate(p.x, p.y);
-          X.rotate(p.r + Math.sin(p.t * p.f + p.o) * 0.5);
-          X.scale(1, sc);
-          X.globalAlpha = d ? 0.82 : 0.72;
-          X.drawImage(s.leafSpr, -20 * ls, -40 * ls, 96 * ls, 80 * ls);
-          X.restore();
-        }
-        X.globalAlpha = 1;
-        // gold dust rising through the light
-        X.globalCompositeOperation = d ? "lighter" : "source-over";
-        const mc = d
-          ? ["255,226,170", "255,196,96", "255,242,210", "232,168,40"]
-          : ["168,116,18", "196,144,30", "214,170,60", "142,82,16"];
-        for (const p of s.motes) {
-          p.y -= p.v * dt;
-          p.x += Math.sin(T * p.f + p.o) * p.sw * dt;
-          if (p.y < -8) {
-            p.y = H + R(4, 26);
-            p.x = R(0, W);
-          }
-          if (p.x < -8) p.x = W + 8;
-          else if (p.x > W + 8) p.x = -8;
-          const tw = 0.35 + 0.65 * Math.abs(Math.sin(T * (0.5 + p.f) + p.o)),
-            al = p.a * tw * (d ? 0.95 : 0.72),
-            c = mc[(p.c * (mc.length - 0.001)) | 0];
-          if (d && p.z > 0.86) {
-            const gr = p.s * 6.5;
-            X.globalAlpha = al * 0.35;
-            X.drawImage(s.mGlow, p.x - gr, p.y - gr, gr * 2, gr * 2);
-            X.globalAlpha = 1;
-          }
-          X.fillStyle = `rgba(${c},${al})`;
-          X.beginPath();
-          X.arc(p.x, p.y, p.s, 0, PI2);
-          X.fill();
-        }
-        X.globalAlpha = 1;
-        // twinkling glints
-        s.nextG -= dt;
-        if (s.nextG <= 0) {
-          s.nextG = R(1, 3);
-          if (s.glints.length < s.baseG + 6) s.glints.push(porGlint());
-        }
-        for (let i = s.glints.length - 1; i >= 0; i--) {
-          const q = s.glints[i];
-          q.t += dt;
-          if (q.t > q.d) {
-            if (s.glints.length > s.baseG) {
-              s.glints.splice(i, 1);
-              continue;
-            }
-            q.t = -R(0.2, 2.8);
-            q.x = R(0, W);
-            q.y = R(0, H);
-            q.r = R(6, 15);
-            q.d = R(1.1, 1.9);
-            continue;
-          }
-          if (q.t < 0) continue;
-          const k = q.t / q.d,
-            a = Math.sin(k * Math.PI),
-            gr = q.r * 3.2;
-          X.globalAlpha = (d ? 0.34 : 0.2) * a;
-          X.drawImage(s.gGlow, q.x - gr, q.y - gr, gr * 2, gr * 2);
-          X.globalAlpha = 1;
-          X.fillStyle = d ? "#fff0c8" : "#a9771a";
-          star4(q.x, q.y, q.r * (0.55 + 0.45 * a), a * (d ? 0.95 : 0.85));
-        }
-        // sparks thrown out by a burst
-        if (s.sp.length) {
-          if (d) X.globalCompositeOperation = "lighter";
-          sparks(s.sp, dt, -55, (k) =>
-            d
-              ? k > 0.55
-                ? "#ffe9b8"
-                : k > 0.25
-                  ? "#ffc861"
-                  : "#e09a2a"
-              : k > 0.55
-                ? "#c9971a"
-                : k > 0.3
-                  ? "#b07d12"
-                  : "#8e5f08",
-          );
-        }
-        X.globalCompositeOperation = "source-over";
-        X.globalAlpha = 1;
-      },
-    },
     assassin: {
       init() {
         return {
@@ -2102,19 +1642,26 @@ const BG = (() => {
   });
   return {
     set(k) {
+      if (k !== th) {
+        if (drop) drop();
+        drop = null;
+        setFront(null);
+      }
       th = TH[k] ? k : null;
       if (th) {
         document.documentElement.dataset.fx = k;
+        document.documentElement.toggleAttribute("data-land", !!TH[k].land);
         size();
         go();
       } else {
         delete document.documentElement.dataset.fx;
+        document.documentElement.removeAttribute("data-land");
         halt();
       }
     },
     cover(on) {
       covered = on;
-      cv.style.visibility = on ? "hidden" : "";
+      cv.style.visibility = front.style.visibility = on ? "hidden" : "";
       if (on) halt();
       else go();
     },
@@ -2126,10 +1673,11 @@ const BG = (() => {
         } catch (e) {}
     },
     has: (k) => !!TH[k],
-    // Other files add animated backgrounds here (js/classic-themes.js). make(K) gets the drawing
+    paint: { canvas, seeded, puff, painted },
+    // Other files add animated backgrounds here (js/classic-themes.js, js/story-landscapes.js). make(K) gets the drawing
     // tools and returns { init(), draw(state, dt), burst(state) } like the deity themes above.
     add(k, make) {
-      TH[k] = make(K);
+      TH[k] = { ...make(K), land: true };
       if (skin === k) setSkin(k);
     },
     get on() {

@@ -1,732 +1,10 @@
-// Deities Chess · Animated backgrounds for the story themes (The Throne Room is in js/themes.js)
-// Each theme draws on the background canvas from js/themes.js. The page colour shows through
-// (the canvas is cleared, not painted), so the light and dark versions of a theme both work.
+// Deities Chess · The Pact and The Forest of Love, the two landscapes that existed first
+// The other story themes are in js/story-landscapes.js, the background engine is in js/themes.js.
 // BG.add(name, K => ({ init, draw, burst })): init() builds the moving parts, draw(state, dt)
 // moves and paints them every frame (dt in seconds), burst(state) is a short show when the
 // theme is chosen or a game ends.
 (() => {
-  // a spark that flies off and falls: the format BG's sparks() draws
-  const spark = (R, x, y, sp, up = 0) => {
-    const a = R(0, Math.PI * 2),
-      v = R(sp * 0.3, sp);
-    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, l: R(0.6, 1.4), L: 1.4, w: R(1, 2.2) };
-  };
-  // fade in over the first 15% of a life and out over the last 25%
-  const fade = (p) => (p < 0.15 ? p / 0.15 : p > 0.75 ? (1 - p) / 0.25 : 1);
-
-  // ---------- Mount Olympus: sun rays, drifting clouds, Zeus's lightning ----------
-  BG.add("olympus", (K) => {
-    const { X, R, PI2, glow } = K;
-    const cloud = (fresh) => {
-      const s = R(0.7, 1.5);
-      return {
-        x: fresh ? R(-0.1, 1.1) * K.W : -260 * s,
-        y: R(0.04, 0.75) * K.H,
-        s,
-        v: R(6, 16),
-        puffs: Array.from({ length: 6 }, (_, i) => ({
-          dx: (i - 2.5) * 44 + R(-12, 12),
-          dy: R(-22, 10),
-          r: R(40, 72),
-        })),
-      };
-    };
-    const bolt = (x0, y0, len, ang, depth) => {
-      const pts = [{ x: x0, y: y0 }],
-        kids = [];
-      let x = x0,
-        y = y0;
-      const n = 12;
-      for (let i = 1; i <= n; i++) {
-        x += Math.sin(ang) * (len / n) + R(-1, 1) * len * 0.07;
-        y += Math.cos(ang) * (len / n);
-        pts.push({ x, y });
-        if (depth < 2 && Math.random() < 0.18)
-          kids.push(bolt(x, y, len * R(0.3, 0.5), ang + R(-0.9, 0.9), depth + 1));
-      }
-      return { pts, kids };
-    };
-    const strike = (s, big) => {
-      const W = K.W,
-        H = K.H,
-        x = R(0.1, 0.9) * W;
-      s.bolts.push({ b: bolt(x, -10, H * R(0.45, 0.8), R(-0.25, 0.25), 0), t: 0, d: big ? 0.9 : 0.6 });
-      s.flash = Math.max(s.flash, big ? 0.75 : 0.45);
-    };
-    const drawBolt = (b, w) => {
-      X.beginPath();
-      b.pts.forEach((p, i) => (i ? X.lineTo(p.x, p.y) : X.moveTo(p.x, p.y)));
-      X.lineWidth = w;
-      X.stroke();
-      for (const k of b.kids) drawBolt(k, w * 0.55);
-    };
-    return {
-      init: () => ({
-        clouds: Array.from({ length: Math.round(K.cl(K.W / 220, 4, 9)) }, () => cloud(true)),
-        motes: Array.from({ length: K.count(16000, 20, 70) }, () => ({
-          x: R(0, K.W),
-          y: R(0, K.H),
-          v: R(5, 14),
-          o: R(0, PI2),
-        })),
-        bolts: [],
-        flash: 0,
-        next: R(4, 8),
-      }),
-      burst(s) {
-        for (let i = 0; i < 3; i++) setTimeout(() => strike(s, true), i * 320);
-      },
-      draw(s, dt) {
-        const W = K.W,
-          H = K.H,
-          T = K.T;
-        X.clearRect(0, 0, W, H);
-        // the sun's rays fanning down from the summit
-        const cx = W * 0.5,
-          cy = -H * 0.08,
-          L = Math.hypot(W, H) * 1.1;
-        X.save();
-        X.translate(cx, cy);
-        X.rotate(Math.sin(T * 0.05) * 0.12);
-        for (let i = 0; i < 14; i++) {
-          const a = Math.PI / 2 + (i - 6.5) * 0.17,
-            w = 0.045 + 0.02 * Math.sin(T * 0.4 + i);
-          const g = X.createLinearGradient(0, 0, Math.cos(a) * L, Math.sin(a) * L);
-          g.addColorStop(0, "rgba(232,198,106,0.32)");
-          g.addColorStop(1, "rgba(232,198,106,0)");
-          X.fillStyle = g;
-          X.beginPath();
-          X.moveTo(0, 0);
-          X.lineTo(Math.cos(a - w) * L, Math.sin(a - w) * L);
-          X.lineTo(Math.cos(a + w) * L, Math.sin(a + w) * L);
-          X.closePath();
-          X.fill();
-        }
-        X.restore();
-        glow(cx, cy + H * 0.04, Math.min(W, H) * 0.45, "#fff3c4", 0.8);
-        // clouds: a blue shadow underneath and bright white on top
-        for (const c of s.clouds) {
-          c.x += c.v * dt;
-          if (c.x - 200 * c.s > W) Object.assign(c, cloud(false));
-          for (const p of c.puffs)
-            glow(c.x + p.dx * c.s, c.y + (p.dy + 14) * c.s, p.r * c.s * 1.2, "#7f9cc9", 0.22);
-          for (const p of c.puffs) glow(c.x + p.dx * c.s, c.y + p.dy * c.s, p.r * c.s, "#ffffff", 0.95);
-        }
-        // glitter of gold drifting down
-        X.fillStyle = "#c9a227";
-        for (const m of s.motes) {
-          m.y += m.v * dt;
-          m.x += Math.sin(T * 0.8 + m.o) * 6 * dt;
-          if (m.y > H + 4) {
-            m.y = -4;
-            m.x = R(0, W);
-          }
-          X.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(T * 1.6 + m.o));
-          X.fillRect(m.x, m.y, 1.8, 1.8);
-        }
-        X.globalAlpha = 1;
-        // lightning
-        s.next -= dt;
-        if (s.next <= 0) {
-          s.next = R(6, 12);
-          strike(s, false);
-        }
-        for (let i = s.bolts.length - 1; i >= 0; i--) {
-          const b = s.bolts[i];
-          b.t += dt;
-          if (b.t > b.d) {
-            s.bolts.splice(i, 1);
-            continue;
-          }
-          const flick = b.t < 0.12 || (b.t > 0.2 && b.t < 0.3) ? 1 : Math.max(0, 1 - b.t / b.d);
-          X.lineCap = "round";
-          X.lineJoin = "round";
-          X.strokeStyle = "#4f8cff";
-          X.globalAlpha = 0.35 * flick;
-          drawBolt(b.b, 10);
-          X.strokeStyle = "#e9a91f";
-          X.globalAlpha = 0.6 * flick;
-          drawBolt(b.b, 4);
-          X.strokeStyle = "#ffffff";
-          X.globalAlpha = flick;
-          drawBolt(b.b, 1.6);
-        }
-        X.globalAlpha = 1;
-        if (s.flash > 0) {
-          X.fillStyle = "#fffbe8";
-          X.globalAlpha = s.flash * 0.5;
-          X.fillRect(0, 0, W, H);
-          X.globalAlpha = 1;
-          s.flash = Math.max(0, s.flash - dt * 2.2);
-        }
-      },
-    };
-  });
-
-  // ---------- Banished Underworld (hades): lava glow, rising embers, wandering souls ----------
-  BG.add("hades", (K) => {
-    const { X, R, PI2, glow, sparks } = K;
-    const ember = (fresh) => ({
-      x: R(0, K.W),
-      y: fresh ? R(0, K.H) : K.H + 10,
-      v: R(25, 80),
-      s: R(0.8, 2.4),
-      l: R(0.5, 1),
-      dl: R(0.04, 0.12),
-      o: R(0, PI2),
-      f: R(1, 3),
-    });
-    const soul = () => ({
-      x: R(0.05, 0.95) * K.W,
-      y: K.H + 30,
-      v: R(18, 40),
-      o: R(0, PI2),
-      f: R(0.5, 1.1),
-      a: R(20, 60),
-      trail: [],
-    });
-    const crack = () => {
-      const W = K.W,
-        H = K.H;
-      let x = R(0, W),
-        y = H - R(0, H * 0.08);
-      const pts = [{ x, y }];
-      for (let i = 0; i < 9; i++) {
-        x += R(-40, 40);
-        y -= R(6, 22);
-        pts.push({ x, y });
-      }
-      return { pts, t: 0, d: R(1.2, 2) };
-    };
-    return {
-      init: () => ({
-        em: Array.from({ length: K.count(13000, 40, 120) }, () => ember(true)),
-        souls: Array.from({ length: 4 }, () => ({ ...soul(), y: R(0.2, 1) * K.H })),
-        sp: [],
-        cracks: [],
-        next: R(2, 5),
-        nextSoul: R(2, 5),
-      }),
-      burst(s) {
-        const W = K.W,
-          H = K.H;
-        for (let i = 0; i < 4; i++) {
-          const x = R(0.15, 0.85) * W;
-          for (let j = 0; j < 30; j++) s.sp.push({ ...spark(R, x, H, 380, 520) });
-        }
-        for (let i = 0; i < 5; i++) s.souls.push(soul());
-        for (let i = 0; i < 3; i++) s.cracks.push(crack());
-      },
-      draw(s, dt) {
-        const W = K.W,
-          H = K.H,
-          T = K.T;
-        X.clearRect(0, 0, W, H);
-        // the fires below, breathing
-        const pulse = 0.6 + 0.2 * Math.sin(T * 1.3) + 0.1 * Math.sin(T * 4.1);
-        const g = X.createLinearGradient(0, H, 0, H * 0.45);
-        g.addColorStop(0, `rgba(217,72,15,${0.45 * pulse})`);
-        g.addColorStop(0.45, `rgba(122,29,10,${0.18 * pulse})`);
-        g.addColorStop(1, "rgba(122,29,10,0)");
-        X.fillStyle = g;
-        X.fillRect(0, 0, W, H);
-        X.globalCompositeOperation = "lighter";
-        for (let i = 0; i < 3; i++)
-          glow(
-            W * (0.2 + i * 0.3) + Math.sin(T * 0.3 + i) * 60,
-            H * 1.05,
-            Math.max(W, H) * 0.35,
-            "#ff5a1a",
-            0.3 * pulse,
-          );
-        // cracks of lava that open and close
-        s.next -= dt;
-        if (s.next <= 0) {
-          s.next = R(2.5, 6);
-          s.cracks.push(crack());
-        }
-        X.lineCap = "round";
-        X.lineJoin = "round";
-        for (let i = s.cracks.length - 1; i >= 0; i--) {
-          const c = s.cracks[i];
-          c.t += dt;
-          const p = c.t / c.d;
-          if (p >= 1) {
-            s.cracks.splice(i, 1);
-            continue;
-          }
-          const a = Math.sin(p * Math.PI),
-            n = Math.ceil(c.pts.length * Math.min(1, p * 3));
-          for (const [w, col, al] of [
-            [9, "#ff3d0a", 0.35],
-            [2.5, "#ffd27a", 0.9],
-          ]) {
-            X.strokeStyle = col;
-            X.globalAlpha = a * al;
-            X.lineWidth = w;
-            X.beginPath();
-            for (let j = 0; j < n; j++)
-              j ? X.lineTo(c.pts[j].x, c.pts[j].y) : X.moveTo(c.pts[j].x, c.pts[j].y);
-            X.stroke();
-          }
-        }
-        X.globalAlpha = 1;
-        // embers
-        for (const e of s.em) {
-          e.y -= e.v * dt;
-          e.x += Math.sin(T * e.f + e.o) * 18 * dt;
-          e.l -= e.dl * dt;
-          if (e.y < -10 || e.l <= 0) Object.assign(e, ember(false));
-          const fl = 0.6 + 0.4 * Math.sin(T * e.f * 3 + e.o),
-            c = e.l > 0.6 ? "255,200,110" : e.l > 0.3 ? "255,120,40" : "200,50,20";
-          X.fillStyle = `rgba(${c},${Math.min(1, e.l * 1.6) * fl})`;
-          X.beginPath();
-          X.arc(e.x, e.y, e.s, 0, PI2);
-          X.fill();
-        }
-        // souls of the dead drifting up, with ghostly trails
-        s.nextSoul -= dt;
-        if (s.nextSoul <= 0 && s.souls.length < 7) {
-          s.nextSoul = R(3, 7);
-          s.souls.push(soul());
-        }
-        for (let i = s.souls.length - 1; i >= 0; i--) {
-          const o = s.souls[i];
-          o.y -= o.v * dt;
-          o.x += Math.cos(T * o.f + o.o) * o.a * dt;
-          o.trail.unshift({ x: o.x, y: o.y });
-          if (o.trail.length > 26) o.trail.pop();
-          if (o.y < -60) {
-            s.souls.splice(i, 1);
-            continue;
-          }
-          const life = Math.min(1, (H + 30 - o.y) / 120);
-          o.trail.forEach((p, j) => {
-            const k = 1 - j / o.trail.length;
-            X.fillStyle = "#6fffd2";
-            X.globalAlpha = 0.12 * k * life;
-            X.beginPath();
-            X.arc(p.x + Math.sin(j * 0.5 + T * 3) * 2, p.y, 7 * k + 1, 0, PI2);
-            X.fill();
-          });
-          glow(o.x, o.y, 26, "#5effc8", 0.5 * life);
-          X.globalAlpha = 0.9 * life;
-          X.fillStyle = "#e6fff6";
-          X.beginPath();
-          X.arc(o.x, o.y, 3.2, 0, PI2);
-          X.fill();
-          X.globalAlpha = 1;
-        }
-        sparks(s.sp, dt, 520, (k) => (k > 0.6 ? "#fff0c0" : k > 0.3 ? "#ff8a2b" : "#d93c0f"));
-        X.globalCompositeOperation = "source-over";
-        // ash falling through it all
-        X.fillStyle = "#9e918b";
-        for (let i = 0; i < 40; i++) {
-          const x = (i * 97.3 + T * (8 + (i % 5) * 3)) % (W + 20),
-            y = (i * 211.7 + T * (14 + (i % 7) * 4)) % (H + 20);
-          X.globalAlpha = 0.25;
-          X.fillRect(x, y, 1.6, 1.6);
-        }
-        X.globalAlpha = 1;
-      },
-    };
-  });
-
-  // ---------- The Night of Hope (celestial): twinkling stars, nebulae, constellations, shooting stars ----------
-  BG.add("celestial", (K) => {
-    const { X, R, PI2, glow, star4 } = K;
-    // the crescent moon, drawn once on a small canvas of its own
-    let moonC = null;
-    const moon = (r) => {
-      const n = Math.max(8, Math.round(r * 2));
-      if (moonC && moonC.width === n) return moonC;
-      moonC = document.createElement("canvas");
-      moonC.width = moonC.height = n;
-      const m = moonC.getContext("2d"),
-        h = n / 2;
-      const g = m.createRadialGradient(h * 0.7, h * 0.8, 0, h, h, h);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(1, "#d9def5");
-      m.fillStyle = g;
-      m.beginPath();
-      m.arc(h, h, h, 0, PI2);
-      m.fill();
-      m.globalCompositeOperation = "destination-out";
-      m.beginPath();
-      m.arc(h * 1.45, h * 0.82, h * 0.88, 0, PI2);
-      m.fill();
-      return moonC;
-    };
-    const shooter = () => {
-      const W = K.W,
-        H = K.H,
-        a = R(0.35, 0.75);
-      return {
-        x: R(0.1, 1.1) * W,
-        y: R(-0.1, 0.4) * H,
-        vx: -Math.cos(a) * R(600, 1000),
-        vy: Math.sin(a) * R(600, 1000),
-        t: 0,
-        d: R(0.6, 1.1),
-      };
-    };
-    const constellation = () => {
-      const W = K.W,
-        H = K.H,
-        cx = R(0.1, 0.9) * W,
-        cy = R(0.1, 0.8) * H,
-        n = Math.floor(R(5, 8)),
-        pts = [];
-      let x = cx,
-        y = cy;
-      for (let i = 0; i < n; i++) {
-        pts.push({ x, y });
-        x += R(-90, 90);
-        y += R(-70, 70);
-      }
-      return { pts, t: 0, d: R(7, 11) };
-    };
-    return {
-      init: () => {
-        const W = K.W,
-          H = K.H;
-        return {
-          layers: [0.25, 0.6, 1].map((depth) => ({
-            depth,
-            stars: Array.from({ length: K.count(6000 / depth, 20, 200) }, () => ({
-              x: R(0, W),
-              y: R(0, H),
-              s: R(0.4, 1.3) * (0.6 + depth),
-              o: R(0, PI2),
-              f: R(0.6, 2.4),
-            })),
-          })),
-          nebula: [
-            { x: 0.2, y: 0.3, r: 0.55, c: "#5a3fb0" },
-            { x: 0.8, y: 0.65, r: 0.5, c: "#2d56c8" },
-            { x: 0.55, y: 0.9, r: 0.45, c: "#a0408a" },
-          ],
-          shooters: [],
-          con: constellation(),
-          next: R(2, 5),
-        };
-      },
-      burst(s) {
-        for (let i = 0; i < 14; i++) setTimeout(() => s.shooters.push(shooter()), i * 120);
-      },
-      draw(s, dt) {
-        const W = K.W,
-          H = K.H,
-          T = K.T;
-        X.clearRect(0, 0, W, H);
-        X.globalCompositeOperation = "lighter";
-        for (const n of s.nebula)
-          glow(
-            (n.x + 0.04 * Math.sin(T * 0.05 + n.r * 9)) * W,
-            (n.y + 0.03 * Math.cos(T * 0.04 + n.r * 7)) * H,
-            n.r * Math.max(W, H),
-            n.c,
-            0.3,
-          );
-        // the moon
-        const mx = W * 0.86,
-          my = H * 0.16,
-          mr = Math.min(W, H) * 0.05;
-        glow(mx, my, mr * 6, "#c8d0f0", 0.35);
-        X.globalCompositeOperation = "source-over";
-        X.globalAlpha = 0.95;
-        X.drawImage(moon(mr), mx - mr, my - mr, mr * 2, mr * 2);
-        X.globalAlpha = 1;
-        // three layers of stars drifting at different speeds
-        for (const L of s.layers)
-          for (const t of L.stars) {
-            t.x -= 3 * L.depth * dt;
-            if (t.x < -2) t.x = W + 2;
-            const tw = 0.35 + 0.65 * Math.max(0, Math.sin(T * t.f + t.o));
-            X.fillStyle = L.depth === 1 && t.s > 1.6 ? "#fff6d8" : "#dfe5ff";
-            X.globalAlpha = tw * (0.4 + 0.6 * L.depth);
-            X.beginPath();
-            X.arc(t.x, t.y, t.s, 0, PI2);
-            X.fill();
-            if (L.depth === 1 && t.s > 1.75) star4(t.x, t.y, t.s * 5 * tw, 0.5 * tw);
-          }
-        X.globalAlpha = 1;
-        // a constellation draws itself, glows, and fades
-        const c = s.con;
-        c.t += dt;
-        const p = c.t / c.d;
-        if (p >= 1) s.con = constellation();
-        else {
-          const a = fade(p),
-            n = Math.min(c.pts.length, 1 + p * 3 * c.pts.length);
-          X.strokeStyle = "#c8d0e8";
-          X.lineWidth = 1;
-          X.globalAlpha = 0.35 * a;
-          X.beginPath();
-          for (let i = 0; i < n; i++) {
-            const q = c.pts[Math.floor(i)];
-            i ? X.lineTo(q.x, q.y) : X.moveTo(q.x, q.y);
-          }
-          X.stroke();
-          X.fillStyle = "#ffffff";
-          for (const q of c.pts) star4(q.x, q.y, 7, 0.8 * a);
-          X.globalAlpha = 1;
-        }
-        // shooting stars
-        s.next -= dt;
-        if (s.next <= 0) {
-          s.next = R(3, 7);
-          s.shooters.push(shooter());
-        }
-        X.lineCap = "round";
-        for (let i = s.shooters.length - 1; i >= 0; i--) {
-          const m = s.shooters[i];
-          m.t += dt;
-          if (m.t > m.d) {
-            s.shooters.splice(i, 1);
-            continue;
-          }
-          m.x += m.vx * dt;
-          m.y += m.vy * dt;
-          const a = Math.sin((m.t / m.d) * Math.PI),
-            tl = 0.12;
-          const g = X.createLinearGradient(m.x, m.y, m.x - m.vx * tl, m.y - m.vy * tl);
-          g.addColorStop(0, "rgba(255,255,255,0.95)");
-          g.addColorStop(1, "rgba(160,180,255,0)");
-          X.strokeStyle = g;
-          X.globalAlpha = a;
-          X.lineWidth = 2;
-          X.beginPath();
-          X.moveTo(m.x, m.y);
-          X.lineTo(m.x - m.vx * tl, m.y - m.vy * tl);
-          X.stroke();
-          glow(m.x, m.y, 10, "#ffffff", a * 0.8);
-        }
-        X.globalAlpha = 1;
-      },
-    };
-  });
-
-  // ---------- The Path of Wars (jade): cherry blossoms, rising lanterns, fireworks ----------
-  BG.add("jade", (K) => {
-    const { X, R, PI2, glow, sparks } = K;
-    const petal = (fresh) => ({
-      x: R(0, K.W),
-      y: fresh ? R(0, K.H) : -12,
-      s: R(4, 8),
-      v: R(18, 40),
-      r: R(0, PI2),
-      vr: R(-2, 2),
-      o: R(0, PI2),
-      f: R(0.6, 1.4),
-      sw: R(20, 50),
-      c: Math.random() < 0.7 ? "#f4a6b8" : "#ffd1dc",
-    });
-    const lantern = (fresh) => ({
-      x: R(0.04, 0.96) * K.W,
-      y: fresh ? R(0.2, 1.1) * K.H : K.H + 50,
-      s: R(0.6, 1.15),
-      v: R(10, 22),
-      o: R(0, PI2),
-      f: R(0.3, 0.7),
-    });
-    const drawLantern = (l, T) => {
-      const s = l.s,
-        fl = 0.85 + 0.15 * Math.sin(T * 6 + l.o);
-      glow(l.x, l.y, 60 * s, "#ff9a3c", 0.35 * fl);
-      X.save();
-      X.translate(l.x, l.y);
-      X.rotate(Math.sin(T * l.f + l.o) * 0.08);
-      const g = X.createRadialGradient(-6 * s, -6 * s, 2, 0, 0, 22 * s);
-      g.addColorStop(0, "#ffcf6b");
-      g.addColorStop(0.45, "#e2321f");
-      g.addColorStop(1, "#8a1010");
-      X.fillStyle = g;
-      X.beginPath();
-      X.ellipse(0, 0, 17 * s, 21 * s, 0, 0, PI2);
-      X.fill();
-      X.strokeStyle = "rgba(120,10,10,0.6)";
-      X.lineWidth = 1;
-      for (const k of [-0.5, 0, 0.5]) {
-        X.beginPath();
-        X.ellipse(0, 0, 17 * s * Math.abs(k || 0.02), 21 * s, 0, 0, PI2);
-        X.stroke();
-      }
-      X.fillStyle = "#c9a227";
-      X.fillRect(-8 * s, -24 * s, 16 * s, 5 * s);
-      X.fillRect(-8 * s, 19 * s, 16 * s, 5 * s);
-      X.strokeStyle = "#c9a227";
-      X.lineWidth = 1.4;
-      X.beginPath();
-      X.moveTo(0, 24 * s);
-      X.lineTo(0, 36 * s);
-      X.stroke();
-      X.restore();
-    };
-    const firework = (s) => {
-      const W = K.W,
-        H = K.H,
-        x = R(0.15, 0.85) * W,
-        y = R(0.12, 0.45) * H,
-        cols = ["#c9a227", "#e2321f", "#3f7d63"],
-        c = cols[Math.floor(R(0, 3))];
-      for (let i = 0; i < 46; i++) {
-        const a = (i / 46) * PI2,
-          v = R(140, 230);
-        s.sp.push({
-          x,
-          y,
-          vx: Math.cos(a) * v,
-          vy: Math.sin(a) * v,
-          l: R(0.9, 1.5),
-          L: 1.5,
-          w: R(1.2, 2.4),
-          c,
-        });
-      }
-      s.flashes.push({ x, y, t: 0, c });
-    };
-    return {
-      init: () => ({
-        petals: Array.from({ length: Math.round(K.cl((K.W * K.H) / 26000, 14, 50)) }, () => petal(true)),
-        lanterns: Array.from({ length: Math.round(K.cl(K.W / 260, 3, 7)) }, () => lantern(true)),
-        sp: [],
-        flashes: [],
-        extra: [],
-      }),
-      burst(s) {
-        for (let i = 0; i < 4; i++) setTimeout(() => firework(s), i * 350);
-        for (let i = 0; i < 6; i++) s.extra.push({ ...lantern(false), v: R(40, 70) });
-        for (let i = 0; i < 40; i++) s.petals.push({ ...petal(false), y: R(-K.H * 0.4, -10), tmp: 1 });
-      },
-      draw(s, dt) {
-        const W = K.W,
-          H = K.H,
-          T = K.T;
-        X.clearRect(0, 0, W, H);
-        // soft jade light
-        glow(W * (0.25 + 0.05 * Math.sin(T * 0.1)), H * 0.85, Math.max(W, H) * 0.55, "#3f7d63", 0.16);
-        glow(W * 0.85, H * 0.1, Math.max(W, H) * 0.45, "#e2321f", 0.08);
-        // golden lucky clouds sliding slowly along the top and bottom
-        X.strokeStyle = "#c9a227";
-        X.lineWidth = 2;
-        X.globalAlpha = 0.25;
-        for (let i = 0; i < 6; i++) {
-          const x = ((i * 0.23 + T * 0.006 * (i % 2 ? 1 : -1)) % 1.2) * W - W * 0.1,
-            y = i % 2 ? H * 0.93 : H * 0.07,
-            r = 16 + (i % 3) * 5;
-          X.beginPath();
-          X.arc(x, y, r, Math.PI, PI2 * 0.98);
-          X.arc(x + r * 1.6, y, r * 0.75, Math.PI, PI2 * 0.98);
-          X.arc(x + r * 2.9, y, r * 0.55, Math.PI, PI2 * 0.98);
-          X.stroke();
-          X.beginPath();
-          X.arc(x + r * 0.35, y + 2, r * 0.45, 0, Math.PI * 1.5);
-          X.stroke();
-        }
-        X.globalAlpha = 1;
-        // lanterns rising
-        for (const arr of [s.lanterns, s.extra])
-          for (let i = arr.length - 1; i >= 0; i--) {
-            const l = arr[i];
-            l.y -= l.v * dt;
-            l.x += Math.sin(T * l.f + l.o) * 8 * dt;
-            if (l.y < -60) {
-              if (arr === s.extra) {
-                arr.splice(i, 1);
-                continue;
-              }
-              Object.assign(l, lantern(false));
-            }
-            drawLantern(l, T);
-          }
-        // fireworks
-        for (let i = s.flashes.length - 1; i >= 0; i--) {
-          const f = s.flashes[i];
-          f.t += dt;
-          if (f.t > 0.5) {
-            s.flashes.splice(i, 1);
-            continue;
-          }
-          glow(f.x, f.y, 90, f.c, (1 - f.t / 0.5) * 0.6);
-        }
-        sparks(s.sp, dt, 90, (k) => (k > 0.7 ? "#fff3c4" : "#c9a227"));
-        // cherry blossom petals
-        for (let i = s.petals.length - 1; i >= 0; i--) {
-          const p = s.petals[i];
-          p.y += p.v * dt;
-          p.r += p.vr * dt;
-          p.x += Math.sin(T * p.f + p.o) * p.sw * dt;
-          if (p.y > H + 12) {
-            if (p.tmp) {
-              s.petals.splice(i, 1);
-              continue;
-            }
-            Object.assign(p, petal(false));
-          }
-          X.save();
-          X.translate(p.x, p.y);
-          X.rotate(p.r);
-          X.scale(1, 0.5 + 0.5 * Math.abs(Math.sin(p.r)));
-          X.fillStyle = p.c;
-          X.globalAlpha = 0.85;
-          X.beginPath();
-          X.moveTo(0, -p.s);
-          X.quadraticCurveTo(p.s * 0.9, -p.s * 0.2, 0, p.s);
-          X.quadraticCurveTo(-p.s * 0.9, -p.s * 0.2, 0, -p.s);
-          X.fill();
-          X.restore();
-        }
-        X.globalAlpha = 1;
-      },
-    };
-  });
-
-  // ---------- painted scenes: The Pact and The Forest of Love ----------
-  // Both are painted once per window size on a canvas of their own; each frame only copies that
-  // picture and moves a few light things over it. While the window is being resized the old
-  // picture is stretched, and the new one is painted when the size has settled.
-  const seeded = (n) => () => {
-    n = (n + 0x6d2b79f5) | 0;
-    let t = Math.imul(n ^ (n >>> 15), 1 | n);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const canvas = (w, h) => {
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(w));
-    c.height = Math.max(1, Math.round(h));
-    return c;
-  };
-  const painted = (K, paint) => {
-    let pic = null,
-      timer = 0;
-    return () => {
-      const W = K.W,
-        H = K.H;
-      if (!pic) {
-        // the page itself comes first; with reduced motion there is only one frame, so paint at once
-        if (RM) pic = paint(W, H);
-        else if (!timer) timer = setTimeout(() => (pic = { ...paint(K.W, K.H), born: K.T }), 40);
-      } else if (pic.W !== W || pic.H !== H) {
-        clearTimeout(timer);
-        timer = setTimeout(() => (pic = paint(K.W, K.H)), 260);
-      }
-      return pic;
-    };
-  };
-  // a soft round puff in one colour, used for smoke, mist and clouds
-  const puff = (rgb) => {
-    const c = canvas(96, 96),
-      g = c.getContext("2d"),
-      r = g.createRadialGradient(48, 48, 0, 48, 48, 48);
-    r.addColorStop(0, `rgba(${rgb},.9)`);
-    r.addColorStop(0.5, `rgba(${rgb},.38)`);
-    r.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = r;
-    g.fillRect(0, 0, 96, 96);
-    return c;
-  };
+  const { seeded, canvas, painted, puff } = BG.paint;
 
   // ---------- The Pact: Valerie's kingdom at dusk, seen from the sky ----------
   // A flat painting with real perspective: every wall, roof and tree is placed on a map
@@ -1463,6 +741,7 @@
       W,
       H,
       pic: out,
+      front: paintLedge(W, H),
       flags: flags.map(([x, y, z, c, s = 1]) => ({ ...at(x, y, z), c, s })),
       mills: mills.map(([x, y]) => at(x, y - 0.25, 0.82)),
       fires: FIRES.map(([x, y]) => at(x, y, 0.1)),
@@ -1470,9 +749,133 @@
       glints,
     };
   }
+  // The near layer of The Pact: a ledge high above the land, where the fallen angel looks at the kingdom he wants
+  function paintLedge(W, H) {
+    const q = Math.min(window.devicePixelRatio || 1, 1.25),
+      out = canvas(W * q, H * q),
+      G = out.getContext("2d"),
+      rnd = seeded(77),
+      rr = (a, b) => a + rnd() * (b - a),
+      S = Math.min(W, H),
+      wide = W / H > 1.15;
+    G.scale(q, q);
+    const shape = (list) => {
+      for (const [c, d, w] of list) {
+        const p = new Path2D(d);
+        G.lineWidth = w || 0;
+        G.lineCap = G.lineJoin = "round";
+        G[w ? "strokeStyle" : "fillStyle"] = c;
+        w ? G.stroke(p) : G.fill(p);
+      }
+    };
+    const poly = (pts, c) => {
+      G.fillStyle = c;
+      G.beginPath();
+      pts.forEach((p) => G.lineTo(p[0], p[1]));
+      G.fill();
+    };
+    // rock in broken facets: lit from the left like the land below
+    const rock = (x0, x1, top) => {
+      const n = 9,
+        P = [];
+      for (let j = 0; j <= 4; j++) {
+        P.push([]);
+        for (let i = 0; i <= n; i++) {
+          const u = i / n,
+            t = top(u);
+          P[j].push([x0 + (u + (j ? rr(-0.04, 0.04) : 0)) * (x1 - x0), t + ((H * 1.02 - t) * j) / 4 + (j && j < 4 ? rr(-0.012, 0.012) * H : 0)]);
+        }
+      }
+      for (let j = 0; j < 4; j++)
+        for (let i = 0; i < n; i++) {
+          const a = P[j][i],
+            b = P[j][i + 1],
+            c = P[j + 1][i + 1],
+            d = P[j + 1][i],
+            k = rr(0, 1);
+          for (const [t, m] of [[[a, b, d], k], [[b, c, d], k * 0.55]]) {
+            const f = (0.35 + m * 0.65) * (1 - j * 0.17);
+            const col = `rgb(${(40 + 96 * f) | 0},${(20 + 48 * f) | 0},${(46 + 46 * f) | 0})`;
+            poly(t, col);
+            G.strokeStyle = col;
+            G.lineWidth = 1;
+            G.stroke();
+          }
+        }
+      // evening light on the edge
+      G.strokeStyle = "#ffb27a";
+      G.lineWidth = Math.max(1.5, S * 0.003);
+      G.beginPath();
+      P[0].forEach((p) => G.lineTo(p[0], p[1]));
+      G.stroke();
+    };
+    const pine = (x, y, h) => {
+      for (let l = 0; l < 6; l++) {
+        const b = y - (l * h) / 7.4,
+          w = h * (0.24 - l * 0.033);
+        poly([[x - w, b], [x, b - h * 0.27], [x + w, b]], "#1d1a30");
+        poly([[x - w, b], [x, b - h * 0.27], [x - w * 0.2, b - h * 0.02]], "#5a3448");
+      }
+    };
+    const L = wide ? 0.27 : 0.3,
+      left = (u) => H * (0.86 + 0.16 * u * u + 0.012 * Math.sin(u * 19)),
+      R0 = wide ? 0.7 : 0.5,
+      right = (u) => H * (1 - 0.17 * Math.min(1, Math.pow(u * 1.6, 0.8)) + 0.01 * Math.sin(u * 23));
+    for (const [u, h] of [[0.02, 0.36], [0.1, 0.27], [0.17, 0.3], [0.24, 0.17]]) if (u < L) pine(u * W, left(u / L) + H * 0.05, h * S);
+    rock(-W * 0.02, W * L, left);
+    for (const [u, h] of [[0.03, 0.2], [0.13, 0.13]]) pine(u * W, H * 1.03, h * S);
+    for (const [u, h] of [[0.985, 0.4], [0.94, 0.25]]) pine(u * W, right((u - R0) / (1.02 - R0)) + H * 0.02, h * S);
+    rock(W * R0, W * 1.02, right);
+    // Reficul from behind: silver hair, a broken halo, wings burnt from white to black
+    {
+      const fx = W * (wide ? 0.855 : 0.76),
+        k = (S * (wide ? 0.38 : 0.34)) / 560;
+      G.save();
+      G.translate(fx, right((fx / W - R0) / (1.02 - R0)) + S * 0.022);
+      G.scale(k, k);
+      const feather = (x, y, a, l, w, c) => {
+        G.save();
+        G.translate(x, y);
+        G.rotate(a);
+        shape([
+          [c[0], `M0 0C${-w} ${l * 0.3} ${-w} ${l * 0.75} 0 ${l}C${w * 0.8} ${l * 0.75} ${w} ${l * 0.3} 0 0z`],
+          [c[1], `M0 0C${-w} ${l * 0.3} ${-w} ${l * 0.75} 0 ${l}z`],
+          ["#120a18", `M0 0V${l * 0.9}`, 2],
+        ]);
+        G.restore();
+      };
+      const burnt = [["#1c1222", "#33202f"], ["#2c1c30", "#55303c"], ["#5c4658", "#96707a"], ["#b8a6b6", "#efdcd8"]];
+      for (const d of [-1, 1]) {
+        G.save();
+        G.scale(d, 1);
+        // long feathers first, then the two shorter rows that cover them
+        for (const [n, l0, l1, w, at, tone] of [[8, 330, 210, 21, 0, 0], [7, 210, 140, 20, 8, 1], [6, 120, 80, 17, 14, 2]])
+          for (let i = 0; i < n; i++) {
+            const t = i / (n - 1);
+            if (d > 0 && tone === 0 && (i === 2 || i === 5)) continue; // feathers he has lost
+            feather(150 - t * 126, -452 + t * 62 + at, -0.42 + t * 0.4, l0 + (l1 - l0) * t, w, burnt[Math.min(3, tone + (t > 0.55 ? 1 : 0))]);
+          }
+        shape([["#8a7080", "M14-396C40-440 92-486 152-480 176-476 172-446 148-442 98-440 56-404 24-366z"], ["#f3dfd6", "M14-396C40-440 92-486 152-480 100-474 54-430 24-384z"]]);
+        G.restore();
+      }
+      shape([
+        ["#1b1022", "M-46-392C-60-280-78-130-104 0-70-10-52 8-26-4-8 10 14-6 34 4 58-10 78 8 104-2 78-130 60-280 46-392z"],
+        ["#3a2036", "M-46-392C-60-280-78-130-104 0-88-6-76-4-62 0-46-130-34-260-26-392z"],
+        ["#ff9a5a", "M-46-392C-60-280-78-130-104 0", 4],
+        ["#0f0814", "M-10-360Q-20-180-24-10M20-360Q34-180 50-6", 3],
+        ["#b9aac6", "M-40-452C-44-520 44-520 42-452 48-400 56-352 44-300 34-318 26-300 16-282 6-304-6-290-14-276-24-300-32-292-42-304-56-352-46-400-40-452z"],
+        ["#f4ecf6", "M-40-452C-44-506 0-514 8-502-16-480-16-400-24-300-32-292-42-304-56-352-46-400-40-452z"],
+        ["#7d6d92", "M12-480Q26-400 20-300M-4-470Q-2-380-2-300", 3],
+        ["#5a3208", "M-50-540C-40-560 46-560 54-534 50-518 20-512 4-512M-20-516C-36-518-50-526-50-534", 11],
+        ["#ffcf5a", "M-50-540C-40-560 46-560 54-534 50-518 20-512 4-512M-20-516C-36-518-50-526-50-534", 6],
+      ]);
+      G.restore();
+    }
+    return out;
+  }
   BG.add("story", (K) => {
     const { X, R, PI2, glow, star4 } = K;
-    const get = painted(K, paintKingdom);
+    const get = painted(paintKingdom);
     let smoke, cloudS;
     const makeCloud = () => {
       const c = canvas(520, 230),
@@ -1664,10 +1067,10 @@
   function paintForest(W, H) {
     const q = Math.min(window.devicePixelRatio || 1, 1.25),
       out = canvas(W * q, H * q),
-      G = out.getContext("2d"),
       rnd = seeded(21),
       rr = (a, b) => a + rnd() * (b - a),
       S = Math.min(W, H);
+    let G = out.getContext("2d");
     G.scale(q, q);
     let g = G.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#0d3440");
@@ -1779,6 +1182,33 @@
     G.lineTo(mx + W * 0.12, H);
     G.bezierCurveTo(mx - W * 0.03, H * 0.88, mx + W * 0.13, H * 0.82, mx + W * 0.012, H * 0.745);
     G.fill();
+    // names and hearts carved into the bark, one for everyone who has loved here
+    for (const [u, v] of [[0.187, 0.6], [0.292, 0.56], [0.713, 0.55], [0.8, 0.61]]) {
+      const x = u * W,
+        y = v * H,
+        s = Math.max(W, H) * 0.0095;
+      G.strokeStyle = "rgba(255,190,214,.75)";
+      G.lineWidth = Math.max(1.2, s * 0.16);
+      G.lineCap = "round";
+      G.beginPath();
+      G.moveTo(x, y + s);
+      G.bezierCurveTo(x - s * 1.5, y, x - s * 0.8, y - s, x, y - s * 0.3);
+      G.bezierCurveTo(x + s * 0.8, y - s, x + s * 1.5, y, x, y + s);
+      G.moveTo(x - s * 0.7, y + s * 1.7);
+      G.lineTo(x + s * 0.5, y + s * 1.6);
+      G.moveTo(x - s * 0.4, y + s * 2.3);
+      G.lineTo(x + s * 0.7, y + s * 2.25);
+      G.stroke();
+    }
+    // the forest floor is dark; ferns, glowing mushrooms and flowers come later, in the near layer
+    const shadeFloor = () => {
+      G.globalAlpha = 1;
+      g = G.createLinearGradient(0, H * 0.84, 0, H);
+      g.addColorStop(0, "rgba(6,28,28,0)");
+      g.addColorStop(1, "rgba(5,22,22,.62)");
+      G.fillStyle = g;
+      G.fillRect(0, H * 0.84, W, H * 0.16);
+    };
     // leaves and blossoms all around the heart, from the pale far ones to the dark near ones
     const leaf = (x, y, r, a) => {
       G.beginPath();
@@ -1804,7 +1234,14 @@
       [1.52, ["#0f3a38", "#174a44", "#3e2f4c"], 0.02],
     ];
     const dens = Math.round(Math.min(5200, (W * H) / 260));
-    for (const [min, cols, sz] of rows)
+    const near = canvas(W * q, H * q);
+    for (const [k, [min, cols, sz]] of rows.entries()) {
+      // the nearest leaves, the flowers on the ground and the lanterns are the near layer
+      if (k === 2) {
+        shadeFloor();
+        G = near.getContext("2d");
+        G.scale(q, q);
+      }
       for (let i = 0; i < dens; i++) {
         const x = rr(-0.02, 1.02) * W,
           y = rr(-0.02, 0.9) * H,
@@ -1815,13 +1252,40 @@
         G.globalAlpha = rr(0.75, 1);
         leaf(x, y, Math.max(W, H) * sz * rr(0.5, 1), rr(0, 6.3));
       }
-    G.globalAlpha = 1;
-    // the forest floor: ferns, glowing mushrooms and flowers
-    g = G.createLinearGradient(0, H * 0.84, 0, H);
-    g.addColorStop(0, "rgba(6,28,28,0)");
-    g.addColorStop(1, "rgba(5,22,22,.62)");
-    G.fillStyle = g;
-    G.fillRect(0, H * 0.84, W, H * 0.16);
+      G.globalAlpha = 1;
+    }
+    // lanterns between the leaves; they burn brighter when a heart finds its way back
+    const lamps = [];
+    for (const [u, v, s] of W > H
+      ? [[0.155, 0.3, 0.03], [0.225, 0.2, 0.022], [0.795, 0.22, 0.024], [0.865, 0.36, 0.031]]
+      : [[0.17, 0.2, 0.028], [0.84, 0.25, 0.03]]) {
+      const x = u * W,
+        y = v * H,
+        r = s * S;
+      G.strokeStyle = "#2a1c30";
+      G.lineWidth = Math.max(1.2, r * 0.08);
+      G.beginPath();
+      G.moveTo(x, y - H * 0.14);
+      G.lineTo(x, y);
+      G.stroke();
+      halo(x, y + r, r * 4, "255,196,120", 0.5);
+      G.fillStyle = "#6b3a3e";
+      G.beginPath();
+      G.moveTo(x - r * 0.75, y);
+      G.lineTo(x, y - r * 0.6);
+      G.lineTo(x + r * 0.75, y);
+      G.fill();
+      g = G.createLinearGradient(0, y, 0, y + r * 1.8);
+      g.addColorStop(0, "#ffb45c");
+      g.addColorStop(0.5, "#fff2c0");
+      g.addColorStop(1, "#ff9a6c");
+      G.fillStyle = g;
+      G.fillRect(x - r * 0.55, y, r * 1.1, r * 1.8);
+      G.fillStyle = "#6b3a3e";
+      for (const d of [-0.6, -0.05, 0.5]) G.fillRect(x + d * r, y, r * 0.1, r * 1.8);
+      G.fillRect(x - r * 0.7, y + r * 1.75, r * 1.4, r * 0.24);
+      lamps.push({ x, y: y + r, r: r * 5, c: "255,190,110" });
+    }
     for (let i = 0; i < W / 9; i++) {
       const x = rr(0, W),
         y = H * rr(0.93, 1.03),
@@ -1834,7 +1298,6 @@
       G.quadraticCurveTo(x, y - h * 0.7, x + rr(-1, 1) * h * 0.7, y - h);
       G.stroke();
     }
-    const lamps = [];
     for (let i = 0; i < 16; i++) {
       const side = i % 2 ? 1 : -1,
         x = mx + side * W * rr(0.13, 0.49),
@@ -1854,13 +1317,13 @@
         G.arc(x + d * s, y - s * (1.25 + 0.2 * (1 - Math.abs(d))), s * 0.12, 0, 6.3);
         G.fill();
       }
-      lamps.push({ x, y: y - s, r: s * 6, c: pink ? "#ff9cc6" : "#8cf5d2", o: rnd() * 6.3 });
+      lamps.push({ x, y: y - s, r: s * 6, c: pink ? "255,156,198" : "140,245,210" });
     }
-    return { W, H, pic: out, lamps, moon: { x: mx, y: my } };
+    return { W, H, pic: out, front: near, lamps, moon: { x: mx, y: my } };
   }
   BG.add("forest", (K) => {
     const { X, R, PI2, glow, heart } = K;
-    const get = painted(K, paintForest);
+    const get = painted(paintForest);
     let fly, mist;
     const petal = (fresh) => ({
       x: R(0, K.W),
@@ -1930,7 +1393,6 @@
           0.08 + 0.05 * Math.sin(T * 0.9) + s.pulse * 0.5,
         );
         s.pulse = Math.max(0, s.pulse - dt * 0.7);
-        for (const l of M.lamps) glow(l.x * fx, l.y * fy, l.r, l.c, 0.1 + 0.08 * Math.sin(T * 1.2 + l.o));
         // mist over the ground
         for (let i = 0; i < 5; i++) {
           const w = W * 0.55;

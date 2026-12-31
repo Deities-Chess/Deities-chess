@@ -720,7 +720,7 @@
 }
 
 /* ---------- the map ---------- */
-body[data-page="campaign"] #bgfx {
+body[data-page="campaign"] :is(#bgfx, #bgfront) {
   display: none;
 }
 body[data-page="campaign"] {
