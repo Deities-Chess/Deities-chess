@@ -160,6 +160,51 @@
   }
 }
 
+/* ---------- Christmas morning, after the last chapter (js/menu-christmas.js) ---------- */
+/* a bright picture that reaches further to the left: the shade ends right behind the words */
+@media (min-width: 1000px), (min-width: 761px) and (orientation: landscape) {
+  .mscene:has([data-light="christmas"])::after {
+    background:
+      linear-gradient(90deg, #0e1430f0 0, #0e1430d9 24%, #0e143080 40%, transparent 53%),
+      linear-gradient(180deg, #0e143099, transparent 16% 86%, #0e143066);
+  }
+}
+.msst .xm-snow {
+  height: 200%;
+  inset: -100% 0 auto;
+  animation: xmSnow 15s linear infinite;
+}
+.msst .xm-snow.far {
+  animation-duration: 28s;
+}
+@keyframes xmSnow {
+  to {
+    transform: translateY(50%);
+  }
+}
+.xm-fly {
+  animation: xmFly 44s -14s linear infinite;
+}
+@keyframes xmFly {
+  from {
+    transform: translate(110%, 70%) rotate(3deg);
+  }
+  50% {
+    transform: translate(-45%, 22%) rotate(0deg);
+  }
+  to {
+    transform: translate(-200%, 76%) rotate(-3deg);
+  }
+}
+.xm-lamp {
+  animation: xmLamp 1.8s calc(var(--i) * -1.8s) ease-in-out infinite alternate;
+}
+@keyframes xmLamp {
+  from {
+    opacity: 0.1;
+  }
+}
+
 /* ---------- the words in front ---------- */
 .lp.storyp .lpin {
   position: relative;
