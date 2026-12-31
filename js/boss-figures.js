@@ -100,12 +100,13 @@ Object.assign(BOSS_FIG, {
 const bFireAt = (x, y, s) => caBit(x - 90 * s, y - 130 * s, 180 * s, 180 * s, caE(x, y - 40 * s, 88 * s, 88 * s, "url(#k-glow)"), "ar-glow") + caBit(x - 40 * s, y - 100 * s, 80 * s, 104 * s, caFire(x, y, s).replace(/<ellipse[^>]*>/, ""), "ar-flame", `animation-delay:${-(x % 7) * 0.13}s`);
 const bDrift = (n, cls, f) => { const r = caRnd(41); return [...Array(n)].map((_, i) => { const x = r(30, 1170), y = r(80, 640), s = r(0.7, 1.4); return caBit(x - 12 * s, y - 12 * s, 24 * s, 24 * s, f(x, y, s, i), cls, `--i:${i}`); }).join(""); };
 const bPetal = (x, y, s, i) => caP(`M${n1(x - 9 * s)} ${n1(y)}q${n1(9 * s)}-${n1(9 * s)} ${n1(18 * s)} 0-${n1(9 * s)} ${n1(8 * s)}-${n1(18 * s)} 0z`, i % 3 ? "#ffd1e6" : "#ff8fbe", "#b04a7c", 1);
-Object.assign(BOSS_ARENA, { escort: () => caPlaca(), martyr: () => caTemple(), cupid: () => caForest(), mask: () => caMaskHall(), mirror: () => caTemple({ mirror: 1 }), reficul: () => caUnder({ throne: 1 }) });
+Object.assign(BOSS_ARENA, { escort: () => caPlaca(), martyr: () => caTemple(), cupid: () => caForest(), mask: () => caMaskHall(), mirror: () => caTemple({ mirror: 1 }), reficul: () => caUnder({ throne: 1 }), heaven: () => caHeaven() });
 Object.assign(BOSS_ALIVE, {
   escort: () => bFireAt(424, 172, 1) + bFireAt(912, 236, 1.1) + bFireAt(196, 268, 0.8) + bPuffs(424, 90, 5, "ar-smoke", 50) + bPuffs(912, 150, 5, "ar-smoke", 56),
   martyr: () => caBit(300, 180, 600, 380, caE(600, 370, 290, 180, "url(#k-glow)", 0.8), "ar-glow") + bDrift(16, "ar-snow", (x, y, s) => caE(x, y, 5 * s, 5 * s, "#fff")),
   cupid: () => [[256, 320], [470, 322], [740, 322], [900, 312]].map(([x, y], i) => caBit(x - 70, y - 70, 140, 140, caE(x, y, 66, 66, "url(#k-glow)"), "ar-glow", `animation-delay:${-i * 0.6}s`)).join("") + bDrift(18, "ar-petal", bPetal),
   mask: () => bTorch(300, 370) + bTorch(900, 370) + [["sad", 60, 330, 1.5, 0], ["evil", 1120, 340, 1.6, 1], ["smile", 1010, 260, 1.1, 2], ["love", 180, 250, 1, 3]].map(([k, x, y, s, i]) => caBit(x - 60 * s, y - 60 * s, 120 * s, 120 * s, CA_MASK[k](s).replace("translate(0 0)", `translate(${x} ${y})`), "ar-mask", `--i:${i}`)).join(""),
+  heaven: () => caBit(300, 0, 600, 520, caE(600, 260, 290, 250, "url(#k-sun)", 0.7), "ar-glow") + bDrift(14, "ar-snow", (x, y, s) => caE(x, y, 4 * s, 4 * s, "#fff6d6")),
   mirror: () => caBit(380, 80, 440, 440, caE(600, 300, 215, 215, "url(#k-violet)"), "ar-glow") + bDrift(12, "ar-snow", (x, y, s) => caE(x, y, 4 * s, 4 * s, "#d9c2ff")) + [0, 1].map((i) => caBit(-100 + i * 500, 500, 800, 180, caE(300 + i * 500, 590, 400, 86, "url(#k-puff)", 0.5), "ar-mist", `--i:${i}`)).join(""),
   reficul: () => [[160, 500, 1], [1040, 500, 1], [230, 560, 0.9], [972, 560, 0.9], [60, 610, 1.4], [1150, 610, 1.4]].map(([x, y, s]) => bFireAt(x, y, s)).join("") + bDrift(18, "ar-ember", (x, y, s) => caE(x, y, 4 * s, 4 * s, "#ff8a4a")),
 });

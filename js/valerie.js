@@ -407,6 +407,24 @@ const CSL = {
     loss: ["You gave up what you loved and went on. The flame is yours."],
     draw: ["Two candles, burnt down evenly."],
   },
+  // the bonus story: long ago, against his friend Reficul
+  martyr9: {
+    start: ["Turn back, my friend. The stars need you.", "I do not want to win this. I want you to stop.", "You taught me this game. Do you remember?"],
+    take: ["Your {p}. It believed in you.", "Every {p} you spend was somebody's light.", "Rest now, little {p}."],
+    takeBig: ["Your {p}. Is the throne worth that much?", "A {p}, for a chair nobody wants."],
+    check: ["Check. There is still time to come down.", "Your king is uneasy. Listen to him."],
+    power: { martyr: "He knew what it would cost, and he went." },
+    lose: ["My {p}. You did not even look at it.", "Take the {p}. You are used to taking now."],
+    loseSmall: ["A {p}. A small flame, but a flame.", "It forgives you."],
+    gotCheck: ["You shine so brightly. It hurts to look at you.", "Check. You were always the better player."],
+    theirPower: ["That power was lent to you, not given.", "You wear them all like jewels."],
+    sac: "You let it go so easily. That worries me most.",
+    took: ["Whoever strikes me falls with me. I told you.", "That is my law, old friend. It holds for angels, too."],
+    quiet: ["The gods are still asleep. We could simply go home.", "Look into the mirror again. Who is that?", "Your halo is flickering."],
+    win: ["It is over. Come, the stars are waiting."],
+    loss: ["You have won. I am so sorry."],
+    draw: ["Then let it stay empty, for both of us."],
+  },
   cupid: {
     start: ["Ready? This will tickle.", "I never miss. I only sometimes regret.", "Let us see what is under those thorns!"],
     take: ["Your {p}! Heartbreaking.", "It was not meant to be, little {p}.", "Oh dear, your {p}."],
@@ -487,7 +505,7 @@ function udLine(f) {
     mine = f.c === me,
     pn = (t) => VPN[t] || "piece";
   const big = (f.victims || []).reduce((a, v) => (VVAL[v.t] > VVAL[a] ? v.t : a), "p");
-  const L = { jester: JSL, assassin: ASL, smith: HSL, ...CSL }[S.bot.who] || UDL;
+  const L = CSL[S.camp && campB().say] || { jester: JSL, assassin: ASL, smith: HSL, ...CSL }[S.bot.who] || UDL;
   const r = (a) => a[Math.floor(Math.random() * a.length)].replace("{p}", pn(big));
   if (f.k === "start" || f.k === "chaos") return r(L.start);
   if (f.over || f.k === "end") {

@@ -125,6 +125,7 @@ body.bossfight #panel .pcol.cur {
   background: radial-gradient(ellipse 70% 80% at 40% 40%, #0b08104d, #0b0810bf 70%, #0b0810eb);
 }
 body.bossfight #bgfx,
+body.bossfight #bgfront,
 body.bossfight footer,
 body.bossfight .bname,
 body.bossfight #flip {

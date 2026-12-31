@@ -224,7 +224,7 @@ Object.assign(CA_SCENES, {
   peace() {
     return (
       CA_SCENES.treaty().replace(/<svg class="bit a-breathe"[\s\S]*?<\/svg>/, "").replace(caVig(), "") + caLayer(caGarland(-10, 80, 300, 118, 90, 12, 1) + caGarland(300, 118, 600, 96, 84, 12, 2) + caGarland(600, 96, 900, 118, 84, 12, 3) + caGarland(900, 118, 1210, 80, 90, 12, 4)) +
-      caMan(330, 656, 1.1, caValH({ mood: "joy" }), "a-laugh") + caMan(1098, 656, 1.06, caEscort(), "a-breathe") + caPetals(12, 4) + caVig()
+      caMan(330, 656, 1.1, caValH({ mood: "joy" }), "a-laugh") + caMan(1098, 656, 1.06, caEscort(), "a-breathe") + caVig()
     );
   },
   lastbell() {

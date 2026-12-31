@@ -6,7 +6,7 @@
 
 const CAMP_W = 3200,
   CAMP_H = 2000;
-// the eight stops of the road, in order. A place can be visited twice.
+// the eight stops of the road, in order, and the bonus story. A place can be visited twice.
 const CAMP_STOPS = [
   { x: 524, y: 1392, n: "Hadevlnyia", t: "The Fallen Crown", d: "The kingdom of King and Princess, worn thin by war." },
   { x: 1120, y: 1600, n: "The Fields", d: "Scorched farmland between two kingdoms." },
@@ -16,6 +16,8 @@ const CAMP_STOPS = [
   { x: 790, y: 850, n: "Hadevlnyia", d: "Home again, where the Jester is waiting." },
   { x: 2460, y: 712, n: "Mount Olympus", d: "Back to the summit." },
   { x: 2790, y: 1444, n: "The Underworld", d: "The realm of Reficul." },
+  // the bonus story; it is not on the map until chapter eight is finished
+  { x: 2890, y: 560, n: "Reficul's Side", d: "How the brightest angel fell." },
 ];
 const CAMP_ROADS = [
   "M524 1392C660 1520 900 1400 1120 1600",

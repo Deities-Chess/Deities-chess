@@ -53,8 +53,8 @@ function earned() {
     const w = winner(g.result),
       won = !!(w && g.me && w === g.me && g.mode !== "local");
     if (won) got.add("victor");
-    if (won && g.mode === "bot" && g.who !== "jester" && g.elo >= 1500) got.add("deicide");
-    if (won && g.mode === "bot" && g.who !== "jester" && g.elo >= 2500) got.add("godslayer");
+    if (won && g.mode === "bot" && isReficul(g.who) && g.elo >= 1500) got.add("deicide");
+    if (won && g.mode === "bot" && isReficul(g.who) && g.elo >= 2500) got.add("godslayer");
     if (won && g.mode === "bot" && g.who === "jester" && g.elo >= 1500) got.add("jbane");
     if (won && g.modes && g.modes.trap) got.add("trickster");
     if (won && g.chaos) got.add("chaos");

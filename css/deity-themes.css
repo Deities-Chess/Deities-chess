@@ -12,6 +12,59 @@
 :root[data-fx] #bgfx {
   display: block;
 }
+/* the near layer of a landscape (js/themes.js): it follows the mouse */
+#bgfront {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  contain: layout style;
+}
+#bgfx.deep,
+#bgfront:not(:empty) {
+  will-change: transform;
+}
+#bgfront canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: nearin 0.7s ease-out;
+}
+#bgfront i {
+  position: absolute;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--c), 0.5), rgba(var(--c), 0.18) 45%, rgba(var(--c), 0));
+  animation: lampglow 3.1s ease-in-out infinite alternate;
+}
+@keyframes nearin {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lampglow {
+  0% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  60% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bgfront * {
+    animation: none !important;
+  }
+}
 :root[data-fx] body {
   background: var(--bg);
 }
@@ -716,12 +769,12 @@
     0 0 60px -10px #ff6a2a99,
     var(--sh-lg);
 }
-/* ---------- the painted themes: words that stand on the picture itself stay readable ---------- */
-:root:is([data-skin="story"], [data-skin="forest"]) .hero {
+/* ---------- the landscapes: words that stand on the picture itself stay readable ---------- */
+:root[data-land] .hero {
   position: relative;
   isolation: isolate;
 }
-:root:is([data-skin="story"], [data-skin="forest"]) .hero::before {
+:root[data-land] .hero::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -730,13 +783,16 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 86%, transparent) 35%, transparent);
   pointer-events: none;
 }
-:root:is([data-skin="story"], [data-skin="forest"])
-  :is(.hdesc, .lhead, .lhead .note, .rail .rn, .bwrap .rk, .bwrap .fl, footer) {
+:root[data-land]
+  :is(.hdesc, .mmh, .dhd h2, .dhd .eyebrow, .dsub, .gmodes > .note, .lhead, .lhead .note, .rail .rn, .bwrap .rk, .bwrap .fl, footer) {
   color: var(--ink);
   text-shadow:
     0 1px 2px var(--bg),
     0 0 12px var(--bg),
     0 0 26px var(--bg);
+}
+:root[data-land] :is(footer, .dhd) {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 30%, transparent);
 }
 :root[data-skin="forest"] .htitle {
   background: linear-gradient(180deg, #fffbe9, #ffd1e2 55%, #f08bb8);

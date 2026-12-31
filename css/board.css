@@ -84,6 +84,37 @@
 .sq.drag-from > .pc {
   visibility: hidden;
 }
+/* while the stage of js/fx-stage.js shows what stands here */
+.sq.fxhide > * {
+  visibility: hidden;
+}
+/* a scene without a board (the draft): the page behind it goes dark */
+#fx.alone {
+  z-index: 80;
+}
+.fxdim {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: #07030cd9;
+  animation: fxdim 0.25s both;
+}
+.fxdim.out {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.3s;
+}
+@keyframes fxdim {
+  from {
+    opacity: 0;
+  }
+}
+.fxcv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
 .sq.dragover {
   box-shadow:
     inset 0 0 0 4px var(--gold),

@@ -259,7 +259,7 @@ function caTemple(o = {}) {
     }
     for (let k = 5; k >= 0; k--) {
       const w = 214 - k * 30, y = 486 - k * 30 - 29, n = Math.floor(w / 13);
-      for (let i = 0; i < n; i++) { const x = 600 - w + 12 + ((w * 2 - 24) * i) / (n - 1), odd = k === 2 && i === n - 3; h += odd ? caCandle(x, y - 34, 0.62, { flip: true, blue: true }) : caCandle(x, y + r(-1, 2), r(0.5, 0.74)); }
+      for (let i = 0; i < n; i++) { const x = 600 - w + 12 + ((w * 2 - 24) * i) / (n - 1), odd = !o.noflip && k === 2 && i === n - 3; h += odd ? caCandle(x, y - 34, 0.62, { flip: true, blue: true }) : caCandle(x, y + r(-1, 2), r(0.5, 0.74)); }
     }
   } else {
     h += caE(600, 330, 300, 260, o.mirror === 2 ? "url(#k-hell)" : "url(#k-violet)", 0.7) + `<rect x="430" y="462" width="340" height="28" fill="url(#k-marble)" stroke="${ln}" stroke-width="4"/><rect x="462" y="438" width="276" height="26" fill="url(#k-marble)" stroke="${ln}" stroke-width="4"/>`;
@@ -303,15 +303,15 @@ function caForest() {
   h += caGrass(r, 90, 0, 1200, () => 674, "#4a1f48", 30);
   return h;
 }
-// the underworld: Hadevlnyia upside down, drowned in black water. throne: the hall of Reficul in the middle
+// the underworld: Hadevlnyia upside down, drowned in black water. bare: before Reficul took it, or after it fell. throne: the hall of Reficul in the middle
 function caUnder(o = {}) {
   const r = caRnd(91),
     ln = "#08040a";
   let h = `<rect width="1200" height="675" fill="url(#k-deep)"/>` + caBrush(r, 100, -60, 0, 1150, 460, ["#5a1a34", "#05030a", "#8a2a2a", "#2a1440"], 0.16, 340) + caE(600, 470, 620, 280, "url(#k-hell)", 0.55);
   // the roof of the world, from which the drowned kingdom hangs
   h += caP("M-20-10H1220V86L1160 120 1120 84 1040 150 980 92 900 120 850 86H350L300 118 230 90 170 156 110 86 60 128-20 90z", "url(#k-rockU)", ln, 5);
-  h += `<g transform="translate(600 40) scale(${o.throne ? 0.86 : 1.02} ${o.throne ? -0.6 : -0.92})">${caCastle(true)}</g>`;
-  for (const [x, s] of [[190, 0.9], [270, 0.7], [930, 0.8], [1030, 1]]) h += `<g transform="translate(${x} 96) scale(${s} ${-s})">${caRuin(r, 0, 0, 1)}</g>`;
+  if (!o.bare) h += `<g transform="translate(600 40) scale(${o.throne ? 0.86 : 1.02} ${o.throne ? -0.6 : -0.92})">${caCastle(true)}</g>`;
+  if (!o.bare) for (const [x, s] of [[190, 0.9], [270, 0.7], [930, 0.8], [1030, 1]]) h += `<g transform="translate(${x} 96) scale(${s} ${-s})">${caRuin(r, 0, 0, 1)}</g>`;
   for (const [x, q, w] of [[60, 180, 26], [360, 110, 16], [840, 120, 16], [1140, 200, 28], [120, 90, 14], [1090, 100, 14]]) h += caP(`M${x - w} 76L${x} ${76 + q} ${x + w} 76z`, "url(#k-rockU)", ln, 4);
   // chains
   for (const [x, q] of [[320, 300], [880, 300], [40, 360], [1166, 360]]) h += caP(`M${x} 60V${q}`, "none", ln, 10) + caP(`M${x} 60V${q}`, "none", "#6d6476", 4.6, 'stroke-dasharray="13 7"');

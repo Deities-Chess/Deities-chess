@@ -3,6 +3,7 @@
 //   play.html?new=local   a new game on this device (&mode=trap for Jester's Trap, &mode=ghost for Ghost Escort)
 //   play.html?new=bot     a new game against Reficul, with the settings from ultimate-deity.html
 //   play.html?battle=1    a battle of the campaign, by chapter (js/campaign.js)
+//   play.html?rush=1      the Boss Rush: the battle in progress or the next one (js/boss-rush.js)
 //   play.html?lesson=tut&i=2, ?lesson=puz&i=4, ?lesson=gen   a lesson, puzzle or random puzzle
 function pageBoot() {
   const q = new URLSearchParams(location.search),
@@ -30,6 +31,9 @@ function pageBoot() {
   } else if (q.get("battle")) {
     clean();
     startBattle(+q.get("battle"));
+  } else if (q.get("rush")) {
+    clean();
+    rushPlay();
   } else if (q.get("lesson") === "gen") {
     let L = null;
     try {

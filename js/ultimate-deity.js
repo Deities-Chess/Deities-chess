@@ -676,16 +676,25 @@ function maybeBot() {
       }
     }, ms);
   };
+  // in the draft he waits for the scene of the last choice, and lets the cards be dealt again
+  const quiet = async () => {
+    if (typeof FXS !== "undefined" && FXS.busy()) {
+      await FXS.free();
+      await new Promise((ok) => setTimeout(ok, 700));
+    }
+    return gen === botGen;
+  };
   if (S.phase === "draft" && ORDER[S.step] === c)
-    return go(700, () => {
-      const ok = KEYS.filter((d) => eligible(c, d));
+    return go(700, async () => {
+      if (!(await quiet())) return;
       botAct = true;
       botBusy = false;
       draftPick(botDraft(c));
       botAct = false;
     });
   if (S.pending && S.pending.queue[0] === c)
-    return go(500, () => {
+    return go(500, async () => {
+      if (!(await quiet())) return;
       const ps = [];
       S.board.forEach((p, i) => {
         if (p && p.c === c && p.t === "p" && !p.conv) ps.push(i);
@@ -724,6 +733,11 @@ function maybeBot() {
       if (r0 === late) botStop(); // what the engine may still say no longer counts
       const r = r0 && r0 !== late ? r0 : botGlance(c);
       if (!r) return;
+      // the scene of an ability is played to its end before the answer comes
+      if (typeof FXS !== "undefined" && FXS.busy()) {
+        await FXS.free();
+        if (gen !== botGen || S.turn !== c || S.phase !== "play") return;
+      }
       botBusy = false;
       if (r.claim) doClaim(c, r.claim.d, r.claim.re);
       else play(r.m, r.pr);

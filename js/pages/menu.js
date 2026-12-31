@@ -80,15 +80,23 @@ function pageRender() {
   c.hidden = !resumable();
   if (!c.hidden)
     $("#m-cont-d").textContent =
-      `${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
-  $("#m-battle").hidden = !(resumable() && S.camp);
+      `${S.rush ? "Boss Rush, " : ""}${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
+  $("#m-battle").hidden = !(resumable() && S.camp && !S.rush);
+  const rush = rushGet();
+  $("#m-rush2").hidden = !rushOpen();
+  $("#m-rush-d").textContent = !rushOpen()
+    ? "Eight bosses in a row. Finish the story to open it"
+    : rush.run
+      ? `Your run waits: boss ${rush.run.at} of 8, ${rushFoe(rush.run.at)}`
+      : `Eight bosses in a row, each one stronger${rush.best ? ` · your record: ${rush.best} of 8` : ""}`;
   // the campaign button names the chapter that comes next, and shows how far the road has been walked
   const done = campGet().ch,
     b = BATTLES[done + 1],
     num = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-  $("#m-camp-k").textContent = b ? `The campaign · Chapter ${num[done]}` : "The campaign · All eight chapters";
-  $("#m-camp-t").textContent = b ? b.t : "The war is over";
-  $("#m-camp-go").textContent = !b ? "Read it again" : done ? "Continue the story" : "Begin the story";
+  const bonus = done >= 8 && b; // Reficul's side is open, the main story is told
+  $("#m-camp-k").textContent = b && !bonus ? `The campaign · Chapter ${num[done]}` : "The campaign · All eight chapters";
+  $("#m-camp-t").textContent = b && !bonus ? b.t : "So this is Christmas";
+  $("#m-camp-go").textContent = !b ? "Read it again" : bonus ? "Read Reficul's side" : done ? "Continue the story" : "Begin the story";
   $("#m-camp-r").innerHTML = num
     .map((x, i) => `<i class="${i < done ? "done" : i === done && b ? "next" : ""}"></i>`)
     .join("");

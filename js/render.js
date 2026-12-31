@@ -214,11 +214,13 @@ function panelHTML() {
     head = S.result;
     sub = net
       ? "Start a new game to play again."
-      : S.camp
-        ? campWon()
-          ? campB().fell + "."
-          : campB().lost
-        : "Start a new game or undo to explore.";
+      : S.rush
+        ? rushOver().sub
+        : S.camp
+          ? campWon()
+            ? campB().fell + "."
+            : campB().lost
+          : "Start a new game or undo to explore.";
   } else if (S.bot && S.turn === S.bot.c) {
     head = S.drawOffer ? `${BotName()} is considering your draw offer…` : `${BotName()} is thinking…`;
     sub =
@@ -279,11 +281,11 @@ function panelHTML() {
       ? '<button class="btn pri" id="review">Game review</button>'
       : "",
     S.phase === "over" && !net
-      ? `<button class="btn" id="again">${S.camp ? (campWon() ? "Continue the story" : `Face ${campB().her ? "her" : "him"} again`) : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
+      ? `<button class="btn" id="again">${S.rush ? rushOver().btn : S.camp ? (campWon() ? "Continue the story" : `Face ${campB().her ? "her" : "him"} again`) : S.bot ? "Rematch" : "Play again"}</button>${campCanEase() ? `<button class="btn" id="ease">Try again with a weaker boss (${campElo(S.camp) - 100} Elo)</button>` : ""}`
       : "",
     net || S.phase === "draft"
       ? ""
-      : (S.camp && S.phase === "play" && skipOn() ? '<button class="btn" id="skipb">Win this battle</button>' : "") + `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`,
+      : (S.camp && S.phase === "play" && skipOn() ? '<button class="btn" id="skipb">Win this battle</button>' : "") + (S.rush ? "" : `<button class="btn" id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button>`),
     live
       ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",
@@ -473,7 +475,7 @@ function render() {
     if (f.k === "end") BG.burst();
     requestAnimationFrame(() => playFx(f));
     if (S.camp && typeof bossReact === "function") setTimeout(() => bossReact(f), 250);
-    if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" || f.k === "chaos" ? 2600 : 650);
+    if (S.bot && !S.lesson) setTimeout(() => udTalk(f), f.k === "start" && f.d ? 5000 : f.k === "start" || f.k === "chaos" ? 2600 : f.k === "draft" ? 2500 : 650);
   }
   {
     const d = $("details.setup");
@@ -534,7 +536,7 @@ const SKINS = [
   {
     k: "porphyry",
     n: "The Throne Room",
-    t: "The king's court of oxblood, white marble and gold, alive with gilded light.",
+    t: "The great hall of Hadevlnyia, open to the kingdom, with the treaty still waiting on its table.",
     band: "#5c1622",
     on: "#f8ece4",
     lt: "#efe5d7",
@@ -549,7 +551,7 @@ const SKINS = [
   {
     k: "olympus",
     n: "Mount Olympus",
-    t: "The home of the gods: white marble, gilded clouds and lightning.",
+    t: "The temple of candles above the clouds. One of the candles burns upside down.",
     band: "#efe3c7",
     on: "#3a2c08",
     lt: "#fbf8f1",
@@ -564,7 +566,7 @@ const SKINS = [
   {
     k: "hades",
     n: "Banished Underworld",
-    t: "Where the banished wander: obsidian and ash, lit by the fires below.",
+    t: "Hadevlnyia hangs upside down above black water, and Reficul's throne stands empty.",
     band: "#2a0d0d",
     on: "#ffe0cc",
     lt: "#5e5558",
@@ -579,7 +581,7 @@ const SKINS = [
   {
     k: "celestial",
     n: "The Night of Hope",
-    t: "A clear night after the war, with starlight, moonlight and silver.",
+    t: "The first clear night after the war: Valerie and the black horse look down on every lit window.",
     band: "#121b4d",
     on: "#ffffff",
     lt: "#dfe5fb",
@@ -594,7 +596,7 @@ const SKINS = [
   {
     k: "jade",
     n: "The Path of Wars",
-    t: "Red lanterns, jade and gold along the road the armies took.",
+    t: "The road to burning Placadonis, with red lanterns and blossoms where the armies meet.",
     band: "#7d1515",
     on: "#f6d58a",
     lt: "#e6eedf",

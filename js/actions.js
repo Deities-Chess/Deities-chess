@@ -434,6 +434,20 @@ function dragMove(e) {
     sq = el && el.closest ? el.closest("#board .sq") : null;
   dragSetHover(sq);
 }
+// a piece that was carried by hand is set down where it was let go: its move does not start again from the old square
+function dropAt(to, e, d) {
+  if (typeof FXS === "undefined") return;
+  const sq = document.querySelector(`#board .sq[data-i="${to}"]`).getBoundingClientRect(),
+    c = FXS.xy(to);
+  FXS.dropped = {
+    to,
+    at: performance.now(),
+    v: {
+      x: c.x + (d.rect.left + d.rect.width / 2 + e.clientX - d.sx - sq.left - sq.width / 2) / sq.width,
+      y: c.y + (d.rect.top + d.rect.height / 2 + e.clientY - d.sy - sq.top - sq.height / 2) / sq.height,
+    },
+  };
+}
 function dragUp(e) {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.moved) dragMove(e);
@@ -461,6 +475,7 @@ function dragUp(e) {
   }, 0);
   if (ok) {
     const b = document.getElementById("board");
+    dropAt(h, e, d);
     dragEnd(true, true);
     clickSq(h);
     if (b && b !== document.getElementById("board")) b.onclick = null;
@@ -701,7 +716,7 @@ function doClaim(c, d, isRe) {
   }
 }
 function undo() {
-  if (net || !S.hist.length) return;
+  if (net || S.rush || !S.hist.length) return; // no move is taken back in a Boss Rush
   botStop();
   const h = S.hist;
   do {

@@ -4,7 +4,7 @@
 
 Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-**Version 2.0.0** · Made by Nathan Borkovec and Marvin Schunke
+**Version 2.0.1** · Made by Nathan Borkovec and Marvin Schunke
 
 ## Play
 
@@ -40,7 +40,7 @@ Full rules are in the game under **How to play**.
 
 Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an opponent called Reficul who comments on your moves, a royal leaderboard, a soundtrack (six menu songs and three calm songs for games that take turns, dark music for the story, and boss fight music for the campaign), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fourteen themes: seven story themes (one of them, The Pact, is unlocked by reading the campaign's prologue), six cinematic deity themes and a secret one, all with animated backgrounds. Achievements earn titles that players can carry on the leaderboard.
 
-The lobby has four tabs. Story is the way into the campaign, in front of a scene that changes as you finish chapters. Play has every other way to play, in front of your theme. Then come Learn & Puzzles and the leaderboard. The campaign is a map of Princess Valerie's road, with eight chapters: an animated storybook and a battle in each, from the Assassin to Reficul. In these battles the boss stands behind the board and answers what happens on it.
+The lobby has four tabs. Story is the way into the campaign, in front of a scene that changes as you finish chapters. Play has every other way to play, in front of your theme. Then come Learn & Puzzles and the leaderboard. The campaign is a map of Princess Valerie's road, with eight chapters: an animated storybook and a battle in each, from the Assassin to Reficul. Once it is finished, a ninth place appears on the map: a bonus story, Reficul's side. In these battles the boss stands behind the board and answers what happens on it.
 
 ## Files
 
@@ -58,15 +58,17 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `friends.html` | Friend list: requests, who is online, and invitations to a game |
 | `leaderboard.html` | Ratings of all players with a rated game |
 | `past-games.html` | Finished games on this device, with game review |
+| `boss-rush.html` | The Boss Rush: all eight bosses of the story in one run |
 | `how-to-play.html` | The deity powers and table rules |
 
 | Folder | What is in it |
 |---|---|
 | `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
-| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, Reficul, lessons and puzzles, drawing, themes (`themes.js` has the background engine and the deity themes, `classic-themes.js` the story themes). `valerie.js` is Princess Valerie and Reficul's comments, `music.js` plays the soundtrack from `assets/audio/` and picks the piece that fits the screen. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `menu-scene.js` draws the scene behind Story, `achievements.js` the achievements and titles. `friends.js` is the friend list and game invitations. `campaign.js` keeps the campaign's progress and its battles, `boss-stage.js` puts the boss behind the board; `campaign-art.js`, `campaign-scenes.js`, `campaign-scenes-2.js` and `campaign-map.js` draw its pictures, and the story text is in `pages/campaign.js`. `main.js` starts each page |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, Reficul, lessons and puzzles, drawing, themes (`themes.js` has the background engine, the near layer that follows the mouse and the moments of light over the deity themes, `classic-themes.js` The Pact and The Forest of Love, `story-landscapes.js` the other story landscapes, `deity-landscapes.js` the landscapes of the deity themes and Ascended). `animations.js` decides what is shown after a move, `fx-stage.js` is the canvas over the board that exists only while something is animated, and `fx-scenes.js` holds the scenes of the moves and abilities. `valerie.js` is Princess Valerie and Reficul's comments, `music.js` plays the soundtrack from `assets/audio/` and picks the piece that fits the screen. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `menu-scene.js` draws the scene behind Story, `achievements.js` the achievements and titles. `friends.js` is the friend list and game invitations. `campaign.js` keeps the campaign's progress and its battles, `boss-stage.js` puts the boss behind the board; `campaign-art.js`, `campaign-scenes.js`, `campaign-scenes-2.js` and `campaign-map.js` draw its pictures (`campaign-heaven.js` and `campaign-scenes-5.js` those of the bonus story), and the story text is in `campaign-story.js`. `main.js` starts each page |
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
 | `assets/audio/` | The soundtrack: `menu.mp3` ("The Pact"), `market.mp3`, `road.mp3` and `forest.mp3` for the menu, `underworld.mp3` and `whispers.mp3` for the menu and dark scenes, `boss.mp3`, `jester.mp3`, `mirror.mp3` and `reficul.mp3` for battles, `misty-morning.mp3`, `candle.mp3` and `stone.mp3` for other games |
+| `tools/fx-art/` | The scripts that draw the pictures in `assets/img/fx/` from the props of the story and the deity landscapes |
 | `tools/soundtrack/` | The notes of all songs but "Misty Morning", and the script that records them with sampled instruments |
 | `assets/img/` | Logo, browser icons and the Reficul emblem |
 | `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql`, `update-1.6.sql` and `update-friends.sql` to update one) |

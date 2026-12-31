@@ -1,12 +1,13 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "2.0.0";
+const APPV = "2.0.1";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
   camp: "campaign.html",
   play: "play.html",
+  rush: "boss-rush.html",
   online: "online.html",
   ai: "ultimate-deity.html",
   tut: "tutorial.html",
@@ -102,6 +103,7 @@ function startLocal() {
   goGame();
 }
 function again() {
+  if (S.rush) return rushAgain();
   if (S.camp) return campWon() ? go("camp", "?after=" + S.camp) : startBattle(S.camp);
   if (S.bot) {
     botCfg.elo = botElo(S.bot);
