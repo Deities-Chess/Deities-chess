@@ -449,6 +449,9 @@
     ["#ffd27a", "M-157-262a5 5 0 1 0 10 0a5 5 0 1 0-10 0z"],
   ];
 
+  // the landscapes of the deities (js/deity-landscapes.js) use the same paint box
+  Object.assign(BG.paint, { sheet, spark, smokeUp, show, crest, noise, hash });
+
   // ---------- The Throne Room: the great hall of Hadevlnyia, open to the kingdom ----------
   const isDark = () => {
     try {
