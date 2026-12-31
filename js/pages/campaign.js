@@ -510,7 +510,7 @@ function pageBoot() {
   // the map has its own look: the theme's moving background stays off here
   BG.set(null);
   BG.set = () => {};
-  document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA2_DEFS + CA3_DEFS);
+  document.body.insertAdjacentHTML("beforeend", CA_DEFS + CA2_DEFS + CA3_DEFS + CA5_DEFS);
   drawMap();
   mapNote(nextCh());
   VIEW.boot();
