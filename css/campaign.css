@@ -2705,3 +2705,107 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
   color: #f4e6c4;
   text-align: center;
 }
+
+/* ---------- the film after the last bell (js/campaign-film.js) ---------- */
+body.filming > header,
+body.filming .cmph,
+body.filming .cmpd,
+body.filming .cmpf,
+body.filming .mstop {
+  visibility: hidden;
+}
+body.filming .cmap {
+  background: #100818;
+}
+.filml,
+.filml svg,
+.fnight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fnight {
+  background: #0b1038c4;
+}
+.filml path {
+  fill: none;
+  stroke: #ffc53d;
+  stroke-opacity: 0.45;
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2; /* the gap is longer than the road, so no dot shows before it is lit */
+}
+.filml path + path {
+  stroke: #fff3c4;
+  stroke-opacity: 1;
+  stroke-width: 9;
+}
+.flamp,
+.fring {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.flamp {
+  width: 9%;
+  background: radial-gradient(closest-side, #fff6cf, #ffd25ab3 30%, #ffb42e00);
+}
+.fring {
+  width: 26%;
+  border: 5px solid #ffe08a;
+  box-sizing: border-box;
+}
+.film {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+}
+.fdark {
+  position: absolute;
+  inset: 0;
+  background: #05030a;
+}
+.fbar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9vh;
+  background: #05030a;
+}
+.fbar + .fbar {
+  inset: auto 0 0;
+}
+.fend {
+  position: absolute;
+  inset: auto 0 calc(9vh + 24px);
+  margin: 0;
+  text-align: center;
+  font: 700 clamp(44px, 8vw, 104px) / 1.1 Cinzel, Georgia, serif;
+  color: #ffe6a6;
+  text-shadow:
+    0 2px 0 #4d1420,
+    0 0 26px #1c0a16,
+    0 0 60px #1c0a16;
+}
+.film .btn {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(calc(4.5vh - 22px), env(safe-area-inset-bottom));
+  min-height: 44px;
+  background: #2a0a12;
+  border: 1px solid #e0a81c;
+  color: #ffdf9a;
+  font-family: Georgia, serif;
+}
+.film .btn.pri {
+  background: linear-gradient(180deg, #ffe08a, #e0a81c);
+  border-color: #7a5208;
+  color: #3a2814;
+}
+.film.bye {
+  opacity: 0;
+  transition: opacity 0.7s;
+}

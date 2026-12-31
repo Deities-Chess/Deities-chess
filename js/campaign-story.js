@@ -704,9 +704,10 @@ const CH8 = [
   {
     s: "lastbell",
     a: "The empty throne room at night, in moonlight. On the steps of the throne lies a small golden bell.",
-    t: "<p>Late that night, when the last guest has gone and the candles are out, the throne room lies empty in the moonlight.</p><p>Then, very softly, <b>a small bell rings</b>.</p><p class='fin'>The End</p>",
+    t: "<p>Late that night, when the last guest has gone and the candles are out, the throne room lies empty in the moonlight.</p><p>Then, very softly, <b>a small bell rings</b>.</p>",
     fx: [[3000, "jingle"], [6400, "jingle"]],
     end: true,
+    film: true, // js/campaign-film.js ends the story
   },
 ];
 // every chapter: its name, its place on the map (CAMP_STOPS) is the same as its place in this list

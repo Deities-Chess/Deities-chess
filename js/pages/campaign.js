@@ -306,7 +306,7 @@ const VIEW = (() => {
     show(nextCh(), true);
     stir();
   }
-  return { boot, fit, show, stop, stir };
+  return { boot, fit, show, stop, stir, box: () => ({ x, y, s, W, H }) };
 })();
 // the real full screen, without the browser's own bars
 function fullBoot() {
@@ -420,11 +420,11 @@ function showPage(i) {
   } else {
     r.innerHTML =
       (i < C.fight - 1 ? '<button class="btn" type="button" id="sbskip">Skip to the battle</button>' : "") +
-      `<button class="btn pri" type="button" id="sbnext">${P.end ? "Return to the map" : "Turn the page →"}</button>`;
+      `<button class="btn pri" type="button" id="sbnext">${P.end && !P.film ? "Return to the map" : "Turn the page →"}</button>`;
     if (i < C.fight - 1) $("#sbskip").onclick = () => showPage(C.fight);
     // a page with a choice can only be turned once she has chosen
     if (P.choose && !P.choose.some((d) => c.dei.includes(d))) $("#sbnext").disabled = true;
-    $("#sbnext").onclick = () => (P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
+    $("#sbnext").onclick = () => (P.film ? campFilm() : P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
   }
   $("#sbnext").focus({ preventScroll: true });
   if (P.end && c.ch <= stCh) campSet({ ch: stCh + 1 });
