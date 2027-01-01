@@ -174,6 +174,15 @@ const MODES = [
     "Once one of your rooks has fallen, your king may move to any empty square three times a game (not onto the far rank). For both players, on top of the deities.",
   ],
 ];
+// the ways to start a game between two players: [key, name, one line]. The menu (js/lobby.js) and the online page
+// (js/online.js) offer them; modeStart in js/actions.js sets a new game up
+const PLAY_MODES = [
+  ["classic", "Classic", "Draft two deities each, and earn a third"],
+  ["chaos", "Chaos mode", "No draft: both players get every deity"],
+  ["trap", "Jester's Trap", "No draft: only the Jester, who slips away when taken"],
+  ["ghost", "Ghost Escort", "Normal draft; after a rook falls, the king glides three times"],
+];
+const playMode = (k) => PLAY_MODES.find((x) => x[0] === k);
 // the pawns that still have to be chosen, one entry for each choice
 const pickQueue = (T) =>
   ["w", "b"].flatMap((c) => ["minstrel", "joker"].filter((d) => T.dei[c].includes(d) && T.pw[c][d].id == null).map(() => c));

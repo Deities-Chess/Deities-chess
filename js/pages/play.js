@@ -1,6 +1,6 @@
 // Deities Chess · The board (play.html): a game on one screen, against Reficul, or a lesson
 //   play.html             the game in progress (or a new one)
-//   play.html?new=local   a new game on this device (&mode=trap for Jester's Trap, &mode=ghost for Ghost Escort)
+//   play.html?new=local   a new game on this device (&mode=classic, chaos, trap or ghost)
 //   play.html?new=bot     a new game against Reficul, with the settings from ultimate-deity.html
 //   play.html?battle=1    a battle of the campaign, by chapter (js/campaign.js)
 //   play.html?rush=1      the Boss Rush: the battle in progress or the next one (js/boss-rush.js)
@@ -16,9 +16,7 @@ function pageBoot() {
   if (q.get("new") === "local") {
     clean();
     S = fresh();
-    // a game mode from the lobby: ?mode=trap (no draft, only the Jester) or ?mode=ghost (Ghost Escort with a draft)
-    if (q.get("mode") === "ghost") S.modes.ghost = true;
-    if (q.get("mode") === "trap") trapSetup(S);
+    if (playMode(q.get("mode"))) modeStart(S, q.get("mode")); // chosen in the lobby
     flip = false;
     lastFx = null;
     settle();
