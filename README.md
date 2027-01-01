@@ -38,7 +38,7 @@ Full rules are in the game under **How to play**.
 
 ## Features
 
-Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an opponent called Reficul who comments on your moves, a royal leaderboard, a soundtrack (six menu songs and three calm songs for games that take turns, dark music for the story, and boss fight music for the campaign), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fourteen themes: seven story themes (one of them, The Pact, is unlocked by reading the campaign's prologue), six cinematic deity themes and a secret one, all with animated backgrounds. Achievements earn titles that players can carry on the leaderboard.
+Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an opponent called Reficul who comments on your moves, a royal leaderboard, a soundtrack (six menu songs and three calm songs for games that take turns, dark music for the story, and boss fight music for the campaign), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fourteen themes: seven story themes (one of them, The Pact, is unlocked by reading the campaign's prologue), six cinematic deity themes and a secret one, all with animated backgrounds. 68 achievements (the six deities, the story, the Boss Rush, great games, the royal court) earn titles that players can carry on the leaderboard and the friend list; the Hall of Titles shows them as medals, with progress.
 
 The lobby has four tabs. Story is the way into the campaign, in front of a scene that changes as you finish chapters. Play has every other way to play, in front of your theme. Then come Learn & Puzzles and the leaderboard. The campaign is a map of Princess Valerie's road, with eight chapters: an animated storybook and a battle in each, from the Assassin to Reficul. Once it is finished, a ninth place appears on the map: a bonus story, Reficul's side. In these battles the boss stands behind the board and answers what happens on it.
 
@@ -56,6 +56,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `tutorial.html`, `puzzles.html` | Learn: lessons, puzzles and random puzzles |
 | `login.html`, `account.html` | Log in or create an account; your profile, username and favourite deity |
 | `friends.html` | Friend list: requests, who is online, and invitations to a game |
+| `achievements.html` | The Hall of Titles: every achievement, progress, and the title you carry |
 | `leaderboard.html` | Ratings of all players with a rated game |
 | `past-games.html` | Finished games on this device, with game review |
 | `boss-rush.html` | The Boss Rush: all eight bosses of the story in one run |

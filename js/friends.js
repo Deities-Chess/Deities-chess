@@ -230,7 +230,7 @@ function frRow(f) {
             `<button class="frx" type="button" data-fr="del" data-id="${hx(f.id)}" title="Remove friend" aria-label="Remove ${hx(f.username)} from your friends"${dis}>×</button>`;
   return `<li class="frow ${f.state === "friend" ? f.presence : ""}">
     <span class="frav">${lbFace(f)}${f.state === "friend" ? "<i></i>" : ""}</span>
-    <span class="frn"><b>${hx(f.username)}</b><small>${f.rating | 0}${title ? ` · ${hx(title)}` : ""}</small><small class="frst">${st}</small></span>
+    <span class="frn"><b>${hx(f.username)}</b><small>${f.rating | 0}</small>${title ? `<small class="frti">${medal(f.title)}${hx(title)}</small>` : ""}<small class="frst">${st}</small></span>
     <span class="frb">${btns}</span></li>`;
 }
 const lbFace = (p) => (p.fav && DEI[p.fav] ? figSvg(p.fav) : hx(p.username.slice(0, 1).toUpperCase()));

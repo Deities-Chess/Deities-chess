@@ -36,6 +36,7 @@ function gameRecord() {
     modes: S.modes && (S.modes.trap || S.modes.ghost) ? { ...S.modes } : null,
     chaos: !!S.chaos,
     undone: !!S.undone,
+    aided: !!S.aided,
     dei: S.dei,
     log: S.log
       .filter((l) => l.fen && l.mv)

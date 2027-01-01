@@ -16,6 +16,7 @@ const PAGES = {
   acct: "account.html",
   lb: "leaderboard.html",
   friends: "friends.html",
+  ach: "achievements.html",
   past: "past-games.html",
   rules: "how-to-play.html",
 };

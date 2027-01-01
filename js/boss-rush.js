@@ -196,6 +196,7 @@ function rushSkip() {
   botStop();
   rushSet({ run: { ...r, aided: true } });
   S.pending = null;
+  S.aided = true;
   S.phase = "over";
   S.result = "Checkmate. White wins.";
   render();
