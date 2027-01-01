@@ -212,7 +212,9 @@ function panelHTML() {
     sub = `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
   } else if (S.phase === "over") {
     head = S.result;
-    sub = net
+    sub = net && net.tg
+      ? ""
+      : net
       ? "Start a new game to play again."
       : S.rush
         ? rushOver().sub
@@ -231,7 +233,7 @@ function panelHTML() {
     head = `${BotName()} is considering your draw offer…`;
     sub = `${botElo(S.bot)} Elo`;
   } else {
-    head = viewer() ? (S.turn === viewer() ? "Your move" : "Opponent to move") : `${CN[S.turn]} to move`;
+    head = net && net.tg ? tgHead() : viewer() ? (S.turn === viewer() ? "Your move" : "Opponent to move") : `${CN[S.turn]} to move`;
     sub = inCheck() ? "Check!" : "";
   }
   const pl = (c) => {
@@ -289,7 +291,7 @@ function panelHTML() {
     live
       ? `${S.camp ? "" : `<button class="btn" id="draw" ${S.drawOffer || S.turn !== actor() ? "disabled" : ""}>Offer draw</button>`}<button class="btn dng" id="resign">Resign</button>`
       : "",
-    net ? '<button class="btn" id="new">New game</button>' : "",
+    net && net.tg ? tgActs() : net ? '<button class="btn" id="new">New game</button>' : "",
   ].join("");
   const fresh0 = S.phase === "draft" && S.step === 0 && !S.log.length;
   const ctx = fresh0 ? "f" : S.phase === "over" ? "o" : "g";
@@ -312,7 +314,7 @@ function panelHTML() {
   };
   if (S.lesson)
     return `<div class="status" role="status"><div class="st"><b>${S.lesson.state === "done" ? (S.lesson.kind === "tut" ? "Lesson complete" : "Puzzle solved") : head}</b><span>${S.lesson.state === "done" ? "" : sub}</span></div>${tools}</div>${lessonHTML(pcol)}`;
-  return `<div class="status" role="status"><div class="st"><b>${head}</b>${sub ? `<span>${sub}</span>` : ""}${ratedHTML()}</div>${tools}</div>${fresh0 ? setup : ""}${offer}
+  return `<div class="status" role="status"><div class="st"><b>${head}</b>${sub ? `<span>${sub}</span>` : ""}${ratedHTML()}${net && net.tg ? tgLineHTML() : ""}</div>${tools}</div>${fresh0 ? setup : ""}${offer}
   ${acts ? `<div class="btns acts">${acts}</div>` : ""}${warn}
   ${S.phase === "draft" ? "" : `<div class="pl dei2">${pcol("w")}${pcol("b")}</div>`}
   ${S.phase === "draft" && !S.log.length ? "" : `<div class="log"><h3 style="margin-bottom:6px">Moves</h3>${S.log.length ? `<ol>${S.log.map((l) => `<li><span class="note">${l.n}${l.c === "w" ? "." : "…"}</span> ${l.text}${l.fx ? ` <span class="fx">${l.fx}</span>` : ""}</li>`).join("")}</ol>` : '<div class="note">No moves yet</div>'}</div>`}
@@ -413,6 +415,7 @@ function render() {
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();
+  tgWire();
   on0("flip", () => {
     flip = !flip;
     render();

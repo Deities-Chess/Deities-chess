@@ -12,6 +12,7 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 
 - **Play on this device:** two players, one screen.
 - **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version. If a direct connection between your networks is not possible, the game switches to a relay automatically).
+- **Share a game:** send a friend a game (from the friend list or as a link) and play it by turns, without a clock, as many games at once as you like. Both players need an account.
 - **Challenge Reficul:** play the computer at 500 to 3500 Elo.
 - **Challenge the Jester:** a trickster computer opponent who always plays Jester's Trap.
 - **Tutorial and puzzles:** one lesson per deity, 10 puzzles that can only be solved with a deity power, and random puzzles for all six deities that get harder as you solve them (levels 1 to 12).
@@ -51,6 +52,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | `index.html` | The lobby: Story, Play, Learn & Puzzles and the leaderboard, side by side |
 | `play.html` | The board: a game on one screen, against Reficul, or a lesson or puzzle |
 | `online.html` | Play online: host or join, then the game |
+| `shared-game.html` | Shared games: the list and a new game, or with `?game=CODE` one game on the board |
 | `ultimate-deity.html` | Settings for a game against the computer |
 | `campaign.html` | The campaign: the map, and chapters one and two as a storybook |
 | `tutorial.html`, `puzzles.html` | Learn: lessons, puzzles and random puzzles |
@@ -65,14 +67,14 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 | Folder | What is in it |
 |---|---|
 | `css/` | Styles: colours and themes (`base.css`), board, draft, dialogs, layout, deity themes, animations, and links that look like buttons (`pages.css`) |
-| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, Reficul, lessons and puzzles, drawing, themes (`themes.js` has the background engine, the near layer that follows the mouse and the moments of light over the deity themes, `classic-themes.js` The Pact and The Forest of Love, `story-landscapes.js` the other story landscapes, `deity-landscapes.js` the landscapes of the deity themes and Ascended). `animations.js` decides what is shown after a move, `fx-stage.js` is the canvas over the board that exists only while something is animated, and `fx-scenes.js` holds the scenes of the moves and abilities. `valerie.js` is Princess Valerie and Reficul's comments, `music.js` plays the soundtrack from `assets/audio/` and picks the piece that fits the screen. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `menu-scene.js` draws the scene behind Story, `achievements.js` the achievements and titles. `friends.js` is the friend list and game invitations. `campaign.js` keeps the campaign's progress and its battles, `boss-stage.js` puts the boss behind the board; `campaign-art.js`, `campaign-scenes.js`, and `campaign-scenes-2.js` draw its pictures, `campaign-map.js` shows the map (the picture itself is made by `tools/map-art/`) and `campaign-travel.js` the journey to the next chapter (`campaign-heaven.js` and `campaign-scenes-5.js` those of the bonus story), and the story text is in `campaign-story.js`. `main.js` starts each page |
+| `js/` | The game, shared by every page: rules and engine, moves and clock, online play, accounts, Reficul, lessons and puzzles, drawing, themes (`themes.js` has the background engine, the near layer that follows the mouse and the moments of light over the deity themes, `classic-themes.js` The Pact and The Forest of Love, `story-landscapes.js` the other story landscapes, `deity-landscapes.js` the landscapes of the deity themes and Ascended). `animations.js` decides what is shown after a move, `fx-stage.js` is the canvas over the board that exists only while something is animated, and `fx-scenes.js` holds the scenes of the moves and abilities. `valerie.js` is Princess Valerie and Reficul's comments, `music.js` plays the soundtrack from `assets/audio/` and picks the piece that fits the screen. `lobby.js` is the sliding lobby, the leaderboard and the prologue, `menu-scene.js` draws the scene behind Story, `achievements.js` the achievements and titles. `friends.js` is the friend list and game invitations, `shared.js` the games that are sent to a friend and played by turns. `campaign.js` keeps the campaign's progress and its battles, `boss-stage.js` puts the boss behind the board; `campaign-art.js`, `campaign-scenes.js`, and `campaign-scenes-2.js` draw its pictures, `campaign-map.js` shows the map (the picture itself is made by `tools/map-art/`) and `campaign-travel.js` the journey to the next chapter (`campaign-heaven.js` and `campaign-scenes-5.js` those of the bonus story), and the story text is in `campaign-story.js`. `main.js` starts each page |
 | `js/pages/` | One small script for each page |
 | `js/vendor/` | PeerJS and Stockfish.js |
 | `assets/audio/` | The soundtrack: `menu.mp3` ("The Pact"), `market.mp3`, `road.mp3` and `forest.mp3` for the menu, `underworld.mp3` and `whispers.mp3` for the menu and dark scenes, `boss.mp3`, `jester.mp3`, `mirror.mp3` and `reficul.mp3` for battles, `misty-morning.mp3`, `candle.mp3` and `stone.mp3` for other games |
 | `tools/fx-art/` | The scripts that draw the pictures in `assets/img/fx/` from the props of the story and the deity landscapes |
 | `tools/soundtrack/` | The notes of all songs but "Misty Morning", and the script that records them with sampled instruments |
 | `assets/img/` | Logo, browser icons and the Reficul emblem |
-| `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql`, `update-1.6.sql` and `update-friends.sql` to update one) |
+| `supabase/` | Database setup for accounts and ratings (`setup.sql` for a new database, `update-1.2.sql`, `update-1.6.sql`, `update-friends.sql` and then `update-shared-games.sql` to update one) |
 
 The game in progress on one screen or against Reficul is kept in the browser (`localStorage`), so you can leave the board and continue it from the menu.
 

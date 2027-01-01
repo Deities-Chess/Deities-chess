@@ -255,9 +255,10 @@ class Relay {
   }
 }
 const live = () => (net ? [...net.links].filter((c) => c.open) : []);
-const canAct = () => !net || !!(net.ok && live().length);
+const canAct = () => !net || !!net.tg || !!(net.ok && live().length);
 function commit() {
   render();
+  if (net && net.tg) return tgCommit(); // a shared game, played by turns (js/shared.js)
   if (!net || !net.ok) return;
   if (net.lastG && net.lastG !== S.gid) net.dead.add(net.lastG);
   net.lastG = S.gid;
@@ -515,7 +516,7 @@ function onlineHTML() {
     <div class="btns"><button class="btn pri" id="host">Host a game</button>
     <input id="code" maxlength="8" placeholder="Code" autocomplete="off" aria-label="Game code" style="font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase">
     <button class="btn" id="join">Join</button></div>
-    <p class="note rline" style="margin:8px 0 0">${ranked() ? `Logged in as <b>${hx(acct.prof.username)}</b> (${acct.prof.rating}). Games against another logged-in player are rated.` : '<button class="linkb" id="r-acct">Log in</button> to play rated games and get an Elo rating.'}</p></div>`;
+    <p class="note rline" style="margin:8px 0 0">Your friend isn't here right now? <a class="linkb" href="shared-game.html">Share a game</a> and play it by turns. ${ranked() ? `Logged in as <b>${hx(acct.prof.username)}</b> (${acct.prof.rating}). Games against another logged-in player are rated.` : '<button class="linkb" id="r-acct">Log in</button> to play rated games and get an Elo rating.'}</p></div>`;
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   return `<div class="pl on"><h3 style="margin-bottom:4px">Online · you play ${CN[net.me]}</h3>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font:800 30px/1.1 var(--tf);letter-spacing:.12em">${e(net.code)}</span>
@@ -524,12 +525,14 @@ function onlineHTML() {
 }
 function netChipCls() {
   if (!net) return "";
+  if (net.tg) return "on";
   if (net.ok && live().length) return "on";
   if (/left|mismatch|older|two players|disconnected|failed/i.test(net.status || "")) return "bad";
   return "wait";
 }
 function netChipHTML() {
   if (!net) return "";
+  if (net.tg) return tgChipHTML();
   const cls = netChipCls(),
     st = net.status || (cls === "on" ? "Connected" : "Connecting…");
   return `<button class="netchip ${cls}" id="netchip" type="button" title="Online game ${net.code} · ${hx(st)}" aria-label="Online game ${net.code}: ${hx(st)}. Show game details."><span class="nice" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 11.5a11 11 0 0 1 15 0M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="netcode">${hx(net.code)}</span></button>`;
@@ -565,6 +568,7 @@ async function copyCode(t) {
 function openNetPop() {
   const pop = $("#netpop");
   if (!net || !pop) return;
+  if (net.tg) return tgPop(pop);
   pop.innerHTML = netPopHTML();
   pop.hidden = false;
   const close = () => {

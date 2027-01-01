@@ -27,7 +27,7 @@ function draftHTML() {
     ? `${CN[c]} chooses ${S.step < 2 ? "a first" : "a second"} deity`
     : mine
       ? `Choose your ${S.step < 2 ? "first" : "second"} deity`
-      : `Waiting for ${CN[c]} to choose…`;
+      : `Waiting for ${net && net.tg ? hx(tgName(net.tg.g)) : CN[c]} to choose…`;
   const n = KEYS.length,
     key = S.gid + ":" + S.step;
   // the deal animation runs on a timeline of its own, so a re-render halfway through continues it instead of cutting it off
@@ -112,12 +112,13 @@ function draftHTML() {
       <h2>${ttl}</h2>
       <div class="dsub">Order White, Black, White, Black</div>
       <div class="dpicks">${pick("w")}${pick("b")}</div>
-      ${netLine}
+      ${netLine}${net && net.tg ? tgLineHTML() : ""}
     </div>
     <div class="arc" role="group" aria-label="Deity cards">${cards}</div>
-    ${S.step === 0 ? modesHTML(mine && canAct() && (!net || net.me === "w") && !(S.bot && S.bot.c === "w")) : ""}
-    ${S.step === 0 ? `<div class="draftopts"><div class="chaos"><div class="skipb"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><button class="btn trapb" id="trapgo" ${mine && canAct() && !(S.bot && S.bot.c === "w") ? "" : "disabled"}>Jester's Trap</button></div><span class="note">Skip the draft. Chaos mode: both players get all six deities. Jester's Trap: both players get only the Jester, and it slips into another pawn when taken.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div></div>` : ""}
+    ${S.step === 0 && !(net && net.tg) ? modesHTML(mine && canAct() && (!net || net.me === "w") && !(S.bot && S.bot.c === "w")) : ""}
+    ${S.step === 0 && !(net && net.tg) ? `<div class="draftopts"><div class="chaos"><div class="skipb"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><button class="btn trapb" id="trapgo" ${mine && canAct() && !(S.bot && S.bot.c === "w") ? "" : "disabled"}>Jester's Trap</button></div><span class="note">Skip the draft. Chaos mode: both players get all six deities. Jester's Trap: both players get only the Jester, and it slips into another pawn when taken.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div></div>` : ""}
     <div class="dhint" aria-live="polite">${hint}</div>
+    ${net && net.tg ? `<div class="btns tgdraft">${tgActs()}</div>` : ""}
   </div>`;
 }
 function wireDraft() {
