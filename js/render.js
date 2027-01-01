@@ -87,9 +87,10 @@ function boardHTML() {
     rows = [...Array(8).keys()],
     order = flip ? rows.slice().reverse() : rows;
   const tg = {};
-  if (sel != null)
+  // what needs more than one click (or the bow) is painted over the board by js/aim.js
+  if (sel != null && !aimNow())
     for (const m of cur)
-      if (m.from === sel) {
+      if (m.from === sel && !["cupid", "joker", "jstep", "horse"].includes(m.type)) {
         const k = tg[m.to] || (tg[m.to] = { sp: false, cap: false });
         if (!["normal", "castle", "ep"].includes(m.type)) k.sp = true;
         if (B[m.to] || m.type === "ep") k.cap = true;
@@ -167,7 +168,7 @@ function boardHTML() {
   const files = (flip ? "hgfedcba" : "abcdefgh").split(""),
     ranks = flip ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const top = flip ? "w" : "b";
-  return `${railHTML(top)}<div class="bwrap"><div class="rk">${ranks.map((x) => `<span>${x}</span>`).join("")}</div><div class="board" id="board">${h}</div><span></span><div class="fl">${files.map((x) => `<span>${x}</span>`).join("")}</div></div>${railHTML(opp(top))}`;
+  return `${railHTML(top)}<div class="bwrap"><div class="rk">${ranks.map((x) => `<span>${x}</span>`).join("")}</div><div class="board" id="board">${h}${aimHTML()}</div><span></span><div class="fl">${files.map((x) => `<span>${x}</span>`).join("")}</div>${aimTip()}</div>${railHTML(opp(top))}`;
 }
 function tcHTML(can) {
   const cur = S.clock ? S.clock.tc : "off";
@@ -403,7 +404,7 @@ function render() {
   if (b)
     b.onclick = (e) => {
       const t = e.target.closest(".sq");
-      if (t) clickSq(+t.dataset.i);
+      if (t) clickSq(+t.dataset.i, e.detail === 0);
     };
   wireDraft();
   wireLesson();

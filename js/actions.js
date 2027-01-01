@@ -285,7 +285,8 @@ function tryPremove() {
     }
   }, 90);
 }
-function clickSq(i) {
+// byKey: pressed with the keyboard, which gets a list of choices where the pointer aims on the board (js/aim.js)
+function clickSq(i, byKey) {
   if (!canAct() || (S.drawOffer && S.phase === "play")) return;
   if (S.pending) {
     const q = S.pending.queue,
@@ -297,6 +298,7 @@ function clickSq(i) {
   if (canPre()) return preClick(i);
   if (S.lesson && S.lesson.state !== "play") return;
   if (S.phase !== "play" || (viewer() && S.turn !== viewer())) return;
+  if (sel != null && !byKey && aimClick(i)) return;
   if (sel != null) {
     const ms = cur.filter((m) => m.from === sel && m.to === i);
     if (ms.length) {
@@ -306,6 +308,7 @@ function clickSq(i) {
   }
   const p = S.board[i];
   sel = p && p.c === S.turn && sel !== i ? i : null;
+  aim = null;
   render();
 }
 /* ---------- drag & drop: lift a piece, see its destinations, release to play ---------- */
@@ -321,7 +324,8 @@ const dragEligible = (i) => {
 const dragTargetOK = (i) => {
   if (!drag || i < 0 || i === drag.from) return false;
   if (drag.pre) return !!(canPre() && viewer() && (!S.board[i] || S.board[i].c !== viewer()));
-  return cur.some((m) => m.from === drag.from && m.to === i);
+  const a = aimAct(drag.from, i);
+  return !!(a && (a.play || a.aim));
 };
 function dragSetHover(sq) {
   if (!drag) return;
@@ -340,6 +344,7 @@ function dragEnd(removeGhost, restoreSource) {
   window.removeEventListener("pointerup", dragUp, true);
   window.removeEventListener("pointercancel", dragCancel, true);
   document.body.classList.remove("dragging");
+  bowEnd();
   if (d.hoverEl) d.hoverEl.classList.remove("dragover");
   if (d.ghost && removeGhost !== false) d.ghost.remove();
   if (restoreSource !== false) {
@@ -375,6 +380,10 @@ function dragStart(e) {
   const preMode = canPre();
   const was = preMode ? psel === i : sel === i;
   if (!was) clickSq(i);
+  else if (aim) {
+    aim = null;
+    render();
+  }
   if ((preMode ? psel : sel) !== i) return;
   if (oldBoard && oldBoard !== document.getElementById("board")) oldBoard.onclick = null;
   const sq = document.querySelector(`#board .sq[data-i="${i}"]`),
@@ -432,7 +441,7 @@ function dragMove(e) {
   drag.ghost.style.transform = `translate3d(${dx}px,${dy}px,0) scale(1.16)`;
   const el = document.elementFromPoint(e.clientX, e.clientY),
     sq = el && el.closest ? el.closest("#board .sq") : null;
-  dragSetHover(sq);
+  dragSetHover(bowDrag(e, sq ? +sq.dataset.i : -1) ? null : sq);
 }
 // a piece that was carried by hand is set down where it was let go: its move does not start again from the old square
 function dropAt(to, e, d) {
@@ -466,6 +475,14 @@ function dragUp(e) {
     }, 0);
     return;
   }
+  dragMove(e); // what counts is where it is let go
+  if (d.bow != null) {
+    setTimeout(() => {
+      suppressDragClick = false;
+    }, 0);
+    dragEnd(true, true);
+    return bowShoot(d);
+  }
   const el = document.elementFromPoint(e.clientX, e.clientY),
     sq = el && el.closest ? el.closest("#board .sq") : null,
     h = sq ? +sq.dataset.i : -1,
@@ -475,7 +492,7 @@ function dragUp(e) {
   }, 0);
   if (ok) {
     const b = document.getElementById("board");
-    dropAt(h, e, d);
+    if (aimAct(d.from, h).play) dropAt(h, e, d);
     dragEnd(true, true);
     clickSq(h);
     if (b && b !== document.getElementById("board")) b.onclick = null;

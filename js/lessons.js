@@ -21,7 +21,7 @@ const TUT = [
     set: (T) => {
       T.pw.w.horse.act = true;
     },
-    text: "<p>The Horse Smith sleeps until one of your knights is captured. Then your other knight gets the power: when it captures, it also removes a second enemy piece that it attacks from its landing square (not allowed if that square also attacks the enemy king).</p><p>Your other knight has already fallen, so this one is awake. Look at what it would attack from d5.</p>",
+    text: "<p>The Horse Smith sleeps until one of your knights is captured. Then your other knight gets the power: when it captures, it also removes a second enemy piece that it attacks from its landing square (not allowed if that square also attacks the enemy king).</p><p>Your other knight has already fallen, so this one is awake. Look at what it would attack from d5.</p><p><b>How to do it:</b> choose the knight and then the bishop: the knight takes aim at it. Choose the queen next to strike both. Choosing the bishop a second time would take only the bishop.</p>",
     sol: [{ f: "c3", t: "d5", k: "horse", x: "e7" }],
     after:
       "Bishop and queen in one blow. To use it a second time, walk the same knight back to the square it started on: it recharges when it lands there.",
@@ -59,7 +59,7 @@ const TUT = [
     goal: "Seduce the pawn on d5 so it forks the rook and the queen.",
     pcs: "wKg1 wPf2 wPg2 wPh2 wQd1 bKg8 bPf7 bPg7 bPh7 bPd5 bRc6 bQe6 bPa7",
     dei: { w: ["cupid"] },
-    text: "<p>Once per game, your queen converts the first enemy pawn in any of her lines. It becomes your pawn on the spot (pink badge): it moves forward for you, captures, gives check and can promote.</p><p>The d5 pawn is the first enemy pawn up the d-file. Look at what it would attack as a white pawn.</p>",
+    text: "<p>Once per game, your queen converts the first enemy pawn in any of her lines. It becomes your pawn on the spot (pink badge): it moves forward for you, captures, gives check and can promote.</p><p>The d5 pawn is the first enemy pawn up the d-file. Look at what it would attack as a white pawn.</p><p><b>How to do it:</b> drag the queen back, away from the pawn, like a bowstring. When the pawn lights up, let go to shoot. Clicking the pawn would capture it instead.</p>",
     sol: [{ f: "d1", t: "d5", k: "cupid" }],
     after:
       "The pawn that guarded Black’s centre now forks the rook and the queen. If the queen takes it, your own queen takes back down the d-file.",
@@ -73,7 +73,7 @@ const TUT = [
     set: (T) => {
       T.pw.w.joker.id = T.board[SQ("e5")].id;
     },
-    text: "<p>At the start you secretly choose one of your pawns as the Jester (J badge, which only you see). Three times it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind it, or simply step one square diagonally forward without capturing. Each use costs one of the three.</p><p>Black’s queen thinks a pawn beside it is harmless.</p>",
+    text: "<p>At the start you secretly choose one of your pawns as the Jester (J badge, which only you see). Three times it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind it, or simply step one square diagonally forward without capturing. Each use costs one of the three.</p><p><b>How to do it:</b> choose the pawn. For a step, choose a diagonal square. For a strike, choose the enemy beside you first and then the square diagonally behind it.</p><p>Black’s queen thinks a pawn beside it is harmless.</p>",
     sol: [{ f: "e5", t: "d6", k: "joker" }],
     after: "The queen is gone and the Jester is revealed. It has two uses left: strikes or diagonal steps.",
   },

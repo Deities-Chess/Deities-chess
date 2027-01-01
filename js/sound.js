@@ -125,6 +125,15 @@ const SFX = {
     tone(196, 0.24, 0.3, { type: "triangle", g: 0.18, to: 150, a: 0.002 });
     noise(0.24, 0.3, { g: 0.22, f: 1200, to: 4200, q: 0.8 });
   },
+  // the string is drawn, without the shot (js/aim.js)
+  string() {
+    for (let i = 0; i < 4; i++) noise(i * 0.04, 0.03, { g: 0.09, f: 480 + i * 110, q: 6 });
+  },
+  // the Horse Smith takes aim: two hooves and a ring of iron
+  aim() {
+    [0, 0.09].forEach((d, k) => noise(d, 0.06, { g: 0.24, f: 420 + k * 110, q: 1.6 }));
+    tone(1320, 0.26, 0.4, { type: "triangle", g: 0.07, to: 1290 });
+  },
   poof() {
     noise(0, 0.3, { g: 0.35, f: 1500, to: 260, q: 0.6 });
     [784, 1175].forEach((f, i) => tone(f, 0.05 + i * 0.07, 0.25, { type: "square", g: 0.045 }));
