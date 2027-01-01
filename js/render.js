@@ -357,6 +357,7 @@ const on0 = (id, fn) => {
   const e = document.getElementById(id);
   if (e) e.onclick = fn;
 };
+let panelH = null; // what the panel shows now
 function render() {
   if (typeof achCheck === "function") {
     clearTimeout(render.ach);
@@ -394,9 +395,7 @@ function render() {
   try {
     saveGame();
   } catch (e) {}
-  try {
-    saveCur();
-  } catch (e) {}
+  saveSoon();
   try {
     ratedHook();
   } catch (e) {}
@@ -431,7 +430,13 @@ function render() {
     const g = $(".game");
     if (g) g.classList.toggle("drafting", S.phase === "draft");
   }
-  $("#panel").innerHTML = panelHTML();
+  {
+    // choosing a piece changes nothing beside the board, so the buttons and the list of moves are not built again
+    const P = $("#panel"),
+      h = panelHTML();
+    if (S.lesson || h !== panelH || !P.firstChild) P.innerHTML = h;
+    panelH = S.lesson ? null : h;
+  }
   if (typeof aimSync === "function") aimSync();
   const lg = $(".log");
   if (lg) lg.scrollTop = lg.scrollHeight;

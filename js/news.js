@@ -5,6 +5,13 @@
 // A note is [sign, heading, lines]. Give away nothing of the story here.
 const NEWS = [
   {
+    v: "2.1.1",
+    n: "A Lighter Step",
+    d: "1 January 2027",
+    l: [["🪶", "Smoother", ["The main menu follows the mouse without stuttering, and clicks on the board answer faster, above all in long games."]]],
+    f: "To play online, both players need version 2.1.1.",
+  },
+  {
     v: "2.1.0",
     n: "The Gods Gather",
     d: "1 January 2027",

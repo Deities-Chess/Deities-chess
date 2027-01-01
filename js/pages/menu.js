@@ -8,24 +8,28 @@ function menuCover(on, quiet) {
   if (on) msTimer = setTimeout(() => BG.cover(true), quiet || RM ? 0 : 800);
   else BG.cover(false);
 }
-// the scene shifts a little with the mouse; css moves the planes (--mx and --my go from -1 to 1)
+// The scene shifts a little with the mouse. Every plane gets its transform directly: a css variable on the scene would
+// reach each of its thousands of parts and have the whole picture painted again with every move of the mouse.
 function menuParallax(el) {
   if (RM || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  let queued = false,
-    x = 0,
-    y = 0;
+  const planes = [...el.querySelectorAll(".mspl")].map((e) => [e, +e.style.getPropertyValue("--d") || 0]),
+    at = { x: 0, y: 0, tx: 0, ty: 0, t: 0, raf: 0 };
+  const glide = (now) => {
+    const k = 1 - Math.exp(-Math.min(50, now - at.t) / 170);
+    at.t = now;
+    at.x += (at.tx - at.x) * k;
+    at.y += (at.ty - at.y) * k;
+    for (const [e, d] of planes) e.style.transform = `translate3d(${(at.x * d * -9).toFixed(2)}px,${(at.y * d * -4).toFixed(2)}px,0)`;
+    at.raf = lobbyAt === "story" && Math.abs(at.tx - at.x) + Math.abs(at.ty - at.y) > 0.004 ? requestAnimationFrame(glide) : 0;
+  };
   addEventListener(
     "pointermove",
     (e) => {
-      x = (e.clientX / innerWidth) * 2 - 1;
-      y = (e.clientY / innerHeight) * 2 - 1;
-      if (queued || lobbyAt !== "story") return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        el.style.setProperty("--mx", x.toFixed(3));
-        el.style.setProperty("--my", y.toFixed(3));
-      });
+      at.tx = (e.clientX / innerWidth) * 2 - 1;
+      at.ty = (e.clientY / innerHeight) * 2 - 1;
+      if (at.raf || lobbyAt !== "story") return;
+      at.t = performance.now();
+      at.raf = requestAnimationFrame(glide);
     },
     { passive: true },
   );

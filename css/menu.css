@@ -48,8 +48,7 @@
 }
 .mspl {
   will-change: transform;
-  transform: translate3d(calc(var(--mx, 0) * var(--d) * -9px), calc(var(--my, 0) * var(--d) * -4px), 0);
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transform: translate3d(0, 0, 0); /* moved by menuParallax in js/pages/menu.js */
 }
 [data-light="night"] .ms-val {
   filter: brightness(0.66) saturate(0.85);
