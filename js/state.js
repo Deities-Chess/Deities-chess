@@ -11,16 +11,38 @@ const inCheck = () => {
   const k = kingSq(S.board, S.turn);
   return k >= 0 && attacked(S.board, k, opp(S.turn));
 };
+// the king is safe only behind his own shadow, which fades with this move: if no move helps, that is mate too
+const onlyShade = () => {
+  const B = S.board.map((p) => (p && p.c === S.turn && p.sh === 1 ? null : p)),
+    k = kingSq(B, S.turn);
+  return k >= 0 && attacked(B, k, opp(S.turn));
+};
 function snap() {
   S.hist.push(JSON.stringify({ ...S, hist: [] }));
   if (S.hist.length > 300) S.hist.shift();
 }
+let slept = null; // what a turn that was slept through has changed
 function settle() {
   sel = aim = warned = null;
+  calling = false;
   cur = S.phase === "play" ? legal(S, S.turn) : [];
+  // who can't move only because of a sleeper is not stalemated: the turn is slept through
+  slept = null;
+  while (S.phase === "play" && !S.pending && !cur.length && !inCheck() && !onlyShade() && S.board.some((p) => p && p.c === S.turn && p.sl)) {
+    const info = {},
+      c = S.turn,
+      l = S.log[S.log.length - 1];
+    tick(S, c, info);
+    slept = { c, woke: [...((slept && slept.woke) || []), ...(info.woke || [])], faded: [...((slept && slept.faded) || []), ...(info.faded || [])] };
+    if (l) l.fx = (l.fx ? l.fx + " · " : "") + `${CN[c]} sleeps through a turn`;
+    if (c === "b") S.moveNo++;
+    S.turn = opp(c);
+    S.ep = null;
+    cur = legal(S, S.turn);
+  }
   if (S.phase === "play" && !cur.length) {
     S.phase = "over";
-    S.result = inCheck() ? `Checkmate. ${CN[opp(S.turn)]} wins.` : "Stalemate. The game is drawn.";
+    S.result = inCheck() || onlyShade() ? `Checkmate. ${CN[opp(S.turn)]} wins.` : "Stalemate. The game is drawn.";
   }
   thr = { w: [], b: [] };
   if (S.phase === "play" && !S.pending)
@@ -40,7 +62,7 @@ function threatsOf(c, moves) {
   };
   for (const m of moves) {
     const d = TYPE2D[m.type];
-    if (!d) continue;
+    if (!d || d === "reficul") continue; // a shadow threatens nobody before it is called
     if (d === "joker" && !S.pw[c].joker.rev) continue;
     const a = B[m.from],
       who = `${PN[a.t].toLowerCase()} on ${NAME(m.from)}`;
@@ -62,6 +84,12 @@ function threatsOf(c, moves) {
           },
           "c" + m.from,
         );
+    } else if (m.type === "story") {
+      const ex = out.find((o) => o.d === "minstrel" && o.from === m.from);
+      if (ex) {
+        ex.tg.push(m.to);
+        ex.txt = `${CN[c]}'s Minstrel on ${NAME(m.from)} can put the pieces on ${ex.tg.map(NAME).join(", ")} to sleep`;
+      } else add({ d, from: m.from, tg: [m.to], txt: `${CN[c]}'s Minstrel on ${NAME(m.from)} can put the ${pn(m.to)} on ${NAME(m.to)} to sleep` }, "m" + m.from);
     } else if (m.type === "assassin") {
       if (B[m.to])
         add(
@@ -109,7 +137,7 @@ function threatsOf(c, moves) {
   }
   if (has(S, c, "martyr") && !S.pw[c].martyr)
     B.forEach((p, i) => {
-      if (p && p.c === c && p.t === "b" && p.caps > 0)
+      if (p && p.c === c && p.t === "b" && p.caps > 0 && !p.sl && !p.sh)
         out.push({
           d: "martyr",
           from: i,
@@ -122,13 +150,15 @@ function threatsOf(c, moves) {
 function eligible(c, d) {
   const mine = S.dei[c],
     theirs = S.dei[opp(c)];
-  if (mine.includes(d)) return false;
+  if (mine.includes(d) || !deityHas(c, d)) return false;
   if ((d === "cupid" || d === "escort") && theirs.includes(d)) return false;
   if (d === "escort" && (mine.includes("cupid") || mine.includes("assassin"))) return false;
   if ((d === "cupid" || d === "assassin") && mine.includes("escort")) return false;
   return true;
 }
 const assoc = (c, d) =>
+  (d !== "reficul" || !!((S.fallen || {})[c] || []).length) &&
+  (!["minstrel", "joker"].includes(d) || S.board.some((p) => canPick(S, c, d, p) || (p && p.c === c && p.id === S.pw[c][d].id && p.t === "p" && !p.conv))) &&
   S.board.some((p) => p && p.c === c && p.t === DEI[d].pt && !(d === "joker" && p.conv)) &&
   (d !== "escort" || S.board.some((p) => p && p.c === c && p.t === "k"));
 function addLog(text, fx, n, c) {
@@ -143,6 +173,10 @@ function describe(m, B) {
   switch (m.type) {
     case "cupid":
       return { text: `${g} seduces the pawn on ${NAME(m.to)}`, fx: "Cupid" };
+    case "story":
+      return { text: `The Minstrel tells the ${PN[t.t].toLowerCase()} on ${NAME(m.to)} a story`, fx: "Minstrel" };
+    case "shadow":
+      return { text: `${G(m.t)} returns to ${NAME(m.to)} as a shadow`, fx: "Reficul" };
     case "horse":
       return { text: `${g}${NAME(m.from)}×${NAME(m.to)} and ×${NAME(m.extra)}`, fx: "Horse Smith" };
     case "assassin":
@@ -174,6 +208,10 @@ function choiceLabel(m) {
   switch (m.type) {
     case "horse":
       return `Horse Smith: take the ${PN[t.t].toLowerCase()} on ${NAME(m.to)} and the ${PN[B[m.extra].t].toLowerCase()} on ${NAME(m.extra)}`;
+    case "story":
+      return `Minstrel’s Story: put the ${PN[t.t].toLowerCase()} on ${NAME(m.to)} to sleep`;
+    case "shadow":
+      return `Reficul’s Shadow: call the ${PN[m.t].toLowerCase()} back to ${NAME(m.to)}`;
     case "cupid":
       return `Cupid: seduce the pawn on ${NAME(m.to)}`;
     case "assassin":

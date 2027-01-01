@@ -50,8 +50,8 @@ const AIMFX = (() => {
       if (!p || o.on.includes(i) || (o.skip && o.skip.includes(i))) return;
       const c = xy(i);
       // a dark piece gets a pale edge, or it would be lost in a dark hall
-      if (!o.bright && p.c === "b") for (const d of [-0.025, 0.025]) piece(p.t, p.c, c.x + d, c.y - 0.015, { a: 0.5, tint: o.edge });
-      piece(p.t, p.c, c.x, c.y, { a: 0.88 });
+      if (!o.bright && p.c === "b") for (const d of [-0.025, 0.025]) piece(look(p), p.c, c.x + d, c.y - 0.015, { a: 0.5, tint: o.edge });
+      piece(look(p), p.c, c.x, c.y, { a: 0.88 });
     });
     night(t, o.night, o.ink, { x: o.zx, y: o.zy, r: 1.7 });
     for (const i of o.on) plate(i, back(at(t, 160 + (o.late && o.late.includes(i) ? 340 : 0), 480 + (o.late && o.late.includes(i) ? 340 : 0))), o, t);
@@ -76,7 +76,7 @@ const AIMFX = (() => {
   const put = (st, i, o = {}) => {
     const p = st.board[i],
       c = xy(i);
-    if (p) piece(p.t, p.c, c.x + (o.dx || 0), c.y + (o.dy || 0), o);
+    if (p) piece(look(p), p.c, c.x + (o.dx || 0), c.y + (o.dy || 0), o);
   };
 
   /* ---------- the Horse Smith ---------- */
@@ -700,6 +700,78 @@ const AIMFX = (() => {
     });
   }
 
+  /* the Minstrel */
+  const TEAL = "#3fd0c9";
+  // the lines of his song from a to b, in a bow
+  const tune = (a, b, t, u, al, n, wide = 0.26) => {
+    const d = dir(a, b),
+      h = 0.3 * (d.x >= 0 ? -1 : 1);
+    PROPS.song((v) => ({ x: a.x + d.x * d.L * v - d.y * h * Math.sin(v * Math.PI), y: a.y + d.y * d.L * v + d.x * h * Math.sin(v * Math.PI) }), 0, u, wide, al, t, { notes: n });
+  };
+  function minstrelChosen(st, t) {
+    const a = xy(st.sel),
+      e = back(at(t, 60, 320));
+    glow(a.x, a.y, 1.2, TEAL, 0.5 * cl(e));
+    for (let i = 0; i < 2; i++) ring(a.x, a.y, 0.5 + 0.9 * ((t / 1500 + i / 2) % 1), 0.03, "#8ff0e8", 0.7 * (1 - ((t / 1500 + i / 2) % 1)));
+    st.to.forEach((i, n) => {
+      const c = xy(i),
+        on = over === i,
+        u = at(t, 100 + n * 70, 420 + n * 70);
+      glow(c.x, c.y, 1, TEAL, u * (on ? 0.9 : 0.5));
+      alpha(0.9 * u, () => disc(c.x, c.y, 0.46 * u, "#0d4a5c"));
+      ring(c.x, c.y, 0.46 * u, on ? 0.075 : 0.05, "#8ff0e8", u);
+      // the piece already nods, and sinks when the pointer is over it
+      put(st, i, { rot: on ? -0.19 : -0.07 * (1 + Math.sin(t / 420 + n)), dy: on ? 0.03 : 0 });
+      PROPS.snore(c.x, c.y + 0.05, t + n * 400, on ? 0.95 : 0.7, on ? 3 : 2);
+      tune(a, c, t, u, on ? 1 : 0.8, 2, on ? 0.24 : 0.15);
+    });
+    put(st, st.sel, { rot: 0.06 * Math.sin(t / 230) });
+    PROPS.lute(a.x + 0.3, a.y + 0.3, 0.0062 * e, 0.6 + 0.06 * Math.sin(t / 200), t, 1);
+  }
+  function storyAimed(st, t) {
+    const a = xy(st.sel),
+      b = xy(st.at),
+      side = a.x + b.x > 8 ? -1 : 1,
+      x = cl((a.x + b.x) / 2 + side * 2.7, 1.5, 6.5),
+      y = cl((a.y + b.y) / 2 + ((a.y + b.y) / 2 > 4 ? -1.3 : 1.3), 2.5, 5.9),
+      on = over === st.sel || !!st.d,
+      e = back(at(t, 200, 540));
+    ground(st, t, "lullaby", { x: a.x, y: a.y, zx: b.x, zy: b.y, k: 0.045 * io(at(t, 300, 640)), on: [st.sel, st.at], col: TEAL, plate: "#a9dcd8f4", sky: "#0a1238", edge: "#9fe6e2", veil: "#04122a38", dark: "#02122638", ink: "#02101f", night: 0.35 }, () => {
+      PROPS.moon(b.x, b.y - 0.1, 1.05 * back(at(t, 380, 760)), 0.9, 0);
+      put(st, st.at, { rot: on ? -0.19 + 0.02 * Math.sin(t / 600) : 0.09 * Math.sin(t / 260) - 0.07 });
+      put(st, st.sel, { rot: 0.07 * Math.sin(t / 190), dy: -0.05 * Math.abs(Math.sin(t / 190)) });
+      ring(a.x, a.y, 0.62 + 0.05 * Math.sin(t / 180), 0.05, on ? "#ffe08a" : "#8ff0e8", at(t, 400, 600));
+      tune({ x, y }, b, t, eo(at(t, 420, 900)), 1, 8, on ? 0.6 : 0.42);
+      PROPS.snore(b.x, b.y, t, on ? 1.7 : 1.2, 4);
+      if (e > 0) {
+        glow(x, y, 2, TEAL, 0.45);
+        PROPS.lute(x, y, 0.026 * e, side * 0.5 + 0.05 * Math.sin(t / 200), t, on ? 1 : 0.55);
+      }
+    });
+  }
+
+  /* Reficul: where a fallen piece can come back, it waits below the square, upside down in black water */
+  function shadowCall(st, t) {
+    const g = at(t, 0, 320);
+    night(t, 0.5 * g, "#08040f");
+    st.list.forEach((m, n) => {
+      const b = xy(m.to),
+        on = over === m.to,
+        u = at(t, 80 + n * 60, 420 + n * 60),
+        rise = ((st.up = st.up || {})[m.to] = mix(st.up[m.to] || 0, on ? 1 : 0, 1 - Math.pow(0.84, st.dt / 16))),
+        s = Math.cos(Math.PI * (1 - rise));
+      if (u <= 0) return;
+      glow(b.x, b.y, 1.2, on ? "#a77bff" : "#7b4fe0", u * (on ? 0.95 : 0.6));
+      disc(b.x, b.y + 0.3, 0.5 * eo(u), "#8a6fd0", 0.23 * eo(u));
+      disc(b.x, b.y + 0.3, 0.46 * eo(u), "#07030f", 0.2 * eo(u));
+      ring(b.x, b.y + 0.3, 0.46 * ((t / 1300 + n / 5) % 1), 0.02, "#b79bff", 1 - ((t / 1300 + n / 5) % 1), 0.2 * ((t / 1300 + n / 5) % 1));
+      PROPS.blaze(b.x, b.y + 0.3, 0.48, (on ? 0.42 : 0.24) * u, t + n * 300, u);
+      if (on) PROPS.pinion(b.x, b.y, 1.15 * rise, 0.9 + 0.1 * Math.sin(t / 200), 0.9 * rise);
+      piece(m.t + "~", S.turn, b.x + Math.sin(t / 300 + n) * 0.02, b.y + 0.06 * (1 - rise), { sy: Math.abs(s) < 0.06 ? 0.06 : s, a: u * mix(0.75, 1, rise), k: 1 + 0.12 * rise });
+      if (on) PROPS.broken(b.x, b.y - 0.62, 0.3 * rise, t / 500, rise);
+    });
+  }
+
   /* ---------- a warning that was clicked: what the other side could do ---------- */
   const WARN = {
     horse: horseAimed,
@@ -708,6 +780,7 @@ const AIMFX = (() => {
     escort: escortAimed,
     martyr: martyrAimed,
     intercept: guardAimed,
+    story: storyAimed,
     cupid(st, t) {
       const a = xy(st.sel),
         d = dir(a, xy(st.bow.hit)),
@@ -718,7 +791,7 @@ const AIMFX = (() => {
       piece("q", st.board[st.sel].c, a.x - d.x * far, a.y - d.y * far, { k: 1.12 });
     },
   };
-  const SUB = { martyr: "IS ARMED", escort: "THE KING CAN ESCAPE", intercept: "CAN SHIELD THE QUEEN" };
+  const SUB = { martyr: "IS ARMED", escort: "THE KING CAN ESCAPE", intercept: "CAN SHIELD THE QUEEN", story: "CAN SEND YOU TO SLEEP" };
   function threat(st, t) {
     WARN[st.k](st, t);
     // the squares in danger
@@ -739,7 +812,7 @@ const AIMFX = (() => {
     }
     title(t, 1e9, DEI[st.d].n, AIM_COL[st.d], [st.sel, ...st.danger, ...[st.at, st.th, st.rook].filter((i) => i != null)].map((i) => xy(i).y), SUB[st.k] || "THREATENS YOU", true);
   }
-  const AIM_COL = { assassin: "#ff3350", horse: "#ff9a35", martyr: "#f0b429", escort: "#ffcf4a", cupid: "#ff5f9c", joker: "#c79bff" };
+  const AIM_COL = { assassin: "#ff3350", horse: "#ff9a35", martyr: "#f0b429", escort: "#ffcf4a", cupid: "#ff5f9c", joker: "#c79bff", minstrel: TEAL, reficul: "#b79bff" };
   // the scene for a warning of threatsOf() in js/state.js
   function threatOf(w) {
     const c = S.board[w.from].c,
@@ -749,6 +822,7 @@ const AIMFX = (() => {
     if (w.d === "martyr") return { ...st, k: "martyr" };
     if (!m) return null;
     if (m.type === "horse") return { ...st, at: m.to, to: [m.extra] };
+    if (m.type === "story") return { ...st, at: m.to };
     if (m.type === "joker") return { ...st, at: m.cap, to: [m.to] };
     if (m.type === "assassin") return { ...st, th: m.through, at: m.to };
     if (m.type === "escort") return { ...st, rook: m.rook, at: m.to };
@@ -757,7 +831,7 @@ const AIMFX = (() => {
   }
 
   /* ---------- what is on ---------- */
-  const SCENE = { threat, assassin0: assassinChosen, king0: kingChosen, martyr0: martyrChosen, guard0: guardChosen, horse0: horseChosen, horse1: horseAimed, joker0: jesterChosen, joker1: jesterAimed, cupid0: cupidChosen, bow: cupidBow };
+  const SCENE = { threat, minstrel0: minstrelChosen, minstrel1: storyAimed, shadow0: shadowCall, assassin0: assassinChosen, king0: kingChosen, martyr0: martyrChosen, guard0: guardChosen, horse0: horseChosen, horse1: horseAimed, joker0: jesterChosen, joker1: jesterAimed, cupid0: cupidChosen, bow: cupidBow };
   function begin(k, st) {
     st.board = S.board;
     if (st.sel == null) st.sel = sel;
@@ -798,7 +872,9 @@ const AIMFX = (() => {
       let k = "",
         st;
       if (A && A.k === "horse") ((k = "horse1"), (st = { at: A.at, to: uni(of("horse").filter((m) => m.to === A.at).map((m) => m.extra)) }));
+      else if (A && A.k === "story") ((k = "minstrel1"), (st = { at: A.at }));
       else if (A) ((k = "joker1"), (st = { at: A.at, to: of("joker").filter((m) => m.cap === A.at).map((m) => m.to) }));
+      else if (of("story").length) ((k = "minstrel0"), (st = { to: of("story").map((m) => m.to) }));
       else if (of("horse").length) ((k = "horse0"), (st = { to: uni(of("horse").map((m) => m.to)) }));
       else if (of("joker").length || of("jstep").length) ((k = "joker0"), (st = { steps: of("jstep").map((m) => m.to), hits: of("joker") }));
       else if (of("cupid").length) ((k = "cupid0"), (st = { to: of("cupid").map((m) => m.to), show: bestPull() }));
@@ -806,6 +882,7 @@ const AIMFX = (() => {
       else if (of("escort").length || of("ghost").length) ((k = "king0"), (st = { moves: of("escort"), ghosts: of("ghost").map((m) => m.to) }));
       else if (of("intercept").length) ((k = "guard0"), (st = { to: of("intercept").map((m) => m.to) }));
       else if (martyrOn(sel) && (S.board[sel].caps > 0 || ms.some((m) => S.board[m.to]))) ((k = "martyr0"), (st = { armed: S.board[sel].caps > 0, caps: ms.filter((m) => S.board[m.to]).map((m) => m.to), quiet: ms.filter((m) => !S.board[m.to]).map((m) => m.to) }));
+      if (calling) ((k = "shadow0"), (st = { list: shadows(), sel: kingSq(S.board, S.turn) }));
       if (warned && S.phase === "play" && scr === "game") {
         st = threatOf(warned);
         k = st ? "threat" : "";
@@ -842,7 +919,7 @@ const aimSync = () => AIMFX.sync();
 document.addEventListener(
   "pointermove",
   (e) => {
-    if (e.pointerType === "touch" || sel == null) return;
+    if (e.pointerType === "touch" || (sel == null && !calling)) return;
     const q = e.target.closest && e.target.closest("#board .sq");
     AIMFX.hover(q ? +q.dataset.i : -1);
   },

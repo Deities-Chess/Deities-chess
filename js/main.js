@@ -2,6 +2,9 @@
 function start(data) {
   S = data && data.board ? data : fresh();
   if (!S.hist) S.hist = [];
+  // a game that was begun in an older version
+  for (const c of ["w", "b"]) S.pw[c] = { ...newPw(), ...S.pw[c] };
+  if (!S.fallen) S.fallen = { w: [], b: [] };
   lastFx = S.fx ? S.fx.n : null;
   settle();
 }

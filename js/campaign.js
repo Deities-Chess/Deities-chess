@@ -24,6 +24,50 @@ function campSet(o) {
     localStorage.setItem(CAMP_KEY, JSON.stringify({ ...campGet(), ...o }));
   } catch (e) {}
 }
+/* ---------- the two deities that are won by reading ---------- */
+const DEITY_CH = { minstrel: 1, reficul: 9 }; // the chapter that has to be finished
+const deityOpen = (d) => !DEITY_CH[d] || campGet().ch >= DEITY_CH[d];
+const openKeys = () => KEYS.filter(deityOpen);
+// online, the other player's own device decides what they may choose
+const deityHas = (c, d) => (net && net.me !== c) || deityOpen(d);
+const deityLock = { minstrel: "Finish chapter one of the story to unlock him", reficul: "Read Reficul’s side of the story to unlock him" };
+// the deities Valerie can take into a battle: those she has won, and the Minstrel
+const campOwn = () => {
+  const c = campGet();
+  return [...(c.ch >= DEITY_CH.minstrel ? ["minstrel"] : []), ...c.dei];
+};
+// a deity that has just been won is shown once, on the map, in the book and in the menu
+function deityNews() {
+  let seen = [];
+  try {
+    seen = JSON.parse(localStorage.getItem("dc-deity-seen") || "[]") || [];
+  } catch (e) {}
+  const d = Object.keys(DEITY_CH).find((k) => deityOpen(k) && !seen.includes(k));
+  if (!d || document.querySelector(".cwon")) return;
+  try {
+    localStorage.setItem("dc-deity-seen", JSON.stringify([...seen, d]));
+  } catch (e) {}
+  const o = document.createElement("div"),
+    last = document.activeElement;
+  o.className = "cwon dnew";
+  o.setAttribute("role", "dialog");
+  o.setAttribute("aria-modal", "true");
+  o.setAttribute("aria-label", `New deity: ${DEI[d].n}`);
+  o.style.setProperty("--col", DCOL[d]);
+  o.innerHTML = `<div>${figSvg(d)}<small>A new deity</small><h3>${DEI[d].n}</h3><p><b>${DEI[d].s}.</b> ${DEI[d].t}</p><div class="btns"><a class="btn" href="tutorial.html">Learn his power</a><button class="btn pri" type="button">Wonderful</button></div></div>`;
+  const off = () => {
+    o.remove();
+    document.removeEventListener("keydown", esc);
+    if (last && last.focus) last.focus({ preventScroll: true });
+    deityNews();
+  };
+  const esc = (e) => e.key === "Escape" && off();
+  document.addEventListener("keydown", esc);
+  o.querySelector("button").onclick = off;
+  document.body.appendChild(o);
+  sfx("ascend");
+  o.querySelector("button").focus();
+}
 // the battles, by chapter. dei: what Valerie brings, win: the deity she earns
 const BATTLES = {
   1: {
@@ -129,16 +173,17 @@ function campTeam(n) {
   const b = BATTLES[n],
     c = campGet(),
     out = [];
-  if (b.all || b.six) return KEYS.slice();
+  if (b.all || b.six) return SIX.slice();
   if (b.dei) return b.dei.slice();
   // what she chose for this battle, or else the newest two that fit together
-  const saved = c.team[n];
-  for (const d of Array.isArray(saved) ? saved : c.dei.slice().reverse())
-    if (out.length < 2 && c.dei.includes(d) && out.every((x) => campFit(x, d))) out.push(d);
+  const saved = c.team[n],
+    own = campOwn();
+  for (const d of Array.isArray(saved) ? saved : own.slice().reverse())
+    if (out.length < 2 && own.includes(d) && out.every((x) => campFit(x, d))) out.push(d);
   return out;
 }
 // does she have to leave anyone behind? then the book asks her whom to bring
-const campPicks = (n) => !BATTLES[n].all && !BATTLES[n].six && !BATTLES[n].dei && (campGet().dei.length > 2 || !campGet().dei.every((a) => campGet().dei.every((b) => a === b || campFit(a, b))));
+const campPicks = (n) => !BATTLES[n].all && !BATTLES[n].six && !BATTLES[n].dei && (campOwn().length > 2 || !campOwn().every((a) => campOwn().every((b) => a === b || campFit(a, b))));
 const campB = () => BATTLES[S.camp] || BATTLES[1];
 // after three defeats in a row a battle can be fought 100 Elo lower, and again after three more
 const campEase = (n) => Math.max(0, (campGet().ease[n] | 0));
@@ -170,7 +215,14 @@ function campBoard(n, elo, team, more) {
   S.phase = "play";
   // a boss with the Jester hides it at once; Valerie chooses her own pawn on the board
   if (S.dei.b.includes("joker")) S.pw.b.joker.id = S.board[I(1, 2 + Math.floor(Math.random() * 4))].id;
-  if (team.includes("joker")) S.pending = { queue: ["w"] };
+  if (S.dei.b.includes("minstrel")) {
+    const p = S.board[I(1, 2 + Math.floor(Math.random() * 4))];
+    if (p.id === S.pw.b.joker.id) S.pw.b.joker.id = S.board[I(1, 1)].id;
+    S.pw.b.minstrel.id = p.id;
+    p.mi = true;
+  }
+  const q = pickQueue(S).filter((c) => c === "w");
+  if (q.length) S.pending = { queue: q };
   S.fx = { n: rid(), k: "start" };
   if (more) more(S);
   flip = false;

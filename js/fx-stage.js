@@ -6,6 +6,7 @@
 //   FXS.skip()                       ends the big scenes at once; a press on the board does this
 // All measures are in squares: (0, 0) is the top left corner of the board as it is seen, (8, 8) the bottom right one.
 // An act belongs to one move (S.fx.n). When the next move comes early, whatever still holds pieces is dropped.
+const G0 = G;
 const FXS = (() => {
   const PI2 = Math.PI * 2;
   // drawn by tools/fx-art from the story's props and the deity landscapes
@@ -21,6 +22,8 @@ const FXS = (() => {
     "land-joker": "assets/img/fx/land-joker.jpg",
     "land-ascended": "assets/img/fx/land-ascended.jpg",
     "land-celestial": "assets/img/fx/land-celestial.jpg",
+    "land-lullaby": "assets/img/fx/land-lullaby.jpg",
+    "land-hades": "assets/img/fx/land-hades.jpg",
   };
   // what each deity needs, fetched as soon as it is in the game
   const NEEDS = {
@@ -30,6 +33,8 @@ const FXS = (() => {
     escort: ["land-escort"],
     cupid: ["land-cupid"],
     joker: ["masksmile", "maskevil", "land-joker"],
+    minstrel: ["land-lullaby"],
+    reficul: ["land-hades"],
     third: ["land-ascended"],
   };
   const pics = {};
@@ -263,7 +268,7 @@ const FXS = (() => {
     return keep(`p${t}${c}${tint || ""}|${Math.round(s * q)}|${root.dataset.skin}|${root.dataset.theme}`, () => {
       const board = document.getElementById("board"),
         e = document.createElement("span");
-      e.className = "pc " + c;
+      e.className = "pc " + c + (t[1] ? " shd" : "");
       e.style.cssText = "position:absolute;visibility:hidden";
       board.appendChild(e);
       const st = getComputedStyle(e),
@@ -300,7 +305,7 @@ const FXS = (() => {
       return cc;
     });
   }
-  const G_ = (t) => GL[t] + "\uFE0E";
+  const G_ = (t) => G0(t[0]);
   function piece(t, c, x, y, o = {}) {
     if (o.a === 0) return;
     G.save();
@@ -704,7 +709,7 @@ const FXS = (() => {
       S.board.forEach((p, i) => {
         if (!p || o.bare || o.on.includes(i)) return;
         const c = xy(i);
-        piece(p.t, p.c, c.x, c.y, { tint: o.shade || "#0a050c", a: 0.16 });
+        piece(look(p), p.c, c.x, c.y, { tint: o.shade || "#0a050c", a: 0.16 });
       });
       if (o.behind) o.behind();
       for (const i of o.on) {

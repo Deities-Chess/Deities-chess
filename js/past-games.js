@@ -286,7 +286,8 @@ function drawReview() {
     <line x1="${X(R.cur + 1)}" x2="${X(R.cur + 1)}" y1="0" y2="${H}" stroke="var(--lap)" stroke-width="4"/>${dots}</svg>`;
   // board
   const pi = R.cur + 1,
-    B = fenBoard(R.fens[Math.min(pi, n - 1)]),
+    at = Math.min(pi, n - 1),
+    B = ((R.sts[at] && unpk(R.fens[at], R.sts[at])) || {}).board || fenBoard(R.fens[at]), // with Minstrel, shadows and sleepers
     rows = [...Array(8).keys()],
     ord = R.flip ? rows.slice().reverse() : rows,
     mv = R.cur >= 0 ? P[R.cur].mv : null;
@@ -298,7 +299,7 @@ function drawReview() {
       const cl = ["sq"];
       if ((r + f) % 2) cl.push("d");
       if (mv && mv.f != null && (i === mv.f || i === mv.t)) cl.push("last");
-      h += `<div class="${cl.join(" ")}">${p ? `<span class="pc ${p.c}">${G(p.t)}</span>` : ""}</div>`;
+      h += `<div class="${cl.join(" ")}">${p ? `<span class="pc ${p.c}${p.sh ? " shd" : ""}${p.sl ? " slp" : ""}">${G(shape(p))}</span>` : ""}</div>`;
     }
   const cx = (i) => (R.flip ? 7 - F(i) : F(i)) + 0.5,
     cy = (i) => (R.flip ? 7 - (i >> 3) : i >> 3) + 0.5;
@@ -372,7 +373,7 @@ function drawReview() {
    <div class="rvm"><div class="rvbw"><div class="rvbx"><div class="board rvb">${h}</div><svg class="rva" viewBox="0 0 8 8"><defs>${marks}</defs>${arr}</svg></div>
      <div class="btns rvn"><button class="btn" id="rv0" aria-label="First move">⏮</button><button class="btn" id="rvp" aria-label="Previous move">◀</button><button class="btn" id="rvn" aria-label="Next move">▶</button><button class="btn" id="rve" aria-label="Last move">⏭</button><button class="btn" id="rvf">Flip</button></div></div>
      <div class="rvl"><div class="rvd">${det}</div><ol>${list}</ol></div></div>
-   <p class="note">${R.aware ? `Every position is judged with the deity powers in mind. The engine (Stockfish) searches the ordinary moves; on top of that the review tries the strongest deity moves (Assassin, Horse Smith, Cupid, Jester, Escort), re-checks moves that would hit an armed Martyr or wake the Horse Smith, counts each side’s unused powers (a ready power is worth roughly a pawn or more), and subtracts the deity strikes the opponent could make next. So the best move can be a deity move. <b>Divine</b>: a deity power was the strongest move. <b>Deity sacrifice</b>: ordinary chess says material was given away, but the powers make up for it, like letting a knight go to wake the Horse Smith.` : `This game was saved before the review knew about deity powers, so it is judged as ordinary chess. Games you finish from now on get the deity-aware review.`} Moves are graded by how much they changed the mover’s winning chances.</p></div>`;
+   <p class="note">${R.aware ? `Every position is judged with the deity powers in mind. The engine (Stockfish) searches the ordinary moves; on top of that the review tries the strongest deity moves (Assassin, Horse Smith, Cupid, Jester, Escort, Minstrel, Reficul), re-checks moves that would hit an armed Martyr or wake the Horse Smith, counts each side’s unused powers (a ready power is worth roughly a pawn or more), and subtracts the deity strikes the opponent could make next. So the best move can be a deity move. <b>Divine</b>: a deity power was the strongest move. <b>Deity sacrifice</b>: ordinary chess says material was given away, but the powers make up for it, like letting a knight go to wake the Horse Smith.` : `This game was saved before the review knew about deity powers, so it is judged as ordinary chess. Games you finish from now on get the deity-aware review.`} Moves are graded by how much they changed the mover’s winning chances.</p></div>`;
   const nl = o.querySelector(".rvl ol");
   if (nl) nl.scrollTop = keep;
   $("#rvx").onclick = closeReview;

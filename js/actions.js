@@ -125,7 +125,8 @@ function play(m, promo) {
   const d = describe(m, S.board);
   const mover = S.turn,
     no = S.moveNo,
-    wasHidden = !S.pw[mover].joker.rev;
+    wasHidden = !S.pw[mover].joker.rev,
+    wasMi = !!S.board[m.from].mi;
   S.drawOffer = null;
   const { S: T, info } = apply(S, m, promo);
   S = T;
@@ -143,6 +144,8 @@ function play(m, promo) {
       `${CN[info.hsAct.c]}'s Horse Smith awakens`;
   if (info.armed) fx = (fx ? fx + " · " : "") + "Martyr armed";
   if (info.jtrap) fx = (fx ? fx + " · " : "") + "Jester's Trap: the Jester slips away";
+  if (info.woke) fx = (fx ? fx + " · " : "") + info.woke.map((i) => `the ${PN[S.board[i].t].toLowerCase()} on ${NAME(i)} wakes`).join(" · ");
+  if (info.faded) fx = (fx ? fx + " · " : "") + "the shadow fades";
   if (info.disarmed) fx = (fx ? fx + " · " : "") + "Martyr disarmed";
   addLog(d.text, fx, no, mover);
   {
@@ -150,6 +153,7 @@ function play(m, promo) {
     L.fen = fb;
     L.st = st;
     L.mv = { f: m.from, t: m.to, k: m.type, p: m.promo ? promo || "q" : "" };
+    if (wasMi) L.mi = 1;
   }
   settle();
   const last = S.log[S.log.length - 1];
@@ -171,8 +175,12 @@ function play(m, promo) {
     rook: m.rook,
     captured: info.victims.length > 0,
     recharged: !!info.recharged,
-    victims: info.victims.map((v) => ({ sq: v.sq, t: v.t, c: v.c })),
-    martyr: info.martyr ? { sq: m.to, t: info.martyr.t, c: info.martyr.c, vc: opp(mover) } : null,
+    t: m.t,
+    woke: both(info.woke, slept && slept.woke),
+    faded: both(info.faded, slept && slept.faded),
+    slept: !!slept,
+    victims: info.victims.map((v) => ({ sq: v.sq, t: v.t, c: v.c, mi: v.mi, sh: v.sh })),
+    martyr: info.martyr ? { sq: m.to, t: info.martyr.t, c: info.martyr.c, mi: info.martyr.mi, sh: info.martyr.sh, vc: opp(mover) } : null,
     hsact: info.hsAct || null,
     vsac,
     jtrap: info.jtrap ? { c: info.jtrap.c, from: info.jtrap.from } : null,
@@ -267,7 +275,7 @@ function tryPremove() {
         return render();
       const q = S.board[P.from];
       if (!q || q.id !== P.id || q.c !== v) return render();
-      const ms = legal(S, v).filter((m) => m.from === P.from && m.to === P.to);
+      const ms = legal(S, v).filter((m) => m.from === P.from && m.to === P.to && m.type !== "shadow");
       if (!ms.length) return render();
       const m = ms.find((x) => ORDINARY.includes(x.type)) || ms[0];
       const bak = S;
@@ -299,9 +307,16 @@ function clickSq(i, byKey) {
   if (canPre()) return preClick(i);
   if (S.lesson && S.lesson.state !== "play") return;
   if (S.phase !== "play" || (viewer() && S.turn !== viewer())) return;
+  if (calling) {
+    const m = cur.find((x) => x.type === "shadow" && x.to === i);
+    if (!m) return callShadow(false);
+    aimed(m);
+    sel = aim = null;
+    return play(m);
+  }
   if (sel != null && !byKey && aimClick(i)) return;
   if (sel != null) {
-    const ms = cur.filter((m) => m.from === sel && m.to === i);
+    const ms = movesOf(sel).filter((m) => m.to === i);
     if (ms.length) {
       sel = null;
       return pick(ms);
@@ -377,7 +392,8 @@ function dragStart(e) {
   const t = e.target && e.target.closest && e.target.closest("#board .sq");
   if (!t) return;
   const i = +t.dataset.i;
-  if (warned || e.target.closest(".thr") || !dragEligible(i)) return;
+  // with the Minstrel's aim on a piece, a click on himself is an answer and lifts nothing
+  if (warned || calling || e.target.closest(".thr") || !dragEligible(i) || (aimNow() && aim.k === "story" && i === sel)) return;
   if (drag) dragEnd(true, true);
   const oldBoard = t.closest("#board");
   const preMode = canPre();
@@ -428,7 +444,7 @@ function dragMove(e) {
       cs = getComputedStyle(src),
       g = document.createElement("span");
     g.className = src.className + " dragpc";
-    g.textContent = src.textContent;
+    g.innerHTML = src.innerHTML;
     g.style.left = drag.rect.left + "px";
     g.style.top = drag.rect.top + "px";
     g.style.width = drag.rect.width + "px";
@@ -534,12 +550,14 @@ function viewer() {
 }
 function pickJoker(c, i) {
   const q = S.pending && S.pending.queue,
-    p = S.board[i];
-  if (!q || !c || q[0] !== c || !p || p.c !== c || p.t !== "p" || p.conv) return false;
+    d = c && pickWhat(S, c);
+  if (!q || !c || q[0] !== c || !canPick(S, c, d, S.board[i])) return false;
   snap();
-  S.pw[c].joker.id = p.id;
+  const p = S.board[i];
+  S.pw[c][d].id = p.id;
+  if (d === "minstrel") p.mi = true; // everyone sees him
   q.shift();
-  S.fx = { n: rid(), k: "jpick", c };
+  S.fx = { n: rid(), k: d === "minstrel" ? "mpick" : "jpick", c, to: d === "minstrel" ? i : undefined };
   if (!q.length) {
     const cl = S.pending.claim;
     S.pending = null;
@@ -609,7 +627,17 @@ function answerDraw(yes) {
   settle();
   commit();
 }
+const both = (a, b) => ((a = [...(a || []), ...(b || [])]), a.length ? a : null);
+// a turn that is spent on a claim counts as a move for the sleepers and the shadow
+const claimSafe = () => {
+  const T = { board: S.board.map((p) => p && { ...p }) };
+  tick(T, S.turn, {});
+  return !attacked(T.board, kingSq(T.board, S.turn), opp(S.turn));
+};
 function endTurn() {
+  const info = {};
+  tick(S, S.turn, info);
+  Object.assign(S.fx || {}, { woke: info.woke || null, faded: info.faded || null });
   if (S.turn === "b") S.moveNo++;
   S.turn = opp(S.turn);
   S.ep = null;
@@ -626,12 +654,12 @@ function trapGo() {
 function chaos() {
   if (!canAct() || (net && net.me !== "w") || S.phase !== "draft" || S.step !== 0) return;
   snap();
-  S.dei = { w: [...KEYS], b: [...KEYS] };
+  S.dei = { w: openKeys(), b: openKeys() };
   S.chaos = true;
   if (S.modes) S.modes.trap = false;
   S.step = 4;
   S.phase = "play";
-  S.pending = { queue: ["w", "b"] };
+  S.pending = { queue: pickQueue(S) };
   S.fx = { n: rid(), k: "chaos" };
   settle();
   commit();
@@ -645,13 +673,14 @@ function draftPick(d) {
   S.step++;
   S.fx = { n: rid(), k: S.step >= 4 ? "start" : "draft", c, d };
   if (S.step >= 4) {
-    const q = ["w", "b"].filter((c) => has(S, c, "joker"));
+    const q = pickQueue(S);
     S.phase = "play";
     if (q.length) S.pending = { queue: q };
     settle();
   }
   commit();
 }
+const minstrelAt = (c) => S.board.findIndex((p) => p && p.c === c && p.mi);
 const jokerAlive = (c) => S.board.some((p) => p && p.c === c && p.id === S.pw[c].joker.id);
 function usedUp(c, d) {
   const p = S.pw[c];
@@ -665,6 +694,10 @@ function usedUp(c, d) {
           ? p.escort
           : d === "cupid"
             ? p.cupid
+            : d === "minstrel"
+              ? p.minstrel.left < STORIES || minstrelAt(c) < 0
+              : d === "reficul"
+              ? p.reficul
             : d === "joker"
               ? p.joker.left < 3 || !jokerAlive(c)
               : false;
@@ -678,6 +711,14 @@ function recharge(c, d) {
   if (d === "cupid") {
     p.cupid = false;
     p.cshield = false;
+  }
+  if (d === "reficul") p.reficul = false;
+  if (d === "minstrel") {
+    p.minstrel.left = STORIES;
+    if (minstrelAt(c) < 0) {
+      p.minstrel.id = null;
+      return true;
+    }
   }
   if (d === "joker") {
     p.joker.left = 3;
@@ -714,7 +755,7 @@ function doClaim(c, d, isRe) {
     addLog(`recharges ${DEI[d].n}`, "Third deity");
   } else {
     S.dei[c].push(d);
-    pick = d === "joker";
+    pick = d === "joker" || d === "minstrel";
     addLog(`claims ${DEI[d].n}`, "Third deity");
   }
   {

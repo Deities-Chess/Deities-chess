@@ -40,6 +40,24 @@ function statusLine(c) {
     joker: ever
       ? !jokerAlive(c) ? "Unmasked" : `${free} · ${pw.joker.rev ? "revealed" : "hidden"}`
       : `${pw.joker.left}/3 strikes · ${pw.joker.rev ? "revealed" : "hidden"}`,
+    minstrel:
+      pw.minstrel.id == null
+        ? "Not chosen yet"
+        : minstrelAt(c) < 0
+          ? "Silenced (he has fallen)"
+          : pw.minstrel.left
+            ? `<span class="ok">${pw.minstrel.left}/${STORIES} stories left</span>`
+            : "All stories told",
+    reficul: pw.reficul
+      ? (() => {
+          const s = S.board.find((p) => p && p.c === c && p.sh);
+          return s ? `The ${PN[s.t].toLowerCase()} fades in ${s.sh} move${s.sh > 1 ? "s" : ""}` : "Spent";
+        })()
+      : ((S.fallen || {})[c] || []).some((x) => !S.board[x.sq])
+        ? '<span class="ok">Ready</span>'
+        : (S.fallen[c] || []).length
+          ? "The starting squares are taken"
+          : "A piece must fall first",
   };
 }
 // Ghost Escort mode: how many glides the king has left
@@ -63,7 +81,11 @@ function spent(c, d) {
             ? p.cupid
             : d === "joker"
               ? p.joker.left <= 0
-              : false;
+              : d === "minstrel"
+                ? p.minstrel.id != null && (p.minstrel.left <= 0 || minstrelAt(c) < 0)
+                : d === "reficul"
+                  ? p.reficul
+                  : false;
 }
 const PV = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 function capHTML(c) {
@@ -80,7 +102,7 @@ function capHTML(c) {
 function railHTML(c) {
   const me =
     viewer() === c ? " · you" : S.bot && S.bot.c === c ? ` · ${botName()} · ${botElo(S.bot)} Elo` : "";
-  return `<div class="rail${S.dei[c].length > 3 ? " many" : ""}" aria-label="${CN[c]}'s deities"><span class="rn">${CN[c]}${me}${capHTML(c)}</span>${clkHTML(c)}${S.dei[c].length ? S.dei[c].map((d) => `<div class="fig${spent(c, d) ? " spent" : ""}${d === "horse" && !S.pw[c].horse.act ? " sleep" : ""}" data-c="${c}" data-k="${d}" title="${DEI[d].n}${spent(c, d) ? " (spent)" : ""}">${figSvg(d)}<span>${SHORT[d]}</span><i class="pc ${c}">${G(FIGPC[d])}</i></div>`).join("") : '<span class="note">No deities</span>'}</div>`;
+  return `<div class="rail${S.dei[c].length > 3 ? " many" : ""}" aria-label="${CN[c]}'s deities"><span class="rn">${CN[c]}${me}${capHTML(c)}</span>${clkHTML(c)}${S.dei[c].length ? S.dei[c].map((d) => `<div class="fig${spent(c, d) ? " spent" : ""}${d === "horse" && !S.pw[c].horse.act ? " sleep" : ""}${d === "reficul" && c === S.turn && (calling || shadows().length) ? " call" : ""}" data-c="${c}" data-k="${d}" title="${DEI[d].n}${spent(c, d) ? " (spent)" : ""}">${figSvg(d)}<span>${SHORT[d]}</span><i class="pc ${c}">${G(FIGPC[d])}</i></div>`).join("") : '<span class="note">No deities</span>'}</div>`;
 }
 function boardHTML() {
   const B = S.board,
@@ -90,11 +112,12 @@ function boardHTML() {
   // what needs more than one click (or the bow) is painted over the board by js/aim.js
   if (sel != null && !aimNow())
     for (const m of cur)
-      if (m.from === sel && !["cupid", "joker", "jstep", "horse", ...(RM ? [] : ["assassin", "escort", "ghost", "intercept"])].includes(m.type)) {
+      if (m.from === sel && m.type !== "shadow" && !["cupid", "joker", "jstep", "horse", "story", ...(RM ? [] : ["assassin", "escort", "ghost", "intercept"])].includes(m.type)) {
         const k = tg[m.to] || (tg[m.to] = { sp: false, cap: false });
         if (!["normal", "castle", "ep"].includes(m.type)) k.sp = true;
         if (B[m.to] || m.type === "ep") k.cap = true;
       }
+  const back = calling ? Object.fromEntries(shadows().map((m) => [m.to, m.t])) : {};
   const ck = S.phase !== "draft" && inCheck() ? kingSq(B, S.turn) : -1;
   let h = "";
   for (const r of order)
@@ -131,9 +154,17 @@ function boardHTML() {
         }
       }
       if (p) {
-        inner = `<span class="pc ${p.c}">${G(p.t)}</span>`;
-        lab += ` ${CN[p.c]} ${PN[p.t]}`;
-        if (p.t === "b" && p.caps > 0 && has(S, p.c, "martyr") && !S.pw[p.c].martyr) {
+        inner = `<span class="pc ${p.c}${p.sh ? " shd" : ""}${p.sl ? " slp" : ""}">${G(shape(p))}</span>`;
+        lab += ` ${CN[p.c]} ${p.sh ? "shadow " : ""}${p.mi ? "Minstrel" : PN[p.t]}`;
+        if (p.sl) {
+          inner += `<span class="zzz" title="Asleep for ${p.sl} more move${p.sl > 1 ? "s" : ""}" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span><span class="lft">${"<i></i>".repeat(p.sl)}</span>`;
+          lab += `, asleep for ${p.sl} more move${p.sl > 1 ? "s" : ""}`;
+        }
+        if (p.sh) {
+          inner += `<span class="lft s" title="Fades after ${p.sh} more move${p.sh > 1 ? "s" : ""}">${"<i></i>".repeat(p.sh)}</span>`;
+          lab += `, fades after ${p.sh} more move${p.sh > 1 ? "s" : ""}`;
+        }
+        if (p.t === "b" && p.caps > 0 && !p.sh && !p.sl && has(S, p.c, "martyr") && !S.pw[p.c].martyr) {
           inner += '<span class="bd m" title="Armed Martyr">M</span>';
           lab += ", armed Martyr";
         }
@@ -150,6 +181,11 @@ function boardHTML() {
         ) {
           inner += '<span class="bd j" title="Jester">J</span>';
         }
+      }
+      if (back[i]) {
+        cls.push("call");
+        if (RM) inner = `<span class="pc ${S.turn} shd">${G(back[i])}</span>`; // else js/aim-scenes.js paints it
+        lab += `, call the ${PN[back[i]].toLowerCase()} back as a shadow`;
       }
       if (showWarn() && p) {
         const au = thr.w.concat(thr.b).find((t) => t.from === i);
@@ -201,16 +237,15 @@ function panelHTML() {
     sub = `${CN[ORDER[S.step]]} to choose`;
   } else if (S.pending && viewer()) {
     const me = S.pending.queue[0] === viewer();
-    head = me
-      ? "Choose your Jester"
-      : S.bot
-        ? `${BotName()} is choosing a Jester`
-        : "Opponent is choosing a Jester";
-    sub = me ? "Tap one of your pawns. Your opponent never sees which." : "Waiting…";
+    const mi = pickWhat(S, S.pending.queue[0]) === "minstrel",
+      who = mi ? "Minstrel" : "Jester";
+    head = me ? `Choose your ${who}` : S.bot ? `${BotName()} is choosing a ${who}` : `Opponent is choosing a ${who}`;
+    sub = !me ? "Waiting…" : mi ? "Tap one of your pawns. It takes his shape, and both of you see him." : "Tap one of your pawns. Your opponent never sees which.";
   } else if (S.pending) {
-    const c = S.pending.queue[0];
-    head = `${CN[c]}: choose your Jester`;
-    sub = `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
+    const c = S.pending.queue[0],
+      mi = pickWhat(S, c) === "minstrel";
+    head = `${CN[c]}: choose your ${mi ? "Minstrel" : "Jester"}`;
+    sub = mi ? "Tap one of your pawns. It takes his shape for all to see." : `Tap one of your pawns. ${CN[opp(c)]}, look away.`;
   } else if (S.phase === "over") {
     head = S.result;
     sub = net
@@ -249,6 +284,7 @@ function panelHTML() {
     !(S.bot && S.turn === S.bot.c) &&
     S.third[S.turn] === "avail" &&
     !inCheck() &&
+    claimSafe() &&
     (!net || (net.me === S.turn && canAct()));
   const jk = !viewer() && S.phase === "play" && has(S, S.turn, "joker") && !S.pw[S.turn].joker.rev;
   if (S.chaos && S.phase !== "draft") sub = "Chaos mode" + (sub ? " · " + sub : "");
@@ -277,6 +313,7 @@ function panelHTML() {
     ${ico("wrn", warnOn ? "Warnings: on" : "Warnings: off", warnOn, warnOn ? '<path d="M12 3 2 20h20zM12 10v4m0 3v.5"/>' : '<path d="M12 3 2 20h20zM12 10v4m0 3v.5M3 3l18 18"/>')}</div>`;
   const acts = [
     canClaim ? '<button class="btn pri" id="claim">Third deity</button>' : "",
+    shadows().length ? `<button class="btn${calling ? "" : " pri"}" id="shade">${calling ? "Not now" : "Call a shadow"}</button>` : "",
     jk ? '<button class="btn" id="peek">Hold to see my Jester</button>' : "",
     S.phase === "over" && S.log.some((l) => l.fen)
       ? '<button class="btn pri" id="review">Game review</button>'
@@ -414,6 +451,7 @@ function render() {
   on0("again", again);
   on0("ease", campEasier);
   on0("skipb", campSkip);
+  on0("shade", () => callShadow(!calling));
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();
@@ -532,7 +570,7 @@ function render() {
 if ($("#rg"))
   $("#rg").innerHTML = KEYS.map(
     (d) =>
-      `<div><h3 style="display:flex;gap:8px;align-items:center"><span style="width:26px;color:var(--lap)">${svg(d)}</span>${DEI[d].n}</h3><p>${DEI[d].t}</p></div>`,
+      `<div><h3 style="display:flex;gap:8px;align-items:center"><span style="width:26px;color:var(--lap)">${svg(d)}</span>${DEI[d].n}</h3><p>${DEI[d].t}</p>${deityLock[d] ? `<p class="note">${deityLock[d]}.</p>` : ""}</div>`,
   ).join("");
 
 // Story themes that are open from the start; "The Pact" (js/themes.js) joins them in the picker

@@ -14,9 +14,9 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 - **Play online:** host a game and send the 6-character code to a friend (needs an internet connection; both players need the same version. If a direct connection between your networks is not possible, the game switches to a relay automatically).
 - **Challenge Reficul:** play the computer at 500 to 3500 Elo.
 - **Challenge the Jester:** a trickster computer opponent who always plays Jester's Trap.
-- **Tutorial and puzzles:** one lesson per deity, 10 puzzles that can only be solved with a deity power, and random puzzles for all six deities that get harder as you solve them (levels 1 to 12).
+- **Tutorial and puzzles:** one lesson per deity, 16 puzzles that can only be solved with a deity power, and random puzzles for all eight deities that get harder as you solve them (levels 1 to 12).
 
-## The six deities
+## The eight deities
 
 | Deity | Piece | Power |
 |---|---|---|
@@ -26,6 +26,8 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 | The Royal Escort | King and rook | Once: the king rides with a friendly rook and lands behind it or in front of it. Can escape check. |
 | Cupid | Queen | Once: convert the first enemy pawn in any of the queen's lines. |
 | The Jester | Secret pawn | Three uses: strike an enemy piece beside it, or step diagonally forward. |
+| The Minstrel | Chosen pawn | Three uses: an enemy piece next to him, even the king, sleeps for its next three moves. Unlocked by finishing chapter one. |
+| Reficul | Any lost piece | Once: a lost piece returns to its starting square as a shadow and fades after your third move. Unlocked by reading Reficul's side. |
 
 ## Game modes
 

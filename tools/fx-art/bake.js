@@ -10,7 +10,7 @@ const FIGS = {
   masksmile: ["CA_MASK.smile(1)", 80, 80, 40, 40, 4],
   maskevil: ["CA_MASK.evil(1)", 80, 80, 40, 40, 4],
 };
-const LANDS = ["assassin", "forge", "martyr", "escort", "cupid", "joker", "ascended", "celestial"];
+const LANDS = ["assassin", "forge", "martyr", "escort", "cupid", "joker", "ascended", "celestial", "hades"];
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1100, height: 900 } });

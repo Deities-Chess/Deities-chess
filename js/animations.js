@@ -118,6 +118,9 @@ const FXNAME = {
   horse: "The Horse Smith",
   escort: "Royal Escort",
   ghost: "Ghost Escort",
+  story: "The Minstrel’s Story",
+  shadow: "Reficul’s Shadow",
+  mpick: "The Minstrel",
 };
 function playFx(f) {
   try {
@@ -125,7 +128,7 @@ function playFx(f) {
     let land = 0, // when the move itself is done and what follows from it may begin (ms)
       d = TYPE2D[f.k];
     const aimed = FXS.aimed && FXS.aimed.k === f.k && FXS.aimed.to === f.to && performance.now() - FXS.aimed.at < 500;
-    FXS.head = aimed ? { horse: 440, cupid: 1015, joker: f.reveal ? 640 : 0, assassin: 560, escort: 420 }[f.k] || 0 : 0;
+    FXS.head = aimed ? { horse: 440, cupid: 1015, joker: f.reveal ? 640 : 0, assassin: 560, escort: 420, story: 430, shadow: 430 }[f.k] || 0 : 0;
     FXS.aimed = null;
     if (d) pulseFig(f.c, d);
     if (RM) land = calmFx(f);
@@ -169,6 +172,16 @@ function playFx(f) {
           else SCN.trick(f);
           land = f.reveal ? 2500 : 750;
           break;
+        case "story":
+          land = SCN.story(f);
+          break;
+        case "shadow":
+          land = SCN.shadow(f);
+          break;
+        case "mpick":
+          pulseFig(f.c, "minstrel");
+          SCN.mpick(f);
+          break;
         case "jpick":
           pulseFig(f.c, "joker");
           SCN.pick(f.c);
@@ -200,7 +213,7 @@ function playFx(f) {
         break;
       case "chaos":
         startFx("Chaos mode");
-        for (const c of ["w", "b"]) KEYS.forEach((d, i) => setTimeout(() => pulseFig(c, d), 3000 + i * 120));
+        for (const c of ["w", "b"]) S.dei[c].forEach((d, i) => setTimeout(() => pulseFig(c, d), 3000 + i * 120));
         break;
       case "offer":
         sfx("chime");
@@ -236,6 +249,9 @@ function playFx(f) {
       land += 300;
     }
     if (f.disarmed) SCN.disarmed(f.disarmed, land);
+    if (f.faded) SCN.fade(f.faded, land);
+    if (f.woke) SCN.wake(f.woke, land + (f.slept ? 500 : 60));
+    if (f.slept && !f.over) SCN.slept(f, land + 100);
     if (f.over && /^Checkmate/.test(S.result || "")) MOVES.mateScene(land + 60);
     else if (f.over) MOVES.endScene(land + 150);
     else if (f.check) MOVES.checkScene(land + 20);
@@ -264,8 +280,9 @@ function dealAgain() {
 }
 /* reduced motion: a sound, light on the squares and the name of the ability */
 function calmFx(f) {
-  if (["draft", "start", "trapgo", "chaos", "offer", "end", "jpick"].includes(f.k)) {
+  if (["draft", "start", "trapgo", "chaos", "offer", "end", "jpick", "mpick"].includes(f.k)) {
     if (f.k === "jpick") sfx("jokerSmall");
+    if (f.k === "mpick") sfx("lute");
     return 0;
   }
   const mate = f.over && /^Checkmate/.test(S.result || ""),
@@ -299,6 +316,8 @@ const DCOL = {
   escort: "#2d56c8",
   joker: "#7b3fc4",
   martyr: "#b8860b",
+  minstrel: "#12858c",
+  reficul: "#6d5a8c",
 };
 const TYPE2D = {
   cupid: "cupid",
@@ -308,6 +327,8 @@ const TYPE2D = {
   escort: "escort",
   joker: "joker",
   jstep: "joker",
+  story: "minstrel",
+  shadow: "reficul",
 };
 let thr = { w: [], b: [] },
   warnOn = true;

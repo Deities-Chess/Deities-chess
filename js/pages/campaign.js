@@ -136,8 +136,9 @@ function drawMap() {
         sfx("card");
       }),
   );
-  $("#cmpd").innerHTML = c.dei.length
-    ? `<span>Valerie's deities</span>${c.dei.map((d) => `<span title="${DEI[d].n}">${figSvg(d)}</span>`).join("")}`
+  const own = campOwn();
+  $("#cmpd").innerHTML = own.length
+    ? `<span>Valerie's deities</span>${own.map((d) => `<span title="${DEI[d].n}">${figSvg(d)}</span>`).join("")}`
     : "<span>Valerie has no deities yet</span>";
 }
 
@@ -430,7 +431,10 @@ function showPage(i) {
     $("#sbnext").onclick = () => (P.film ? campFilm() : P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
   }
   $("#sbnext").focus({ preventScroll: true });
-  if (P.end && c.ch <= stCh) campSet({ ch: stCh + 1 });
+  if (P.end && c.ch <= stCh) {
+    campSet({ ch: stCh + 1 });
+    stLater(2600, deityNews);
+  }
   for (const [ms, k] of P.fx || []) stLater(ms, () => sfx(k));
   // once everything has happened the picture rests, so an open book costs no battery
   stLater(15000, () => pic.classList.add("rest"));
@@ -461,7 +465,7 @@ const CHOICE_TXT = {
 function stTeam(n) {
   if (!campPicks(n)) return;
   const t = $("#sbt"),
-    all = campGet().dei;
+    all = campOwn();
   t.insertAdjacentHTML("beforeend", `<div class="team" role="group" aria-label="The deities you take along"><p id="teamt"></p>${all.map((d) => `<button type="button" data-d="${d}" title="${DEI[d].t}">${figSvg(d)}<span>${SHORT[d]}</span></button>`).join("")}</div>`);
   const draw = (note) => {
     const team = campTeam(n);
@@ -529,6 +533,6 @@ function pageBoot() {
       history.replaceState(null, "", PAGES.camp);
     } catch (e) {}
     openStory(after - 1, CHAPTERS[after - 1].after);
-  }
+  } else setTimeout(() => stAt < 0 && deityNews(), 1500); // for those who had read that far before the two existed
 }
 function pageRender() {}

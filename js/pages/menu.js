@@ -61,7 +61,7 @@ function menuFilm(el) {
   stir();
 }
 function pageBoot() {
-  $("#crown").innerHTML = KEYS.map((d, i) => `<span style="--i:${i}">${figSvg(d)}</span>`).join("");
+  $("#crown").innerHTML = openKeys().map((d, i, a) => `<span style="--i:${i};--step:${80 / (a.length - 1)}deg">${figSvg(d)}</span>`).join("");
   $("#m-jfig").innerHTML = figSvg("joker");
   $("#m-trapfig").innerHTML = figSvg("joker");
   const sc = $("#mscene");
@@ -74,6 +74,8 @@ function pageBoot() {
   } catch (e) {}
   lobbyBoot();
   menuFilm(sc);
+  // for those who had read that far before the two new deities existed
+  setTimeout(deityNews, document.body.classList.contains("mopen") ? 5000 : 1200);
 }
 function pageRender() {
   const c = $("#m-cont");

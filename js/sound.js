@@ -266,6 +266,30 @@ const SFX = {
     tone(980, 0, 0.9, { type: "triangle", g: 0.12 });
     [523, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.09, 0.5, { g: 0.08 }));
   },
+  // the Minstrel touches his lute
+  lute() {
+    [294, 440, 587, 740].forEach((f, i) => (tone(f, i * 0.06, 1.3, { type: "triangle", g: 0.12, a: 0.003 }), tone(f * 2, i * 0.06, 0.5, { g: 0.03, a: 0.002 })));
+  },
+  // his song, and the sleep that comes with it
+  lullaby() {
+    [587, 740, 880, 740, 587, 494, 440].forEach((f, i) => (tone(f, i * 0.16, 1, { type: "triangle", g: 0.11, a: 0.003 }), tone(f / 2, i * 0.16, 1.2, { g: 0.05 })));
+    [220, 294, 370].forEach((f) => tone(f, 1.15, 2.2, { g: 0.06, a: 0.3 }));
+  },
+  // somebody wakes
+  wake() {
+    [440, 587, 880].forEach((f, i) => tone(f, i * 0.07, 0.4, { type: "triangle", g: 0.09 }));
+  },
+  // something answers from below
+  dread() {
+    [55, 58.3, 82].forEach((f, i) => tone(f, i * 0.1, 2, { type: "sawtooth", g: 0.06, a: 0.5 }));
+    noise(0, 1.8, { g: 0.12, type: "lowpass", f: 200, to: 90, q: 1 });
+  },
+  // a shadow comes or goes
+  shade() {
+    noise(0, 0.9, { g: 0.22, f: 1400, to: 180, q: 1.2 });
+    tone(330, 0, 0.9, { g: 0.07, to: 110, a: 0.05 });
+    tone(349, 0.04, 0.9, { g: 0.05, to: 116, a: 0.05 });
+  },
   ascend() {
     [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) =>
       tone(f, i * 0.11, 1.2, { type: "triangle", g: 0.08 }),

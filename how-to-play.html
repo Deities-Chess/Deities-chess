@@ -19,6 +19,8 @@
     />
     <link rel="stylesheet" href="css/base.css?v=2.0.1" />
     <link rel="stylesheet" href="css/board.css?v=2.0.1" />
+    <link rel="stylesheet" href="css/minstrel-font.css?v=2.0.1" />
+    <link rel="stylesheet" href="css/new-deities.css?v=2.0.1" />
     <link rel="stylesheet" href="css/aim.css?v=2.0.1" />
     <link rel="stylesheet" href="css/draft.css?v=2.0.1" />
     <link rel="stylesheet" href="css/dialogs.css?v=2.0.1" />
@@ -94,7 +96,7 @@
           <a class="btn hback" href="index.html">← Menu</a>
           <h2>How to play</h2>
           <p class="note">Deity powers and table rules</p>
-          <h3 class="sh">The six deities</h3>
+          <h3 class="sh">The eight deities</h3>
           <div class="rg" id="rg"></div>
           <h3 class="sh" style="margin-top: 1.4em">Game modes</h3>
           <p class="note">
@@ -131,6 +133,15 @@
               and then the square diagonally behind it.
             </li>
             <li>
+              <b>Minstrel.</b> Before the first move you choose which pawn he is. Choose him, then a lit enemy
+              on a square next to him, and he sings it to sleep for three moves. If he could also capture that
+              piece, choose the Minstrel again for the story or the piece again to take it.
+            </li>
+            <li>
+              <b>Reficul.</b> Press Call a shadow, or his figure beside the board, and choose one of your lost
+              pieces on the square where it began the game.
+            </li>
+            <li>
               Press Esc or an empty square to stop aiming. With the keyboard, pressing Enter on a square shows
               a list of the possible moves instead.
             </li>
@@ -140,6 +151,12 @@
             <li>
               Normal chess applies otherwise: castling, en passant, promotion, check, checkmate and stalemate.
               The 50-move rule and threefold repetition aren't tracked.
+            </li>
+            <li>
+              A sleeping piece gives no check, and a sleeping king can't run: if nothing else helps against a
+              check, it is mate. If a side is not in check and has no move only because someone sleeps, it is
+              not stalemate: the turn is slept through and the other side moves again. The two kings may never
+              stand side by side, even when one of them sleeps.
             </li>
             <li>
               Draft order is White, Black, White, Black. Cupid and the Royal Escort can each belong to only
@@ -166,12 +183,12 @@
             </li>
             <li>
               Tutorial and puzzles: the main menu has a lesson for each deity and puzzles that can only be
-              solved with a deity power. Random puzzles exist for all six deities: each is built on the spot
+              solved with a deity power. Random puzzles exist for every deity you have unlocked: each is built on the spot
               and checked so that the deity power is the only answer, and every one you solve without a hint
               makes the next puzzle for that deity a level harder (up to level 12).
             </li>
             <li>
-              Chaos mode skips the draft: both players get all six deities, and the third deity can only
+              Chaos mode skips the draft: both players get every deity they have unlocked, and the third deity can only
               recharge one of them.
             </li>
             <li>

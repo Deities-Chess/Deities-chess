@@ -8,6 +8,8 @@ const GFAM = {
   joker: ["joker", "jstep"],
   martyr: ["normal"],
   escort: ["escort"],
+  minstrel: ["story"],
+  reficul: ["shadow"],
 };
 const GMAX = 12;
 function mrng(seed) {
@@ -22,8 +24,23 @@ function mrng(seed) {
 }
 const GVAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 // how hard a level should be: at least this many tempting wrong moves and pieces on the board
-const GK = { assassin: 0.9, horse: 0.4, martyr: 0.45, escort: 0.45, cupid: 0.5, joker: 0.5 };
+const GK = { minstrel: 0.4, reficul: 0.6, assassin: 0.9, horse: 0.4, martyr: 0.45, escort: 0.45, cupid: 0.5, joker: 0.5 };
 const gNeed = (lv, d) => ({ decoy: Math.floor((lv - 1) * (GK[d] || 0.5)), pieces: 5 + Math.floor(lv * 0.6) });
+// the moves of the side to move that end the game at once
+const gMates = (T) => gen(T, T.turn).filter((m) => {
+  const { S: U } = apply(T, m, "q"),
+    o = opp(T.turn);
+  return attacked(U.board, kingSq(U.board, o), T.turn) && !attacked(U.board, kingSq(U.board, T.turn), o) && !legal(U, o).length;
+});
+// whether m ends the game with the next move, whatever the other side answers
+function gForces(T, m) {
+  const c = T.turn,
+    U = apply(T, m, "q").S,
+    o = opp(c);
+  if (attacked(U.board, kingSq(U.board, c), o)) return false;
+  const L = legal(U, o);
+  return !!L.length && L.every((r) => gMates(apply(U, r, "q").S).length);
+}
 function genTry(d, rnd, lv) {
   lv = lv || 1;
   const ri = (n) => Math.floor(rnd() * n),
@@ -50,6 +67,8 @@ function genTry(d, rnd, lv) {
   const extraB = ri(2) + Math.floor(lv / 3),
     extraW = ri(2) + Math.floor(lv / 4);
   let jk = null,
+    mi = null,
+    fell = null,
     caps = null,
     esc = d === "escort";
   if (esc) {
@@ -79,8 +98,21 @@ function genTry(d, rnd, lv) {
       for (let k = 0; k < 8 && !put("w", t, 2 + ri(5), ri(8)); k++);
     }
   } else {
-    const kf = ri(8),
+    let kf = ri(8),
       kr = rnd() < 0.85 ? 0 : 1;
+    if (d === "reficul") {
+      // one of the fallen looks straight at the king from its starting square
+      const H = [["Q", 3], ["R", 0], ["R", 7], ["B", 2], ["B", 5], ["Q", 3]],
+        [t, f] = pk(H),
+        [dr, df] = pk(t === "Q" ? [[-1, 0], [-1, 1], [-1, -1]] : t === "R" ? [[-1, 0]] : [[-1, 1], [-1, -1]]),
+        far = 3 + ri(5);
+      kr = 7 + dr * far;
+      kf = f + df * far;
+      if (kr < 0 || kf < 0 || kf > 7) return null;
+      fell = [...new Set([t + NAME(I(7, f)), ...Array.from({ length: ri(2) + (lv > 2 ? 1 : 0) }, () => pk(H)).map((x) => x[0] + NAME(I(7, x[1])))])];
+      for (let k = 1; k < far; k++) P[I(7 + dr * k, f + df * k)] = "x";
+      for (const x of fell) P[SQ(x.slice(1))] = "x";
+    }
     put("b", "k", kr, kf);
     let jland = null;
     if (d === "joker") {
@@ -141,6 +173,18 @@ function genTry(d, rnd, lv) {
       const [a2, b2] = pk(KN);
       if (put("w", "n", Lr + a2, Lf + b2) === false) return null;
       if (lv >= 4 && rnd() < 0.5) for (let k = 0; k < 8 && !put("w", "n", ...near(kr + 3, kf, 3, 3)); k++);
+    }
+    if (d === "minstrel") {
+      // he stands next to the king, or next to somebody who guards him
+      let q = [kr, kf];
+      if (rnd() < 0.45) {
+        const g = Object.keys(P).filter((k) => P[k] !== "bk" && P[k][0] === "b").map(Number);
+        if (g.length) q = ((k) => [R(k), F(k)])(pk(g));
+      }
+      mi = false;
+      for (let k = 0; k < 10 && mi === false; k++) mi = put("w", "p", ...near(...q, 1, 1));
+      if (mi === false) return null;
+      for (let j = 1 + ri(2); j-- > 0;) for (let k = 0; k < 8 && !put("w", pk(["q", "r", "r"]), 1 + ri(7), ri(8)); k++);
     }
     if (d === "cupid") {
       for (let k = 0; k < 20 && !put("w", "q", 2 + ri(6), ri(8)); k++);
@@ -212,7 +256,7 @@ function genTry(d, rnd, lv) {
   const pcs = Object.entries(P)
     .map(([k, v]) => v[0] + v[1].toUpperCase() + NAME(+k))
     .join(" ");
-  const L = { pcs, dei: { w: [d] }, jk: jk != null ? NAME(jk) : null, ha: d === "horse", caps, lv };
+  const L = { pcs, dei: { w: [d] }, jk: jk != null ? NAME(jk) : null, ha: d === "horse", mi: mi == null ? null : NAME(mi), fell: fell && fell.join(" "), caps, lv };
   const T = mkPos(L);
   if (jk != null && !T.board[jk]) return null;
   const n = T.board.filter(Boolean).length;
@@ -236,6 +280,22 @@ function genTry(d, rnd, lv) {
       1 +
       Math.min(3, gen(T, "w").filter((m) => m.from === wk).length - 1);
     sol = [{ f: NAME(L2[0].from), t: NAME(L2[0].to), k: "escort" }];
+  } else if (d === "minstrel") {
+    // the story first, and mate with the next move; nothing else may be as fast
+    if (gMates(T).length) return null;
+    const all = legal(T, "w"),
+      tell = all.filter((m) => m.type === "story");
+    if (!tell.length || n > 9 + lv) return null;
+    const good = tell.filter((m) => gForces(T, m));
+    if (good.length !== 1 || all.some((m) => m.type !== "story" && gForces(T, m))) return null;
+    const m = good[0],
+      U = apply(T, m).S,
+      rep = legal(U, "b"),
+      // Black answers with the move that leaves White the fewest ways to win
+      r = rep.map((r) => [r, gMates(apply(U, r, "q").S).length, U.board[r.to] ? 1 : 0]).sort((a, b) => a[1] - b[1] || b[2] - a[2])[0];
+    decoy = tell.length - 1 + all.filter((x) => x.type !== "story" && attacked(apply(T, x).S.board, bk, "w")).length;
+    sol = [{ f: NAME(m.from), t: NAME(m.to), k: "story" }, { opp: 1, f: NAME(r[0].from), t: NAME(r[0].to), k: r[0].type }, ((x) => ({ f: NAME(x.from), t: NAME(x.to), mate: 1 }))(gMates(apply(U, r[0], "q").S)[0])];
+    L.king = T.board[m.to].t === "k";
   } else {
     const mates = [],
       good = [];
@@ -345,13 +405,28 @@ const GTXT = {
     hint: (s) => `The king rides from ${s.f}. Check which landing squares Black controls.`,
   },
 };
+Object.assign(GTXT, {
+  minstrel: {
+    t: "The Minstrel’s Story",
+    goal: "White to move: a story first, then mate with the next move.",
+    text: `<p>Your Minstrel can put any enemy piece next to him to sleep for ${SLEEP} moves, even the king. Who sleeps can’t move, capture or guard anything.</p>`,
+    hint: (s) => `He stands on ${s.f}. Who of his neighbours must not wake?`,
+  },
+  reficul: {
+    t: "Out of the shadows",
+    goal: "White to move and mate in one, with a deity power.",
+    text: "<p>Some of your pieces have fallen. Reficul can call one of them back as a shadow, on the square where it began. Press <b>Call a shadow</b> to see where.</p>",
+    hint: () => "Which of the shadows would look straight at the king?",
+  },
+});
 const GAFTER = {
+  minstrel: "Mate! Nobody could help a king whose guard, or who himself, was fast asleep.",
   martyr: "Black had to take the bishop, and the Martyr took the capturer down with it.",
   escort: "The king rode to the only safe square.",
 };
 function gLevels() {
   const d = puzDone();
-  return Object.assign({ assassin: 1, horse: 1, martyr: 1, escort: 1, cupid: 1, joker: 1 }, d.lv || {});
+  return Object.assign({ assassin: 1, horse: 1, martyr: 1, escort: 1, cupid: 1, joker: 1, minstrel: 1, reficul: 1 }, d.lv || {});
 }
 function gDress(L, d) {
   const g = GTXT[d];
