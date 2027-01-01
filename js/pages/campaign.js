@@ -397,6 +397,8 @@ function showPage(i) {
   // the second half of the chapter is only open once its boss is beaten
   if (i >= C.after && c.won <= stCh) return showPage(C.fight);
   stAt = i;
+  // what somebody gives her on the way is hers from that page on, also if the page was skipped
+  if (!c.song && C.pages.some((p, k) => p.gift === "minstrel" && k <= i)) campSet({ song: true });
   stClear();
   bookMood(DARK_PAGES.has(P.s) ? "dark" : "");
   // the same picture moves on to its next moment; any other page brings a new picture

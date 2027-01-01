@@ -124,8 +124,19 @@ const CH2 = [
     s: "minstrel",
     b: 1,
     a: "The song paints a picture in the air: a pink forest, and Cupid with his bow among the trees.",
-    t: "<p class='song'><i>“There is a wood no map has shown,<br />where every lost heart finds its own.<br />And Cupid, with his golden string,<br />can mend the most unmendable thing.”</i></p><p>When Valerie looks up, the minstrel is gone. Only the bells still ring.</p>",
-    fx: [[100, "lute"], [2600, "chime"], [5200, "jingle"]],
+    t: "<p class='song'><i>“There is a wood no map has shown,<br />where every lost heart finds its own.<br />And Cupid, with his golden string,<br />can mend the most unmendable thing.”</i></p>",
+    fx: [[100, "lute"], [2600, "chime"]],
+  },
+  {
+    s: "minstrel",
+    b: 2,
+    gift: "minstrel",
+    a: "The notes of the song float from the lute to Valerie and gather into a small light in front of her.",
+    t:
+      "<p>The last notes do not fade. They drift across the hall and gather into a small light before Valerie, warm as a candle.</p>" +
+      say("Minstrel", "A little help for the road. Sing it once to whoever stands in your way, and even a king will nod off.") +
+      "<p><b>The Minstrel’s Story is yours.</b> When Valerie looks up, he is gone. Only the bells still ring.</p>",
+    fx: [[200, "chime"], [900, "recharge"], [5200, "jingle"]],
   },
   {
     s: "fields",
@@ -157,7 +168,7 @@ const CH2 = [
   {
     s: "hammer",
     a: "The Horse Smith beside a chessboard. A black knight leaps, captures a white bishop and also strikes a white rook next to it.",
-    t: "<h3>The battle at the forge</h3><ul class='goal'><li>You play White. <b>Checkmate the Horse Smith's king.</b></li><li>His power sleeps until you capture one of his knights. Then his other knight strikes <b>two pieces at once, as often as he likes</b>.</li><li>So leave both knights alone, or take the second one quickly.</li><li>The Assassin fights for you now: once, one of your rooks may pass through a piece.</li></ul>",
+    t: "<h3>The battle at the forge</h3><ul class='goal'><li>You play White. <b>Checkmate the Horse Smith's king.</b></li><li>His power sleeps until you capture one of his knights. Then his other knight strikes <b>two pieces at once, as often as he likes</b>.</li><li>So leave both knights alone, or take the second one quickly.</li><li>The Assassin fights for you now: once, one of your rooks may pass through a piece.</li><li>The Minstrel helps too: first choose his pawn. Once, it sings an enemy beside it <b>to sleep for three moves</b>, even the king.</li></ul>",
     battle: "Challenge the Horse Smith",
   },
   {

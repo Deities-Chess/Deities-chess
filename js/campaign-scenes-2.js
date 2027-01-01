@@ -158,7 +158,7 @@ Object.assign(CA_SCENES, {
     );
   },
 
-  /* 2. the masked minstrel. beat 1: his song shows a forest */
+  /* 2. the masked minstrel. beat 1: his song shows a forest, beat 2: the song gathers into a light, his gift to her */
   minstrel() {
     const r = caRnd(23);
     const tree = (x, y, s, a, b) => caG(x, y, s, caP("M-14 0C-10-60-16-100-40-140M14 0C10-60 18-104 44-146M-4-60L4-150", "none", "#4a2440", 15) + caP("M-60-120C-116-130-116-206-64-214-60-270 30-284 52-238 108-250 128-180 92-150 84-106 20-112 0-124-20-106-44-108-60-120z", a, "#7a2a5e", 4) + caP("M-70-190Q-50-226-14-222M20-200Q50-214 74-186", "none", b, 5, 'opacity=".8"'));
@@ -171,7 +171,12 @@ Object.assign(CA_SCENES, {
       caLayer(forest, "n1 a-dream") +
       caBit(210, 176, 400, 480, caG(390, 640, 1.36, caMinstrel()), "a-sway") +
       caBit(850, 290, 240, 366, `<g transform="translate(970 648) scale(1.06)">${caVal({ mood: "still" })}</g>`, "a-breathe") +
-      caNote(520, 330, 1.1, 0) + caNote(600, 280, 0.9, 2) + caNote(300, 250, 0.9, 1) + caNote(660, 380, 1, 3) + caNote(480, 210, 0.8, 4) + caMotes(8, "#ffe9b0", 6) + caVig()
+      caNote(520, 330, 1.1, 0) + caNote(600, 280, 0.9, 2) + caNote(300, 250, 0.9, 1) + caNote(660, 380, 1, 3) + caNote(480, 210, 0.8, 4) +
+      // five lines of music from the lute to the light, and the notes that travel along them
+      caLayer([-16, -8, 0, 8, 16].map((d) => caP(`M452 ${470 + d * 0.4}C560 ${400 + d} 640 ${560 + d} 740 ${480 + d}S830 ${420 + d * 0.4} 862 440`, "none", "#a8f2ea", 2.4, 'opacity=".75"')).join(""), "n2") +
+      [0, 1, 2, 3].map((i) => caBit(440, 424, 48, 62, caG(464, 462, 0.95, caP("M-4 6V-30L16-36V0", "none", i % 2 ? "#ffe9a0" : "#eafffb", 4) + caE(-9, 7, 7, 5.4, i % 2 ? "#ffe9a0" : "#eafffb") + caE(11, 1, 7, 5.4, i % 2 ? "#ffe9a0" : "#eafffb")), "n2 a-giftnote", `--i:${i}`)).join("") +
+      caBit(752, 330, 220, 220, caE(862, 440, 104, 104, "url(#k-glow)", 0.9) + `<circle cx="862" cy="440" r="33" fill="#1f7f86" stroke="${CO}" stroke-width="3.4"/><circle cx="862" cy="440" r="26" fill="#8fe6e0"/>` + caP("M846 424q6-10 18-10", "none", "#fff", 4) + caG(861, 449, 0.92, caP("M-5 4V-22L13-27V-1", "none", "#123a4a", 4.4) + caE(-10, 5, 7, 5.4, "#123a4a") + caE(8, 0, 7, 5.4, "#123a4a")), "n2 a-gift") +
+      caMotes(8, "#ffe9b0", 6) + caVig()
     );
   },
 

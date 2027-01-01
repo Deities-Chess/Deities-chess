@@ -15,7 +15,7 @@ function campGet() {
   try {
     const v = JSON.parse(localStorage.getItem(CAMP_KEY) || "null");
     if (v && typeof v === "object")
-      return { ch: v.ch | 0, won: v.won | 0, dei: Array.isArray(v.dei) ? v.dei.filter((k) => DEI[k]) : [], lost: v.lost || {}, ease: v.ease || {}, team: v.team || {} };
+      return { ch: v.ch | 0, won: v.won | 0, song: !!v.song, dei: Array.isArray(v.dei) ? v.dei.filter((k) => DEI[k]) : [], lost: v.lost || {}, ease: v.ease || {}, team: v.team || {} };
   } catch (e) {}
   return d;
 }
@@ -31,10 +31,10 @@ const openKeys = () => KEYS.filter(deityOpen);
 // online, the other player's own device decides what they may choose
 const deityHas = (c, d) => (net && net.me !== c) || deityOpen(d);
 const deityLock = { minstrel: "Finish chapter one of the story to unlock him", reficul: "Read Reficul’s side of the story to unlock him" };
-// the deities Valerie can take into a battle: those she has won, and the Minstrel
+// the deities Valerie can take into a battle: those she has won, and the Minstrel once he has sung for her (chapter two)
 const campOwn = () => {
   const c = campGet();
-  return [...(c.ch >= DEITY_CH.minstrel ? ["minstrel"] : []), ...c.dei];
+  return [...(c.song || c.ch >= 2 ? ["minstrel"] : []), ...c.dei];
 };
 // a deity that has just been won is shown once, on the map, in the book and in the menu
 function deityNews() {
@@ -86,7 +86,7 @@ const BATTLES = {
     d: "horse",
     elo: 900,
     t: "The Borrowed Horse",
-    dei: ["assassin"],
+    dei: ["assassin", "minstrel"], // the Minstrel's song, given to her just before
     fell: "The Horse Smith bows his head",
     after: "Princess Valerie has earned the horse that knows the way.",
     lost: "Only checkmate wins the horse.",
