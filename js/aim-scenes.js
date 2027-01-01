@@ -2,13 +2,14 @@
 // They are painted on the stage of js/fx-stage.js with the props of js/fx-scenes.js and last until the player decides.
 //   chosen   the piece is selected: fire, masks or hearts show what it can reach
 //   aimed    the board opens onto the landscape of the deity, and the blow hangs in the air
+//   threat   a warning is clicked: the same picture, seen from the other side
 //   bow      the queen is dragged and pulls the string
 // When the power is used, its scene takes over from the same picture (FXS.head). With reduced motion aim.js draws
 // a still picture instead, and nothing here runs.
 const AIMFX = (() => {
   const X = FXS,
-    { cl, at, eo, io, back, mix, rn, PI2, xy, piece, fig, glow, shaft, alpha, move, disc, ring, art, star, sparks, rays, gather, blast, words, round } = X,
-    { heart, flame, petal, card, smoke, beam, crack, HOT, MAUL, bowArt, arrowArt, night, HEART } = PROPS,
+    { cl, at, eo, io, back, mix, rn, PI2, xy, piece, fig, glow, shaft, alpha, move, disc, ring, poly, art, star, sparks, gather, blast, round, title } = X,
+    { heart, flame, petal, card, smoke, beam, crack, MAUL, bowArt, arrowArt, night, crown, HEART, FLAME, DAGGER, HALBERD, SWORD2, SHIELD_L, SHIELD_R, candle, halo, wing, feather } = PROPS,
     G = () => X.G;
   let act = null, // the scene that is on
     key = "",
@@ -58,12 +59,12 @@ const AIMFX = (() => {
     g.restore();
     if (open < 11) ring(o.x, o.y, open, 0.12, o.col, 1 - at(t, 240, 460));
   }
-  function plate(i, e, o, t) {
+  function plate(i, e, o, t, flat) {
     if (e <= 0) return;
     const c = xy(i),
       g = G();
     move(c.x, c.y, 0, e, () => {
-      glow(0, 0, 1 + 0.08 * Math.sin(t / 260 + i), o.col, o.bright ? 0.6 : 0.4, !o.bright);
+      if (!flat) glow(0, 0, 1 + 0.08 * Math.sin(t / 260 + i), o.col, o.bright ? 0.6 : 0.4, !o.bright);
       round(-0.48, -0.48, 0.96, 0.96, 0.1);
       g.fillStyle = o.plate;
       g.fill();
@@ -85,21 +86,33 @@ const AIMFX = (() => {
       alpha(Math.sin(u * Math.PI), () => disc(x + (rn(i, 6) - 0.5) * 0.9 + Math.sin(u * 7 + i) * 0.08, y + 0.4 - u * h, 0.035 * (1.3 - u), cols[i % cols.length]));
     }
   };
+  // a horseshoe in flat colours, h high
+  const SHOE = "M-10 13C-20-3-13-16 0-16S20-3 10 13",
+    shoe = (x, y, h, col, o = {}) =>
+      art(x, y, h / 40, [["#3a1206", SHOE, 10.5], ["#3a1206", "M-16 13H-5M5 13H16", 7], [col, SHOE, 6.6], [col, "M-15 13H-6M6 13H15", 3.6], ["#3a1206", "M-14.2 3v.1M-13.4-5.5v.1M-7.5-12.6v.1M7.5-12.6v.1M13.4-5.5v.1M14.2 3v.1", 2.1]], o),
+    FIRE = "#ff8a2a",
+    fire = (x, y, h, t, a = 1) => {
+      const rot = Math.sin(t / 90 + x * 9) * 0.1,
+        k = h / 27;
+      if (k <= 0) return;
+      art(x, y, k, [["#3a1206", FLAME, 2.6], ["#ff6a1a", FLAME]], { rot, a, sy: 1 + Math.sin(t / 60 + x * 5) * 0.08 });
+      art(x, y, k * 0.55, [["#ffd25a", FLAME]], { rot: rot * 1.3, a });
+    },
+    // the way torn into the ground: one dark edge, one flat colour
+    WAY = [["#3a1206", 2.5], [FIRE, 1.35]];
   function horseChosen(st, t) {
     const k = xy(st.sel);
-    glow(k.x, k.y + 0.1, 0.95, "#ff8a2a", 0.4 * at(t, 0, 250) * (1 + 0.25 * Math.sin(t / 240)));
     put(st, st.sel);
     embers(k.x, k.y, t, 12, 1.25);
     st.to.forEach((i, n) => {
       const c = xy(i),
         u = at(t, 120 + n * 90, 400 + n * 90),
-        hot = over === i ? 1 : 0.5 + 0.2 * Math.sin(t / 300 + n);
+        hot = over === i;
       if (u <= 0) return;
       // a glowing shoe is burnt into the square
-      glow(c.x, c.y, 0.95, "#ff7a1a", u * hot);
-      fig("shoe", c.x, c.y + 0.02, 1.02 * mix(2.2, 1, eo(u)), { mid: true, a: u });
+      shoe(c.x, c.y + 0.02, (hot ? 1.14 : 1.06 + 0.03 * Math.sin(t / 300 + n)) * mix(2.2, 1, eo(u)), hot ? "#ffb02e" : FIRE, { a: u });
       put(st, i);
-      for (const d of [-1, 1]) flame(c.x + d * 0.37, c.y + 0.47, (over === i ? 0.42 : 0.28) * u * (0.9 + 0.2 * Math.sin(t / 130 + d)), t + d * 200 + n * 90);
+      for (const d of [-1, 1]) fire(c.x + d * 0.37, c.y + 0.47, (over === i ? 0.42 : 0.28) * u * (0.9 + 0.2 * Math.sin(t / 130 + d)), t + d * 200 + n * 90);
       sparks(c.x, c.y, t - 300 - n * 90, { n: 14, d: 1, up: 0.3, fall: 0.6, life: 500, size: 0.04, cols: ["#fff2b3", "#ffc24a", "#ff7a1a"], long: true, seed: i });
     });
   }
@@ -114,15 +127,14 @@ const AIMFX = (() => {
     if (u <= 0) return;
     for (const [p, q, v] of [[a, c, cl(u * 1.5)], [c, b, cl(u * 3 - 2)]]) {
       if (v <= 0) continue;
-      beam(p, q, 0, v, 0.15 * k, "#ff6a1a", "#ff9a35", 0.55);
-      crack(p, q, v, w, HOT, seed, 0.13);
+      crack(p, q, v, w, WAY, seed, 0.13);
     }
     for (let i = 0; i < 3; i++) {
       const v = 0.24 + i * 0.25,
         p = along(a, c, b, v),
         s = at(t, t0 + v * 360, t0 + v * 360 + 130);
       if (s <= 0) continue;
-      fig("shoe", p.x, p.y, 0.36 * mix(2.4, 1, eo(s)), { mid: true, rot: p.w - Math.PI / 2, a: s * k });
+      shoe(p.x, p.y, 0.34 * mix(2.4, 1, eo(s)), "#ffb02e", { rot: p.w + Math.PI / 2, a: s });
       sparks(p.x, p.y, t - t0 - v * 360 - 90, { n: 10, d: 0.7, up: 0.3, fall: 0.5, life: 420, size: 0.035, cols: ["#fff2b3", "#ffc24a"], long: true, seed: seed + i });
     }
   }
@@ -169,6 +181,8 @@ const AIMFX = (() => {
       hot = st.to.includes(over) ? over : st.to[Math.floor(Math.max(0, t - 900) / 1500) % st.to.length],
       sure = st.to.includes(over);
     ground(st, t, "forge", { x: a.x, y: a.y, zx: b.x, zy: b.y, k: 0.045 * io(at(t, 380, 700)), on: [st.sel, st.at, ...st.to], late: st.to, col: "#ff9a35", plate: "#e2b98cf2", sky: "#1a0c08", edge: "#e0a070", veil: "#1c080230", dark: "#12060240", ink: "#140502", night: 0.25 * at(t, 300, 700) }, () => {
+      glow(xy(hot).x, xy(hot).y, 1.25, "#ff7a1a", at(t, 1040, 1250) * (sure ? 0.6 : 0.35));
+      plate(hot, 1, { col: "#ff9a35", plate: sure ? "#ffd08a" : "#f2c48e" }, t, true);
       st.to.forEach((i, n) => forgeWay(b, xy(i), t, 720 + n * 110, i === hot ? 1.15 : 0.7, i));
       forgeWay(a, b, t, 130, 1.25, 7);
       // the ghost of the knight gallops ahead, again and again
@@ -177,7 +191,7 @@ const AIMFX = (() => {
         for (let j = 3; j >= 0; j--) {
           const v = cl(run - j * 0.05),
             p = along(a, corner(a, b), b, v);
-          piece("n", S.turn, p.x, p.y - 0.3 * Math.abs(Math.sin(v * Math.PI * 3)), { tint: "#ffe0a0", a: (0.55 - j * 0.13) * Math.sin(Math.PI * cl(run * 0.9 + 0.08)) });
+          piece("n", st.board[st.sel].c, p.x, p.y - 0.3 * Math.abs(Math.sin(v * Math.PI * 3)), { tint: "#ffe0a0", a: (0.55 - j * 0.13) * Math.sin(Math.PI * cl(run * 0.9 + 0.08)) });
         }
       put(st, st.sel);
       embers(a.x, a.y, t, 14, 1.5);
@@ -189,9 +203,8 @@ const AIMFX = (() => {
         const c = xy(i),
           u = at(t, 1040, 1250),
           on = i === hot;
-        if (on) glow(c.x, c.y, 1.25, "#ff7a1a", u * (sure ? 0.95 : 0.55));
         put(st, i, { dx: on ? Math.sin(t / 17 + i) * 0.025 * u : 0 });
-        for (let q = 0; q < 4; q++) flame(c.x - 0.39 + q * 0.26, c.y + 0.5, u * (on ? 0.5 : 0.24) * (0.7 + 0.5 * rn(q, i)), t + q * 130 + i * 70);
+        for (let q = 0; q < 4; q++) fire(c.x - 0.39 + q * 0.26, c.y + 0.5, u * (on ? 0.5 : 0.24) * (0.7 + 0.5 * rn(q, i)), t + q * 130 + i * 70);
       }
     });
     // the hammer hangs over the piece that would be struck next
@@ -320,7 +333,7 @@ const AIMFX = (() => {
       const e = back(at(t, 480, 760));
       if (e > 0) {
         glow(b.x, b.y, 1, "#ffd65a", 0.5 + (on ? 0.5 : 0));
-        piece("p", S.turn, b.x, b.y, { a: on ? 0.75 : 0.35 + 0.12 * Math.sin(t / 260), tint: "#7b3fc4" });
+        piece("p", st.board[st.sel].c, b.x, b.y, { a: on ? 0.75 : 0.35 + 0.12 * Math.sin(t / 260), tint: "#7b3fc4" });
         fig("maskevil", b.x, b.y - 0.1, (on ? 0.66 : 0.54) * e, { mid: true, rot: Math.sin(t / 260) * 0.12, a: 0.92 });
       }
       glow(hx, hy - dn * 2.4, 3.2, "#b277ff", 0.5 * at(t, 300, 600));
@@ -435,11 +448,319 @@ const AIMFX = (() => {
     bow(a.x, a.y, st.w, Math.max(0.41, B.far), BOW, on * mix(0.8, 1, lk), t);
   }
 
+  /* ---------- the others: one click is enough, and the landscape opens while the pointer is over the square ---------- */
+  // fn(square, time) paints the full picture over the small one
+  function hovered(st, t, list, fn) {
+    const on = list.includes(over);
+    if (!on) st.since = null;
+    else if (st.since == null) st.since = t;
+    const go = on && t - st.since > 110;
+    if (go && st.hot !== over) {
+      st.hot = over;
+      if (!(st.lk > 0.05)) st.h0 = t;
+    }
+    st.lk = (st.lk || 0) + ((go ? 1 : 0) - (st.lk || 0)) * (1 - Math.pow(0.84, st.dt / 16));
+    if (st.lk > 0.02 && st.hot != null) alpha(st.lk, () => fn(st.hot, t - st.h0 + 200));
+  }
+  const dir = (a, b) => {
+    const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: (b.x - a.x) / L, y: (b.y - a.y) / L, L, w: Math.atan2(b.y - a.y, b.x - a.x) };
+  };
+
+  /* the Assassin */
+  const wound = (c, t, k = 1) => {
+    const u = 0.55 + 0.45 * Math.sin(t / 230);
+    for (const [col, w] of [["#14040a", 0.13], ["#ff3350", 0.07]]) beam2(c.x - 0.4, c.y + 0.3, c.x + 0.4, c.y - 0.3, w * k, col, 0.55 + 0.45 * u);
+  };
+  const beam2 = (x, y, u, v, w, col, a = 1) =>
+    alpha(a, () => {
+      const g = G();
+      g.strokeStyle = col;
+      g.lineWidth = w;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(u, v);
+      g.stroke();
+    });
+  function assassinChosen(st, t) {
+    const a = xy(st.sel),
+      u = at(t, 60, 320);
+    smoke(a.x, a.y, t, "#1a0a14", 0.9, 650);
+    disc(a.x, a.y + 0.3, 0.46 * u, "#14040acc", 0.17);
+    put(st, st.sel);
+    embers(a.x, a.y, t, 8, 1, ["#ff3350", "#ffb0a8"]);
+    for (const i of st.walls) {
+      const c = xy(i),
+        d = dir(a, c),
+        end = xy(st.moves.filter((m) => m.through === i).sort((p, q) => dir(a, xy(q.to)).L - dir(a, xy(p.to)).L)[0].to),
+        e = dir(a, end);
+      // his way runs straight through the piece
+      for (let k = 0; k < e.L * 3; k++) {
+        const v = 0.5 + ((k / (e.L * 3) + t / 2600) % 1) * (e.L - 0.9);
+        if (v < (e.L - 0.4) * u) art(a.x + d.x * v, a.y + d.y * v, 0.013, [["#14040a", "M9 0L-6-7-2 0-6 7z", 3], ["#ff3350", "M9 0L-6-7-2 0-6 7z"]], { rot: d.w, a: 0.9 * Math.sin(Math.PI * cl(v / e.L)) });
+      }
+      wound(c, t + i * 90);
+    }
+    st.moves.forEach((m, n) => {
+      const c = xy(m.to),
+        d = dir(a, c),
+        e = back(at(t, 160 + n * 30, 420 + n * 30)),
+        foe = st.board[m.to],
+        bob = 0.05 * Math.sin(t / 260 + n);
+      if (e <= 0) return;
+      if (foe) {
+        ring(c.x, c.y, 0.46, 0.09, "#14040a", cl(e));
+        ring(c.x, c.y, 0.46, 0.05, "#ff3350", cl(e));
+        put(st, m.to, { dx: Math.sin(t / 30) * 0.012 });
+        // the dagger already points at him
+        art(c.x - d.x * (0.2 + bob), c.y - d.y * (0.2 + bob), 0.0052 * e, DAGGER, { rot: d.w - Math.PI / 2 });
+      } else art(c.x + d.x * 0.3, c.y + d.y * 0.3, 0.0031 * e, DAGGER, { rot: d.w - Math.PI / 2, a: 0.95 });
+    });
+    hovered(st, t, st.moves.map((m) => m.to), (i, q) => assassinAimed({ ...st, th: st.moves.find((m) => m.to === i).through, at: i }, q));
+  }
+  function assassinAimed(st, t) {
+    const a = xy(st.sel),
+      b = xy(st.at),
+      h = xy(st.th),
+      d = dir(a, b),
+      c = st.board[st.sel].c,
+      foe = !!st.board[st.at];
+    ground(st, t, "assassin", { x: a.x, y: a.y, zx: b.x, zy: b.y, k: 0.045 * io(at(t, 300, 640)), on: [st.sel, st.th, st.at], col: "#ff3350", plate: "#d39a94f4", sky: "#12040a", edge: "#ff9aa4", veil: "#0a010438", dark: "#08010538", ink: "#0a0106", night: 0.3 * at(t, 260, 640) }, () => {
+      const u = eo(at(t, 260, 560));
+      beam(a, { x: a.x + d.x * (d.L + 9 * (foe ? 0 : 0)), y: a.y + d.y * d.L }, 0, u, 0.07 + 0.015 * Math.sin(t / 70), "#ff2a44", "#ffe0d8", 0.85);
+      // whoever stands in the way is nothing but a shadow to him
+      const s = 0.07 + 0.03 * Math.sin(t / 160);
+      put(st, st.th, { dx: s, a: 0.5 });
+      put(st, st.th, { dx: -s, a: 0.5 });
+      disc(a.x, a.y + 0.3, 0.46, "#14040a", 0.17);
+      const sink = 0.5 + 0.5 * Math.sin(t / 420);
+      put(st, st.sel, { a: 1 - 0.35 * sink });
+      put(st, st.sel, { a: 0.75 * sink, tint: "#14040a" });
+      const run = (t % 1300) / 800;
+      if (run < 1) for (let j = 4; j >= 0; j--) piece("r", c, mix(a.x, b.x, cl(run - j * 0.05)), mix(a.y, b.y, cl(run - j * 0.05)), { tint: "#ff3350", a: (0.5 - j * 0.1) * Math.sin(Math.PI * run) });
+      put(st, st.at, { dx: Math.sin(t / 17) * 0.03 });
+      const z = mix(3.4, 1, eo(at(t, 320, 560)));
+      alpha(at(t, 320, 440), () => {
+        for (const [w, k] of [[0.12, "#14040a"], [0.065, "#ff3350"]]) ring(b.x, b.y, 0.6 * z, w, k);
+        for (let i = 0; i < 4; i++) move(b.x, b.y, t / 1400 + (i * Math.PI) / 2, z, () => art(0, -0.44, 0.0028, DAGGER));
+      });
+      // the blade hangs behind the rook, drawn back to be thrown
+      const p = 0.5 - 0.35 * Math.abs(Math.sin(t / 600)) * 0.5,
+        e = back(at(t, 220, 480));
+      glow(a.x, a.y, 1.6, "#ff3350", 0.35);
+      if (e > 0) art(a.x + d.x * (0.45 - p * 0.4) + Math.sin(t / 15) * 0.012, a.y + d.y * (0.45 - p * 0.4), 0.0125 * e, DAGGER, { rot: d.w - Math.PI / 2 });
+      star(a.x + d.x * 0.3, a.y + d.y * 0.3, 0.9 * Math.pow(Math.max(0, Math.sin(t / 420)), 8), "#fff", 1, t / 300, 0.07);
+    });
+  }
+
+  /* the Royal Escort, and the Ghost Escort of the king */
+  function carpet(a, b, u, k = 1) {
+    if (u <= 0) return;
+    const d = dir(a, b),
+      P = (q, v) => [a.x + d.x * v * d.L - d.y * q * k, a.y + d.y * v * d.L + d.x * q * k];
+    poly([P(-0.3, 0), P(-0.3, u), P(0.3, u), P(0.3, 0)], "#1d3fa8", "#0a1640", 0.05);
+    for (const q of [-0.22, 0.22]) beam2(...P(q, 0), ...P(q, u), 0.045 * k, "#ffd65a");
+    const n = Math.max(1, Math.round(d.L * 1.6));
+    for (let i = 1; i < n; i++) if (i / n < u) star(...P(0, i / n), 0.12 * k, "#ffd65a", 0.9, d.w, 0.35);
+  }
+  const halberds = (x, y, k, lean, a = 1) => {
+    for (const s of [-1, 1]) move(x + s * 0.5 * k, y, s * lean, k, () => art(0, 0, 0.0029, HALBERD, { sx: s, a }));
+  };
+  function kingChosen(st, t) {
+    const a = xy(st.sel);
+    if (st.ghosts.length) {
+      // where nothing but his spirit can go: a pale light on every square
+      for (const i of st.ghosts) {
+        const c = xy(i),
+          on = over === i;
+        if (on) {
+          smoke(c.x, c.y, (t * 0.5) % 700, "#dfe9ff", 0.7, 700);
+          for (let j = 0; j < 6; j++) piece("k", S.turn, mix(a.x, c.x, j / 6), mix(a.y, c.y, j / 6) - 0.1 * Math.sin(t / 200 + j), { tint: "#cfe0ff", a: 0.08 + j * 0.05 });
+          piece("k", S.turn, c.x, c.y - 0.06 + 0.05 * Math.sin(t / 260), { tint: "#eaf1ff", a: 0.85 });
+        } else art(c.x, c.y + 0.03 * Math.sin(t / 400 + i * 2), 0.011, [["#26345f", "M0-13C8-13 9-5 9 2V12L5 8 0 12-5 8-9 12V2C-9-5-8-13 0-13z", 3], ["#eaf1ff", "M0-13C8-13 9-5 9 2V12L5 8 0 12-5 8-9 12V2C-9-5-8-13 0-13z"], ["#26345f", "M-3.5-4v2M3.5-4v2", 3]], { a: 0.8 * at(t, 100 + R(i) * 30, 350 + R(i) * 30) });
+      }
+      for (let j = 0; j < 3; j++) piece("k", S.turn, a.x + Math.cos(t / 500 + j * 2.1) * 0.16, a.y + Math.sin(t / 500 + j * 2.1) * 0.08, { tint: "#cfe0ff", a: 0.35 });
+    }
+    const rooks = [...new Set(st.moves.map((m) => m.rook))];
+    for (const r of rooks) {
+      const c = xy(r),
+        end = st.moves.filter((m) => m.rook === r).sort((p, q) => dir(a, xy(q.to)).L - dir(a, xy(p.to)).L)[0].to,
+        far = dir(a, c).L > dir(a, xy(end)).L ? c : xy(end);
+      carpet(a, far, io(at(t, 60, 460)), 0.62);
+    }
+    put(st, st.sel);
+    // other pieces on the way keep standing on the carpet
+    st.board.forEach((p, i) => p && i !== st.sel && !rooks.includes(i) && rooks.some((r) => onWay(a, xy(r), xy(i))) && put(st, i));
+    for (const r of rooks) {
+      const c = xy(r);
+      halberds(c.x, c.y + 0.52, back(at(t, 220, 480)), 0.42 + 0.05 * Math.sin(t / 500));
+      put(st, r);
+    }
+    st.moves.forEach((m, n) => {
+      const c = xy(m.to),
+        e = back(at(t, 300 + n * 40, 540 + n * 40));
+      if (e > 0) crown(c.x, c.y - 0.03 + 0.04 * Math.sin(t / 300 + n), 0.3 * e);
+    });
+    if (st.moves.length) hovered(st, t, st.moves.map((m) => m.to), (i, q) => escortAimed({ ...st, rook: st.moves.find((m) => m.to === i).rook, at: i }, q));
+  }
+  const onWay = (a, b, c) => Math.abs(dir(a, c).w - dir(a, b).w) < 0.01 && dir(a, c).L < dir(a, b).L;
+  function escortAimed(st, t) {
+    const a = xy(st.sel),
+      b = xy(st.at),
+      r = xy(st.rook),
+      c = st.board[st.sel].c,
+      mx = cl(b.x, 2.4, 5.6);
+    ground(st, t, "escort", { x: a.x, y: a.y, zx: b.x, zy: b.y, k: 0.04 * io(at(t, 300, 640)), on: [st.sel, st.at, st.rook], col: "#ffcf4a", plate: "#a9b9e8f4", sky: "#050a20", edge: "#a9c0ff", veil: "#050a2030", dark: "#02061638", ink: "#040818", night: 0.25 }, () => {
+      carpet(a, b, io(at(t, 240, 640)));
+      shaft(b.x, b.y + 0.5, 0.8, b.y + 1, "#ffcf4a", 0.6 * at(t, 400, 700));
+      put(st, st.rook, { dy: -0.04 * Math.abs(Math.sin(t / 260)) });
+      const v = (t % 1700) / 1000;
+      if (v < 1) for (let j = 3; j >= 0; j--) piece("k", c, mix(a.x, b.x, cl(v - j * 0.06)), mix(a.y, b.y, cl(v - j * 0.06)) - 0.12 * Math.abs(Math.sin(v * 12)), { tint: "#cfe0ff", a: (0.6 - j * 0.14) * Math.sin(Math.PI * v) });
+      put(st, st.sel);
+      const e = back(at(t, 420, 700));
+      for (const [p, k] of [[SHIELD_L, "#3a62d6"], [SHIELD_R, "#1f3f9c"]]) art(b.x, b.y, 0.021 * e, [["#0a1640", p, 5], ["#ffd65a", p, 2.8], [k, p]]);
+      crown(b.x, b.y - 0.02 + 0.03 * Math.sin(t / 260), 0.36 * e);
+      // the guard has parted for him
+      const g = back(at(t, 220, 500));
+      for (const s of [-1, 1]) move(mx + s * 1.62, b.y + 0.9 + 6 * (1 - g), s * (0.14 + 0.05 * Math.sin(t / 520)), 1, () => art(0, 0, 0.0105, HALBERD, { sx: s }));
+      for (let i = 0; i < 9; i++) star(b.x + Math.cos(t / 900 + i * 0.7) * 0.85, b.y + Math.sin(t / 900 + i * 0.7) * 0.75, 0.1, i % 2 ? "#ffd65a" : "#cfe0ff", at(t, 600, 800) * (0.5 + 0.5 * Math.sin(t / 150 + i)), t / 300);
+    });
+  }
+
+  /* the Martyr */
+  const circle = (c, t, n, lit, k = 1, r = 0.5) => {
+    for (let i = 0; i < n; i++) {
+      const w = (i / n) * PI2 - Math.PI / 2;
+      candle(c.x + Math.cos(w) * r, c.y + 0.22 + Math.sin(w) * r * 0.62, 0.17 * k, t + i * 70, typeof lit === "function" ? lit(i) : lit);
+    }
+  };
+  function martyrChosen(st, t) {
+    const a = xy(st.sel),
+      out = st.armed && st.quiet.includes(over), // a quiet move would put the candles out
+      will = !st.armed && st.caps.includes(over),
+      lit = st.armed ? !out : will;
+    st.lk2 = (st.lk2 || 0) + ((lit ? 1 : 0) - (st.lk2 || 0)) * (1 - Math.pow(0.86, st.dt / 16));
+    const u = st.lk2;
+    circle(a, t, 8, (i) => (u > 0.1 ? u * at(t, 60 + i * 40, 220 + i * 40) : out ? -1 : 0));
+    put(st, st.sel);
+    if (u > 0.05) {
+      halo(a.x, a.y - 0.47, 0.2, u);
+      const fy = a.y > 1.6 ? 1 : -1;
+      art(a.x, a.y - fy * (0.62 + 0.05 * Math.sin(t / 420)), 0.0155, SWORD2, { a: u, sy: fy });
+    }
+    for (const i of st.caps) {
+      const c = xy(i);
+      for (const d of [-1, 1]) candle(c.x + d * 0.38, c.y + 0.44, 0.24 * back(at(t, 140, 400)), t + i * 50, over === i || st.armed ? 1 : 0.6);
+    }
+  }
+  function martyrAimed(st, t) {
+    const b = xy(st.sel),
+      fy = b.y > 3 ? 1 : -1;
+    ground(st, t, "martyr", { x: b.x, y: b.y, zx: b.x, zy: b.y, k: 0.05 * io(at(t, 300, 700)), bright: true, on: [st.sel], col: "#f0a91e", plate: "#ecd9b0f4", sky: "#fff3d8", veil: "#fff3d02a", dark: "#8a6a3026", ink: "#3a2408", night: 0.5 }, () => {
+      shaft(b.x, b.y + 0.5, 1.3, b.y + 0.9, "#ffcf4a", 0.9 * at(t, 300, 700));
+      circle(b, t, 12, (i) => at(t, 220 + i * 45, 380 + i * 45), 1.8, 1.02);
+      put(st, st.sel);
+      halo(b.x, b.y - 0.55, 0.26, at(t, 500, 800));
+      const e = eo(at(t, 380, 760));
+      glow(b.x, b.y - 2.4 * fy, 2.6, "#ffcf4a", 0.5 * e);
+      art(b.x, b.y - fy * (0.72 + 0.08 * Math.sin(t / 420) + 2 * (1 - e)), 0.05, SWORD2, { sy: fy, a: e });
+      gather(b.x, b.y - 1.6 * fy, ((t / 1100) % 1) * 0.98 + 0.01, "#ffd65a", 2.4, 20);
+    });
+  }
+
+  /* Cupid's guard */
+  function winged(st, a, t, k = 1) {
+    for (const s of [-1, 1]) move(a.x + s * 0.08, a.y, 0, 1, () => wing(0.62 * k * eo(at(t, 0, 300)), 0.6 + 0.4 * Math.sin(t / 170), s, 1));
+    put(st, st.sel, { dy: -0.05 * Math.abs(Math.sin(t / 340)) });
+  }
+  const loveShield = (b, t, k) => art(b.x, b.y, 0.036 * k * (1 + 0.04 * Math.sin(t / 200)), [["#7a1240", HEART, 3.4], ["#ffd1e2", HEART, 1.6], ["#ff5f9c", HEART]]);
+  function guardChosen(st, t) {
+    const a = xy(st.sel);
+    st.to.forEach((i, n) => {
+      const b = xy(i);
+      for (let j = 0; j < 4; j++) {
+        const v = (j / 4 + t / 1900) % 1;
+        feather(mix(a.x, b.x, v), mix(a.y, b.y, v) - 0.3 * Math.sin(v * Math.PI), 0.11, "#fff", v * 5 + j);
+      }
+      loveShield(b, t + n * 80, back(at(t, 120, 420)) * (over === i ? 1.25 : 0.9));
+    });
+    winged(st, a, t, 1);
+  }
+  function guardAimed(st, t) {
+    const a = xy(st.sel),
+      b = xy(st.at);
+    ground(st, t, "cupid", { x: a.x, y: a.y, zx: b.x, zy: b.y, k: 0.04, on: [st.sel, st.at, st.queen], col: "#ff5f9c", bright: true, plate: "#f3cfdcf4", sky: "#ffd9e6", veil: "#ffe3ee30", dark: "#a8487430", ink: "#7a1a48", night: 0.4 }, () => {
+      drift(t, 14);
+      put(st, st.queen);
+      const v = (t % 1800) / 1100;
+      loveShield(b, t, 1.1 * back(at(t, 300, 600)));
+      if (v < 1) piece("p", st.board[st.sel].c, mix(a.x, b.x, io(v)), mix(a.y, b.y, io(v)) - 0.7 * Math.sin(v * Math.PI), { tint: "#fff", a: 0.6 * Math.sin(v * Math.PI) });
+      winged(st, a, t, 1.5);
+    });
+  }
+
+  /* ---------- a warning that was clicked: what the other side could do ---------- */
+  const WARN = {
+    horse: horseAimed,
+    assassin: assassinAimed,
+    joker: jesterAimed,
+    escort: escortAimed,
+    martyr: martyrAimed,
+    intercept: guardAimed,
+    cupid(st, t) {
+      const a = xy(st.sel),
+        d = dir(a, xy(st.bow.hit)),
+        far = 1.35 * io(at(t, 150, 700));
+      st.bow.w = st.bow.way = d.w;
+      st.bow.far = Math.max(0.42, far);
+      cupidBow(st, t);
+      piece("q", st.board[st.sel].c, a.x - d.x * far, a.y - d.y * far, { k: 1.12 });
+    },
+  };
+  const SUB = { martyr: "IS ARMED", escort: "THE KING CAN ESCAPE", intercept: "CAN SHIELD THE QUEEN" };
+  function threat(st, t) {
+    WARN[st.k](st, t);
+    // the squares in danger
+    const b = 0.5 + 0.5 * Math.sin(t / 170);
+    for (const i of st.danger) {
+      const c = xy(i),
+        r = 0.72 + 0.08 * b;
+      for (const [w, k] of [[0.14, "#2a0208"], [0.08, "#ff2340"]])
+        for (let q = 0; q < 4; q++) {
+          const g = G();
+          g.strokeStyle = k;
+          g.lineWidth = w;
+          g.lineCap = "round";
+          g.beginPath();
+          g.arc(c.x, c.y, r, t / 900 + (q * Math.PI) / 2, t / 900 + (q * Math.PI) / 2 + 0.95);
+          g.stroke();
+        }
+    }
+    title(t, 1e9, DEI[st.d].n, AIM_COL[st.d], [st.sel, ...st.danger, ...[st.at, st.th, st.rook].filter((i) => i != null)].map((i) => xy(i).y), SUB[st.k] || "THREATENS YOU", true);
+  }
+  const AIM_COL = { assassin: "#ff3350", horse: "#ff9a35", martyr: "#f0b429", escort: "#ffcf4a", cupid: "#ff5f9c", joker: "#c79bff" };
+  // the scene for a warning of threatsOf() in js/state.js
+  function threatOf(w) {
+    const c = S.board[w.from].c,
+      ms = legal(S, c).filter((m) => m.from === w.from && TYPE2D[m.type] === w.d),
+      m = ms.find((x) => (w.d === "horse" ? x.to === w.tg[0] && x.extra === w.tg[1] : w.d === "joker" ? x.cap === w.tg[0] : w.tg.length ? x.to === w.tg[0] : true)),
+      st = { d: w.d, k: m ? (m.type === "jstep" ? "joker" : m.type) : w.d, sel: w.from, danger: w.tg };
+    if (w.d === "martyr") return { ...st, k: "martyr" };
+    if (!m) return null;
+    if (m.type === "horse") return { ...st, at: m.to, to: [m.extra] };
+    if (m.type === "joker") return { ...st, at: m.cap, to: [m.to] };
+    if (m.type === "assassin") return { ...st, th: m.through, at: m.to };
+    if (m.type === "escort") return { ...st, rook: m.rook, at: m.to };
+    if (m.type === "intercept") return { ...st, at: m.to, queen: S.board.findIndex((p) => p && p.c === c && p.t === "q") };
+    return { ...st, to: w.tg, bow: { hit: w.tg[0] } };
+  }
+
   /* ---------- what is on ---------- */
-  const SCENE = { horse0: horseChosen, horse1: horseAimed, joker0: jesterChosen, joker1: jesterAimed, cupid0: cupidChosen, bow: cupidBow };
+  const SCENE = { threat, assassin0: assassinChosen, king0: kingChosen, martyr0: martyrChosen, guard0: guardChosen, horse0: horseChosen, horse1: horseAimed, joker0: jesterChosen, joker1: jesterAimed, cupid0: cupidChosen, bow: cupidBow };
   function begin(k, st) {
     st.board = S.board;
-    st.sel = sel;
+    if (st.sel == null) st.sel = sel;
     let last = performance.now();
     const a0 = {
       dur: Infinity,
@@ -481,7 +802,15 @@ const AIMFX = (() => {
       else if (of("horse").length) ((k = "horse0"), (st = { to: uni(of("horse").map((m) => m.to)) }));
       else if (of("joker").length || of("jstep").length) ((k = "joker0"), (st = { steps: of("jstep").map((m) => m.to), hits: of("joker") }));
       else if (of("cupid").length) ((k = "cupid0"), (st = { to: of("cupid").map((m) => m.to), show: bestPull() }));
-      const id = k && `${k}|${S.gid}|${S.log.length}|${sel}|${A ? A.at : ""}`;
+      else if (of("assassin").length) ((k = "assassin0"), (st = { moves: of("assassin"), walls: uni(of("assassin").map((m) => m.through)) }));
+      else if (of("escort").length || of("ghost").length) ((k = "king0"), (st = { moves: of("escort"), ghosts: of("ghost").map((m) => m.to) }));
+      else if (of("intercept").length) ((k = "guard0"), (st = { to: of("intercept").map((m) => m.to) }));
+      else if (martyrOn(sel) && (S.board[sel].caps > 0 || ms.some((m) => S.board[m.to]))) ((k = "martyr0"), (st = { armed: S.board[sel].caps > 0, caps: ms.filter((m) => S.board[m.to]).map((m) => m.to), quiet: ms.filter((m) => !S.board[m.to]).map((m) => m.to) }));
+      if (warned && S.phase === "play" && scr === "game") {
+        st = threatOf(warned);
+        k = st ? "threat" : "";
+      }
+      const id = warned ? `w|${S.log.length}|${warned.from}|${warned.d}|${warned.tg}` : k && `${k}|${S.gid}|${S.log.length}|${sel}|${A ? A.at : ""}`;
       if (act && id === key && X.has(act)) return;
       end(st ? 0 : 120);
       if (!k) return;
@@ -505,6 +834,8 @@ const AIMFX = (() => {
     hover(i) {
       over = i;
     },
+    // whether the landscape stands open over square i: then the scene of the power goes on from it
+    open: (i) => !!act && act.st.lk > 0.5 && act.st.hot === i,
   };
 })();
 const aimSync = () => AIMFX.sync();

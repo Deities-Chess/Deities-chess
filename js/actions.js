@@ -287,6 +287,7 @@ function tryPremove() {
 }
 // byKey: pressed with the keyboard, which gets a list of choices where the pointer aims on the board (js/aim.js)
 function clickSq(i, byKey) {
+  if (warned) return warnShow(null);
   if (!canAct() || (S.drawOffer && S.phase === "play")) return;
   if (S.pending) {
     const q = S.pending.queue,
@@ -309,6 +310,8 @@ function clickSq(i, byKey) {
   const p = S.board[i];
   sel = p && p.c === S.turn && sel !== i ? i : null;
   aim = null;
+  if (p && p.c !== S.turn) warned = warnFrom(i) || null;
+  if (warned) sfx(WARNSFX[warned.d]);
   render();
 }
 /* ---------- drag & drop: lift a piece, see its destinations, release to play ---------- */
@@ -374,7 +377,7 @@ function dragStart(e) {
   const t = e.target && e.target.closest && e.target.closest("#board .sq");
   if (!t) return;
   const i = +t.dataset.i;
-  if (!dragEligible(i)) return;
+  if (warned || e.target.closest(".thr") || !dragEligible(i)) return;
   if (drag) dragEnd(true, true);
   const oldBoard = t.closest("#board");
   const preMode = canPre();

@@ -636,10 +636,12 @@ const FXS = (() => {
     return g;
   };
   // the name of the ability on a dark band, away from the squares that matter (ys)
-  function title(t, D, name, col, ys = [], sub = "") {
+  function title(t, D, name, col, ys = [], sub = "", mid) {
     const a = hump(t, 260, 480, D - 460, D - 200),
       room = (y) => Math.min(9, ...ys.map((v) => Math.abs(v - y))),
-      y = room(7.2) > room(0.8) ? 7.2 : 0.8;
+      edge = room(7.2) > room(0.8) ? 7.2 : 0.8,
+      // mid: no room at either edge, so it may stand between the pieces
+      y = mid && room(edge) < 0.9 ? [2, 3, 4, 5, 6].reduce((p, v) => (room(v) > room(p) ? v : p), edge) : edge;
     alpha(a, () => {
       const g = G.createLinearGradient(0, 0, 8, 0);
       g.addColorStop(0, "#0a050c00");

@@ -90,7 +90,7 @@ function boardHTML() {
   // what needs more than one click (or the bow) is painted over the board by js/aim.js
   if (sel != null && !aimNow())
     for (const m of cur)
-      if (m.from === sel && !["cupid", "joker", "jstep", "horse"].includes(m.type)) {
+      if (m.from === sel && !["cupid", "joker", "jstep", "horse", ...(RM ? [] : ["assassin", "escort", "ghost", "intercept"])].includes(m.type)) {
         const k = tg[m.to] || (tg[m.to] = { sp: false, cap: false });
         if (!["normal", "castle", "ep"].includes(m.type)) k.sp = true;
         if (B[m.to] || m.type === "ep") k.cap = true;
@@ -263,7 +263,7 @@ function panelHTML() {
   if (showWarn() && S.phase === "play" && !S.pending) {
     const me = viewer() || S.turn,
       them = opp(me),
-      li = (t) => `<li><span style="color:${DCOL[t.d]}">${svg(t.d)}</span><span>${t.txt}</span></li>`;
+      li = (t, n) => `<li><button class="wl" type="button" data-w="${n}" aria-pressed="${!!warned && warned.from === t.from && warned.d === t.d && "" + warned.tg === "" + t.tg}" title="Show it on the board"><span style="color:${DCOL[t.d]}">${svg(t.d)}</span><span>${t.txt}</span></button></li>`;
     const a = thr[them].filter((t) => !t.quiet),
       b = thr[me].filter((t) => !t.quiet);
     if (a.length)
@@ -405,7 +405,9 @@ function render() {
   if (b)
     b.onclick = (e) => {
       const t = e.target.closest(".sq");
-      if (t) clickSq(+t.dataset.i, e.detail === 0);
+      const w = t && !warned && e.target.closest(".thr") && warnAt(+t.dataset.i);
+      if (w) warnShow(w);
+      else if (t) clickSq(+t.dataset.i, e.detail === 0);
     };
   wireDraft();
   wireLesson();

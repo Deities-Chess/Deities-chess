@@ -865,7 +865,7 @@ const { MOVES, SCN, PROPS } = (() => {
         art(p.x, p.y, K * mix(0.3, 1, back(at(t, 420, 760))), DAGGER, { rot: w - Math.PI / 2 - (1 - u) * 7, a: at(t, 420, 520), ...o });
       };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(400, "draw"), cue(hit - 320, "slash"), boom(hit, 0.2, dx, dy)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -1119,7 +1119,7 @@ const { MOVES, SCN, PROPS } = (() => {
         },
         cr = { x: mx, y: b.y + dn * (0.75 - 1.62 / Math.tan(0.6)) };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(120, "escort"), cue(560, "clang"), cue(hit - 40, "clang"), cue(hit, "gate"), boom(hit, 0.2)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -1902,5 +1902,5 @@ const { MOVES, SCN, PROPS } = (() => {
       },
     });
   }
-  return { MOVES: { moveScene, castleScene, checkScene, mateScene, endScene, still, COL }, SCN, PROPS: { heart, flame, petal, card, smoke, beam, crack, HOT, MAUL, bowArt, arrowArt, night, crown, rubble, HEART } };
+  return { MOVES: { moveScene, castleScene, checkScene, mateScene, endScene, still, COL }, SCN, PROPS: { heart, flame, petal, card, smoke, beam, crack, HOT, MAUL, bowArt, arrowArt, night, crown, rubble, HEART, FLAME, DAGGER, HALBERD, SWORD2, SHIELD_L, SHIELD_R, candle, halo, wing, feather } };
 })();

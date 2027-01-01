@@ -16,7 +16,7 @@ function snap() {
   if (S.hist.length > 300) S.hist.shift();
 }
 function settle() {
-  sel = aim = null;
+  sel = aim = warned = null;
   cur = S.phase === "play" ? legal(S, S.turn) : [];
   if (S.phase === "play" && !cur.length) {
     S.phase = "over";

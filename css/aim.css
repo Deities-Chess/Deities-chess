@@ -224,3 +224,31 @@
     animation: none !important;
   }
 }
+/* a warning in the panel, or its mark on a piece, shows the threat on the board */
+.warn ul li {
+  display: block;
+}
+.wl {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wl:hover,
+.wl[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--lap) 14%, transparent);
+}
+#board .thr {
+  cursor: pointer;
+  pointer-events: auto;
+}

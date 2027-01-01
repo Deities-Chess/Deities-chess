@@ -41,7 +41,7 @@ function aimAct(from, i) {
 }
 // the scene of the power goes on from the picture of the aiming (playFx in js/animations.js)
 const aimed = (m) => {
-  if (["horse", "joker", "cupid"].includes(m.type)) FXS.aimed = { k: m.type, to: m.to, at: performance.now() };
+  if (["horse", "joker", "cupid"].includes(m.type) || (!RM && ["assassin", "escort"].includes(m.type) && AIMFX.open(m.to))) FXS.aimed = { k: m.type, to: m.to, at: performance.now() };
 };
 // true when the click has been dealt with
 function aimClick(i) {
@@ -66,10 +66,32 @@ function aimNudge() {
     t.animate(RM ? [{ opacity: 0.3 }, { opacity: 1 }] : [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 380);
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && aimNow() && !drag) {
-    aim = null;
+  if (e.key === "Escape" && (aimNow() || warned) && !drag) {
+    aim = warned = null;
     render();
   }
+});
+
+/* ---------- warnings: click one, and the board shows what the other side could do ---------- */
+let warned = null; // one of the threats of js/state.js
+const WARNSFX = { horse: "aim", joker: "riffle", cupid: "string", assassin: "draw", escort: "clang", martyr: "chime" };
+const martyrOn = (i) => S.board[i] && S.board[i].t === "b" && has(S, S.board[i].c, "martyr") && !S.pw[S.board[i].c].martyr;
+function warnShow(w) {
+  const same = warned && w && warned.from === w.from && warned.d === w.d && "" + warned.tg === "" + w.tg;
+  warned = same ? null : w;
+  sel = aim = null;
+  if (warned) sfx(WARNSFX[warned.d]);
+  render();
+}
+// the small mark on a piece in danger, or the piece that threatens, was clicked
+const warnAt = (i) => (showWarn() && S.phase === "play" && !S.pending && S.board[i] ? thr[opp(S.board[i].c)].find((t) => t.tg.includes(i)) : null);
+const warnFrom = (i) => (showWarn() && S.phase === "play" && !S.pending && S.board[i] ? thr[S.board[i].c].find((t) => t.from === i && !t.quiet) : null);
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".wl");
+  if (!b) return;
+  const me = viewer() || S.turn,
+    w = thr[opp(me)].filter((t) => !t.quiet)[+b.dataset.w];
+  if (w) warnShow(w);
 });
 
 /* ---------- the picture over the board (one unit is one square) ---------- */
@@ -121,6 +143,11 @@ const shade = (on) =>
   `<path class="aims" fill-rule="evenodd" d="M0 0H8V8H0z${on.map((i) => `M${aimXY(i)[0] - 0.5} ${aimXY(i)[1] - 0.5}h1v1h-1z`).join("")}"/>`;
 let aimKey = "";
 function aimHTML() {
+  if (RM && warned) {
+    const f = warned.from;
+    aimKey = "";
+    return `<svg class="aimg still" viewBox="0 0 8 8" style="--c:${DCOL[warned.d]}" aria-hidden="true">${shade([f, ...warned.tg])}${corners(f)}${warned.tg.map((i) => aimArrow(f, i) + scope(i)).join("")}</svg>`;
+  }
   if (!RM || sel == null || S.phase !== "play") {
     aimKey = "";
     return "";
@@ -190,6 +217,7 @@ const cupidSight = (a, b, lit) => {
   return `<g class="aimv${lit ? " lit" : ""}">${l > 1.2 ? `<path class="aimd dots" d="${g}"/>` : ""}${corners(b)}${aimAt(u + 0.33, v - 0.33, `<path class="aimq" transform="scale(.55)" d="${HEART}"/>`)}</g>`;
 };
 function aimTip() {
+  if (warned) return aimTipBox(warned.d, `${warned.txt}. <b>${matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"} the board to close.</b>`);
   if (sel == null || S.phase !== "play") return "";
   const ms = movesOf(sel),
     A = aimNow(),
@@ -217,6 +245,24 @@ function aimTip() {
   } else if (any("cupid")) {
     d = "cupid";
     t = `Pull the queen back, away from a pawn with a heart, and let go to shoot.`;
+  } else if (any("assassin")) {
+    d = "assassin";
+    t = `${Tap} a dagger: the rook goes straight through the piece in its way.`;
+  } else if (any("escort")) {
+    d = "escort";
+    t = `${Tap} a crown: the king rides there with his rook.${any("ghost") ? " A ghost: he glides there." : ""}`;
+  } else if (any("ghost")) {
+    d = "escort";
+    t = `${Tap} a ghost: the king glides to that square.`;
+  } else if (any("intercept")) {
+    d = "cupid";
+    t = `${Tap} a heart: the pawn flies there to shield the queen.`;
+  } else if (martyrOn(sel) && S.board[sel].caps > 0) {
+    d = "martyr";
+    t = "Armed: whoever takes this bishop falls with him. A move without a capture puts the candles out.";
+  } else if (martyrOn(sel) && ms.some((m) => S.board[m.to])) {
+    d = "martyr";
+    t = "Capture with this bishop to light his candles and arm the Martyr.";
   } else return "";
   return aimTipBox(d, t);
 }
