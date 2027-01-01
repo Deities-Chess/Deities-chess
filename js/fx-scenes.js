@@ -4,7 +4,7 @@
 //   MOVES  the ordinary moves, one way of moving and one way of striking for every kind of piece
 //   SCN    the abilities and the special moments. An ability opens the board onto the landscape of its deity
 // With reduced motion none of this plays: still() shows what happened as one calm picture.
-const { MOVES, SCN } = (() => {
+const { MOVES, SCN, PROPS } = (() => {
   const X = FXS,
     { cl, at, eo, ei, io, back, hump, mix, rn, PI2, xy, piece, fig, glow, shaft, alpha, move, disc, ring, poly, art, star, crescent, sparks, dust, shards, CUT, words, title, land, shake, round, freeze, lean, flash, rays, gather, blast, split } = X;
   const G = () => X.G;
@@ -948,7 +948,7 @@ const { MOVES, SCN } = (() => {
           }),
         head = (t) => ({ x: px - side * R * Math.cos(side * sw(t)), y: py + fy * R * Math.sin(sw(t)) });
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(380, "forge"), cue(hit - 330, "hammer"), boom(hit, 0.3)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -1222,14 +1222,15 @@ const { MOVES, SCN } = (() => {
         H = 120,
         shot = 1060,
         hit = 1170,
-        bx = b.x >= 4 ? Math.min(2.1, b.x - 2.6) : Math.max(5.9, b.x + 2.6),
-        by = cl(b.y > 4 ? b.y - 2.2 : b.y + 2.2, 2.2, 5.8),
+        own = X.head > 0, // the player drew the bow: it is let go where the queen stands
+        bx = own ? a.x : b.x >= 4 ? Math.min(2.1, b.x - 2.6) : Math.max(5.9, b.x + 2.6),
+        by = own ? a.y : cl(b.y > 4 ? b.y - 2.2 : b.y + 2.2, 2.2, 5.8),
         w = Math.atan2(b.y - by, b.x - bx),
         L = Math.hypot(b.x - bx, b.y - by),
         P = (d) => ({ x: bx + Math.cos(w) * d, y: by + Math.sin(w) * d });
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: [f.from, f.to],
-        cues: [cue(shot - 330, "bow"), cue(hit - 30, "cupid"), boom(hit, 0.17, Math.cos(w), Math.sin(w))],
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: [f.from, f.to],
+        cues: [X.head ? cue(0, "loose") : cue(shot - 330, "bow"), cue(hit - 30, "cupid"), boom(hit, 0.17, Math.cos(w), Math.sin(w))],
         draw(T) {
           const t = freeze(T, hit, H);
           land("cupid", t, D, { x: a.x, y: a.y, on: [f.from, f.to], col: "#ff5f9c", bright: true, plate: "#f3cfdcf4", shade: "#a04a70", veil: "#ffe3ee22", sky: "#ffd9e6", zoom: lean(t, 700, hit, b.x, b.y, 0.11) }, () => {
@@ -1246,7 +1247,7 @@ const { MOVES, SCN } = (() => {
             if (s > 0) {
               glow(bx, by, 3, "#ff5f9c", 0.55 * s, false);
               glow(bx, by, 2, "#fff0b8", s * at(t, 520, 1000) * 0.8, false);
-              move(bx - Math.cos(w) * 0.35 * at(t, shot, shot + 60) * (1 - at(t, shot + 60, shot + 420)), by + tremble, w + (1 - eo(at(t, 260, 620))) * 4, back(at(t, 260, 560)) * 1.08, () => {
+              move(bx - Math.cos(w) * 0.35 * at(t, shot, shot + 60) * (1 - at(t, shot + 60, shot + 420)), by + tremble, w + (1 - eo(at(t, 260, 620))) * 4, back(at(t, 260, 560)) * (own ? 0.66 : 1.08), () => {
                 const nk = bowArt(pull, s, t > shot ? Math.sin((t - shot) / 9) * 0.16 * (1 - at(t, shot, shot + 420)) : 0);
                 if (t > 480 && t < shot) move(nk + 3.1, 0, 0, 1, () => arrowArt(1, at(t, 480, 620)));
               });
@@ -1255,7 +1256,7 @@ const { MOVES, SCN } = (() => {
             star(...Object.values(P(2.2 - 1.05 * pull)), 1.2 * Math.sin(Math.PI * at(t, 900, shot)), "#fff", 1, t / 300, 0.08);
             // the shot: a lance of rose light
             if (t >= shot && t < hit + 300) {
-              const v = mix(1.5, L, at(t, shot, hit)),
+              const v = mix(own ? 0.6 : 1.5, L, at(t, shot, hit)),
                 p = P(v);
               beam(P(0.4), p, 0, 1, 0.26 * (1 - at(t, hit, hit + 300)), "#ff3f7c", "#fff", 1);
               if (t <= hit) move(p.x, p.y, w, 1, () => arrowArt(1.15));
@@ -1370,7 +1371,7 @@ const { MOVES, SCN } = (() => {
           return { x: hx + Math.sin(q) * r, y: hy - dn * Math.cos(q) * r, q: dn > 0 ? q : Math.PI - q };
         };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(60, "joker"), ...[0, 1, 2, 3].map((i) => [T0(i) + 110, () => (sfx("cut"), X.jolt(0.05 + 0.015 * i, i % 2 ? 1 : -1, 0.4))]), cue(hit, "poof"), boom(hit, 0.24)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -1901,5 +1902,5 @@ const { MOVES, SCN } = (() => {
       },
     });
   }
-  return { MOVES: { moveScene, castleScene, checkScene, mateScene, endScene, still, COL }, SCN };
+  return { MOVES: { moveScene, castleScene, checkScene, mateScene, endScene, still, COL }, SCN, PROPS: { heart, flame, petal, card, smoke, beam, crack, HOT, MAUL, bowArt, arrowArt, night, crown, rubble, HEART } };
 })();

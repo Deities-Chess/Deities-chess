@@ -2,7 +2,8 @@
 //   Horse Smith   click an enemy: the knight takes aim. A second lit enemy strikes both, the same one again takes only it
 //   Jester        a diagonal square is a step. The enemy beside him and then the square behind it is a strike
 //   Cupid         pull the queen back like a bowstring, away from a pawn in her sight, and let go
-// What each of them can do is painted over the board when the piece is chosen (aimHTML), with one line of help (aimTip).
+// What each of them can do is painted over the board when the piece is chosen (js/aim-scenes.js; a still picture,
+// aimHTML, with reduced motion), with one line of help (aimTip).
 // The keyboard can't pull a bow, so a square pressed with Enter still opens the old list of choices (clickSq).
 /* ---------- what a click means ---------- */
 let aim = null; // the first of two clicks: { from, at, k: "horse" | "joker" }
@@ -38,17 +39,22 @@ function aimAct(from, i) {
   if (to.length) return { nudge: 1 };
   return A ? { back: 1 } : null;
 }
+// the scene of the power goes on from the picture of the aiming (playFx in js/animations.js)
+const aimed = (m) => {
+  if (["horse", "joker", "cupid"].includes(m.type)) FXS.aimed = { k: m.type, to: m.to, at: performance.now() };
+};
 // true when the click has been dealt with
 function aimClick(i) {
   const a = aimAct(sel, i);
   if (!a) return false;
   if (a.play) {
+    aimed(a.play[0]);
     sel = aim = null;
     pick(a.play);
   } else if (a.nudge) aimNudge();
   else {
     aim = a.aim || null;
-    if (aim) sfx(aim.k === "horse" ? "aim" : "card");
+    if (aim) sfx(aim.k === "horse" ? "aim" : "riffle");
     render();
   }
   return true;
@@ -115,7 +121,7 @@ const shade = (on) =>
   `<path class="aims" fill-rule="evenodd" d="M0 0H8V8H0z${on.map((i) => `M${aimXY(i)[0] - 0.5} ${aimXY(i)[1] - 0.5}h1v1h-1z`).join("")}"/>`;
 let aimKey = "";
 function aimHTML() {
-  if (sel == null || S.phase !== "play") {
+  if (!RM || sel == null || S.phase !== "play") {
     aimKey = "";
     return "";
   }
@@ -148,19 +154,10 @@ function aimHTML() {
   } else if (of("cupid").length) {
     d = "cupid";
     const [x, y] = aimXY(sel),
-      // the way to pull is shown for the pawn that leaves the most room behind the queen
-      ray = of("cupid").map((m) => {
-        const [u, v] = aimXY(m.to),
-          l = Math.hypot(u - x, v - y),
-          c = (u - x) / l,
-          s = (v - y) / l,
-          room = (p, q) => (q > 0.1 ? p : q < -0.1 ? 8 - p : 9);
-        return { c, s, room: Math.min(room(x, c), room(y, s)) };
-      }),
-      b = ray.sort((p, q) => q.room - p.room)[0];
+      [u, v] = aimXY(bestPull());
     h =
       of("cupid").map((m) => cupidSight(sel, m.to)).join("") +
-      aimAt(x, y, `<g transform="rotate(${(Math.atan2(b.s, b.c) * 180) / Math.PI})">${bowSvg(-0.1, 0)}<g class="aimp"><path class="aimh" d="M-.98 0-.74-.15V.15z"/><path class="aimd" d="M-.72 0H-.48"/></g></g>`);
+      aimAt(x, y, `<g transform="rotate(${(Math.atan2(v - y, u - x) * 180) / Math.PI})">${bowSvg(-0.1, 0)}<g class="aimp"><path class="aimh" d="M-.98 0-.74-.15V.15z"/><path class="aimd" d="M-.72 0H-.48"/></g></g>`);
   }
   if (!h) {
     aimKey = "";
@@ -171,6 +168,19 @@ function aimHTML() {
     still = k === aimKey || RM;
   aimKey = k;
   return `<svg class="aimg${still ? " still" : ""}" viewBox="0 0 8 8" style="--c:${AIM[d]}" aria-hidden="true">${h}</svg>`;
+}
+// the way to pull is shown for the pawn that leaves the most room behind the queen
+function bestPull() {
+  const [x, y] = aimXY(sel),
+    room = (p, q) => (q > 0 ? p : q < 0 ? 8 - p : 9),
+    far = (i) => {
+      const [u, v] = aimXY(i);
+      return Math.min(room(x, u - x), room(y, v - y));
+    };
+  return movesOf(sel)
+    .filter((m) => m.type === "cupid")
+    .map((m) => m.to)
+    .sort((a, b) => far(b) - far(a))[0];
 }
 const cupidSight = (a, b, lit) => {
   const [x, y] = aimXY(a),
@@ -197,7 +207,7 @@ function aimTip() {
     t = `Now ${Tap.toLowerCase()} the square behind the ${pn(A.at)} to take it.`;
   } else if (any("horse")) {
     d = "horse";
-    t = `${Tap} a framed piece to take aim at it.`;
+    t = `${Tap} a glowing piece to take aim at it.`;
   } else if (any("joker") || any("jstep")) {
     d = "joker";
     t = [
@@ -206,7 +216,7 @@ function aimTip() {
     ].join(" ");
   } else if (any("cupid")) {
     d = "cupid";
-    t = `Pull the queen back, away from a framed pawn, and let go to shoot.`;
+    t = `Pull the queen back, away from a pawn with a heart, and let go to shoot.`;
   } else return "";
   return aimTipBox(d, t);
 }
@@ -259,6 +269,7 @@ function bowDrag(e, over) {
     }
   }
   const b = document.getElementById("board");
+  if (!RM) AIMFX.bow({ far, way, hit: hit ? hit.m.to : null, w: hit && hit.w }, shots.map((m) => m.to));
   let g = b.querySelector(".bowg");
   if (!g) {
     b.insertAdjacentHTML("beforeend", '<svg class="aimg bowg still" viewBox="0 0 8 8" aria-hidden="true"></svg>');
@@ -272,7 +283,7 @@ function bowDrag(e, over) {
     nx = Math.min(-0.1, px * c - py * s),
     ny = px * s + py * c;
   g.innerHTML =
-    far > BOW_MAX
+    !RM || far > BOW_MAX
       ? ""
       : shots.map((m) => cupidSight(drag.from, m.to, hit && hit.m === m)).join("") +
         aimAt(x, y, `<g transform="rotate(${(w * 180) / Math.PI})">${bowSvg(nx, ny)}${bowArrow(nx, ny)}</g>`, ` opacity="${hit ? 1 : 0.6}"`);
@@ -281,7 +292,7 @@ function bowDrag(e, over) {
   if (hit && was !== drag.bow) sfx("string");
   const t = document.querySelector(".aimtip span");
   if (t) {
-    const say = hit ? "<b>Let go to shoot!</b>" : far > BOW_MAX ? "Let go on a square to move the queen there." : "Aim: pull straight away from a framed pawn.";
+    const say = hit ? "<b>Let go to shoot!</b>" : far > BOW_MAX ? "Let go on a square to move the queen there." : "Aim: pull straight away from a pawn with a heart.";
     if (t.innerHTML !== say) t.innerHTML = say;
   }
   return !!hit;
@@ -290,6 +301,7 @@ function bowEnd() {
   const b = document.getElementById("board");
   if (!b || !b.classList.contains("bowing")) return;
   b.classList.remove("bowing");
+  AIMFX.bowOff();
   const g = b.querySelector(".bowg"),
     t = document.querySelector(".aimtip");
   if (g) g.remove();
@@ -298,6 +310,7 @@ function bowEnd() {
 function bowShoot(d) {
   const m = dragEligible(d.from) && movesOf(d.from).find((x) => x.type === "cupid" && x.to === d.bow);
   if (!m) return;
+  aimed(m);
   sel = aim = null;
   play(m);
 }

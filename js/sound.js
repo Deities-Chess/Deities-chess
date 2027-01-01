@@ -129,10 +129,26 @@ const SFX = {
   string() {
     for (let i = 0; i < 4; i++) noise(i * 0.04, 0.03, { g: 0.09, f: 480 + i * 110, q: 6 });
   },
-  // the Horse Smith takes aim: two hooves and a ring of iron
+  // the string is let go
+  loose() {
+    tone(196, 0, 0.3, { type: "triangle", g: 0.2, to: 150, a: 0.002 });
+    noise(0, 0.3, { g: 0.26, f: 1200, to: 4200, q: 0.8 });
+  },
+  // the Horse Smith takes aim: the fire breathes, a gallop, and an iron ring falls into place
   aim() {
-    [0, 0.09].forEach((d, k) => noise(d, 0.06, { g: 0.24, f: 420 + k * 110, q: 1.6 }));
-    tone(1320, 0.26, 0.4, { type: "triangle", g: 0.07, to: 1290 });
+    noise(0, 0.6, { g: 0.26, f: 160, to: 1200, q: 0.7 });
+    [0.1, 0.17, 0.24, 0.36, 0.43].forEach((d, k) => {
+      noise(d, 0.06, { g: 0.26, f: 420 + (k % 3) * 90, q: 1.6 });
+      tone(110, d, 0.08, { type: "sine", g: 0.16, to: 60 });
+    });
+    noise(0.5, 0.08, { g: 0.4, f: 2600 });
+    tone(1180, 0.5, 0.9, { type: "triangle", g: 0.13, to: 1140 });
+    tone(2480, 0.5, 0.6, { g: 0.05 });
+  },
+  // the Jester takes aim: cards are riffled and fanned
+  riffle() {
+    for (let i = 0; i < 14; i++) noise(i * 0.032, 0.05, { g: 0.26, f: 340 + i * 30, q: 1 });
+    [523, 659, 988].forEach((f, i) => tone(f, 0.42 + i * 0.07, 0.24, { type: "square", g: 0.05 }));
   },
   poof() {
     noise(0, 0.3, { g: 0.35, f: 1500, to: 260, q: 0.6 });

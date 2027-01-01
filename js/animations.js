@@ -124,6 +124,9 @@ function playFx(f) {
     FXS.need([...S.dei.w, ...S.dei.b, ...(Object.values(S.third).includes("avail") ? ["third"] : [])]);
     let land = 0, // when the move itself is done and what follows from it may begin (ms)
       d = TYPE2D[f.k];
+    const aimed = FXS.aimed && FXS.aimed.k === f.k && FXS.aimed.to === f.to && performance.now() - FXS.aimed.at < 500;
+    FXS.head = aimed ? { horse: 440, cupid: 1015, joker: f.reveal ? 640 : 0 }[f.k] || 0 : 0;
+    FXS.aimed = null;
     if (d) pulseFig(f.c, d);
     if (RM) land = calmFx(f);
     else
@@ -174,6 +177,7 @@ function playFx(f) {
           setTimeout(() => pulseFig(f.c, f.d), SCN.ascend(f) - 300);
           break;
       }
+    land = Math.max(0, land - FXS.head);
     switch (f.k) {
       case "draft":
         sfx("pick");

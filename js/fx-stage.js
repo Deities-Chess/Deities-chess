@@ -181,10 +181,25 @@ const FXS = (() => {
       }
       G.restore();
     }
-    raf = requestAnimationFrame(frame);
+    last = now;
+    next();
+  }
+  // a picture that only waits for the player (calm) needs half the pictures, and none while the game rests
+  let last = 0,
+    nap = 0;
+  function next() {
+    if (!acts.every((a) => a.calm && a.calm())) raf = requestAnimationFrame(frame);
+    else if (typeof REST !== "undefined" && REST.on) nap = setTimeout(next, 300);
+    else
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (performance.now() - last < 28) next();
+        else frame();
+      });
   }
   function stop() {
     acts = [];
+    clearTimeout(nap);
     hold(new Set());
     curtain(false);
     if (cv) {
@@ -197,10 +212,12 @@ const FXS = (() => {
      big: a scene that covers the board · alone: it is shown without a board · done: called when it has ended or was skipped */
   function add(a) {
     a.n = S && S.fx ? S.fx.n : null;
-    a.t0 = performance.now() + (a.delay || 0);
+    a.born = performance.now();
+    a.t0 = a.born + (a.delay || 0);
     if (a.solid == null) a.solid = a.hide || a.big ? a.dur : 0;
     acts.push(a);
     if (raf) cancelAnimationFrame(raf);
+    clearTimeout(nap);
     frame();
     return a;
   }
@@ -212,7 +229,7 @@ const FXS = (() => {
   document.addEventListener(
     "pointerdown",
     (e) => {
-      if (busy() && performance.now() - Math.max(...bigs().map((a) => a.t0)) > 250 && e.target.closest && e.target.closest("#board, .fxdim")) skip();
+      if (busy() && performance.now() - Math.max(...bigs().map((a) => Math.max(a.t0, a.born))) > 250 && e.target.closest && e.target.closest("#board, .fxdim")) skip();
     },
     { capture: true, passive: true },
   );
@@ -815,6 +832,11 @@ const FXS = (() => {
 
   return {
     freeze, jolt, lean, flash, rays, gather, blast, split,
+    // the power was aimed by hand (js/aim-scenes.js): its scene begins at this time, where the aiming left off
+    head: 0,
+    aimed: null,
+    has: (a) => acts.includes(a),
+    get pics() { return pics; },
     add, busy, skip, free, need, stop, xy, load, middle,
     get G() { return G; },
     get view() { return view; },
