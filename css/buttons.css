@@ -266,7 +266,7 @@
   background-clip: padding-box !important;
 }
 .mbtn.jst,
-.mmode.trap {
+.mmode.m-trap {
   --p1: #3a1866;
   --p2: #6a2fb0;
   --p3: #c0307a99;
@@ -276,7 +276,20 @@
   --p2: #7a1a18;
   --p3: #d9571f88;
 }
-.mmode.ghost {
+.mmode.m-classic {
+  --p1: #173a6b;
+  --p2: #0f2447;
+  --p3: #ffd65a44;
+}
+.mmode.m-classic .mmi {
+  color: #ffd98a;
+}
+.mmode.m-chaos {
+  --p1: #6b1a10;
+  --p2: #a8521a;
+  --p3: #ffd65a77;
+}
+.mmode.m-ghost {
   --p1: #1e2748;
   --p2: #3a4a78;
   --p3: #c5d0ff44;

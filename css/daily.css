@@ -149,18 +149,6 @@
   font-size: 13px;
   font-weight: 600;
 }
-/* the button on the Play screen of the menu */
-.rmenu .mbtn.day .mic {
-  display: grid;
-  place-items: center;
-}
-.rmenu .mbtn.day .dflame {
-  width: 26px;
-  height: 32px;
-}
-.mbtn.day:not(.lit) .dflame {
-  filter: grayscale(0.85);
-}
 @media (max-width: 560px) {
   .daily {
     grid-template-columns: minmax(0, 1fr);

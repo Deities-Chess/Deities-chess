@@ -661,6 +661,18 @@ function chaosSetup(T) {
   T.fx = { n: rid(), k: "chaos" };
   return T;
 }
+// A new game T between two players in one of the PLAY_MODES. Ghost Escort is remembered for the next game, like the switch
+// above the draft
+function modeStart(T, k) {
+  modePref = { trap: false, ghost: k === "ghost" };
+  try {
+    localStorage.setItem("dc-modes", JSON.stringify(modePref));
+  } catch (e) {}
+  T.modes = { ...modePref };
+  if (k === "trap") trapSetup(T);
+  if (k === "chaos") chaosSetup(T);
+  return T;
+}
 function chaos() {
   if (!canAct() || (net && net.me !== "w") || S.phase !== "draft" || S.step !== 0) return;
   snap();
