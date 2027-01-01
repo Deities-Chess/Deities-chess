@@ -1,0 +1,159 @@
+/* Deities Chess · The Hall of Titles (achievements.html). The medals themselves are in royal.css, they are shown on other pages too */
+.hall.hcard {
+  max-width: 1020px;
+}
+.hme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin: 10px 0 0;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, #e0a81c 55%, var(--line));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 90%, #e0a81c);
+}
+.hme > .medal {
+  --m: 76px;
+}
+.hme > div:not(.hsum) {
+  flex: 1 1 200px;
+  display: grid;
+  justify-items: start;
+}
+.hme small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.hme div > b {
+  font: 800 clamp(20px, 3vw, 27px) / 1.2 var(--tf);
+}
+.hsum {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 7px;
+  width: 190px;
+}
+.hsum .hbar {
+  grid-column: 1/-1;
+}
+.hmsg {
+  text-align: center;
+  margin: 0;
+}
+.hbar {
+  display: block;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.hbar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #b87a10, #f2c230);
+}
+.hgrp {
+  margin-top: 16px;
+}
+.hgrp h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font: 700 21px/1.2 var(--tf);
+}
+.hgrp h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #e0a81c, transparent);
+  order: 1;
+}
+.hgrp h3 small {
+  order: 2;
+  font: 600 14px/1 var(--ui);
+  color: var(--mute);
+}
+.hgrp > .note {
+  margin: 3px 0 0;
+}
+.htiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.htile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 13px;
+  align-items: center;
+  min-height: 88px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  text-align: left;
+  font: inherit;
+  color: var(--mute);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 95%, var(--ink));
+}
+.htile .medal {
+  grid-row: 1/-1;
+}
+.htile > b {
+  grid-column: 2/-1;
+  align-self: end;
+  font: 700 15px/1.25 var(--tf);
+}
+.htile > small {
+  grid-column: 2/-1;
+  align-self: start;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.htile .hnum {
+  font-size: 12px;
+  margin: 4px 0 0 9px;
+  font-variant-numeric: tabular-nums;
+}
+.htile.got {
+  cursor: pointer;
+  color: var(--ink);
+  border-color: color-mix(in srgb, #e0a81c 65%, var(--line));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--card) 84%, #e0a81c), var(--card) 70%);
+  transition: transform 0.15s;
+}
+.htile.got:hover {
+  transform: translateY(-2px);
+}
+.htile.got:focus-visible {
+  outline: 3px solid var(--lap);
+  outline-offset: 2px;
+}
+.htile[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #e0a81c;
+}
+.htag {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #e0a81c;
+  color: #2a1a06;
+  font: 700 11px/1.5 var(--ui);
+}
+.htag.new {
+  background: #b3203a;
+  color: #fff;
+}
+.hq {
+  font: 800 22px/1 var(--tf);
+}
