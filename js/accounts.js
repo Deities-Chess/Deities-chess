@@ -491,7 +491,7 @@ function hdrChip() {
   return `<a class="hchip" id="hacct" href="${acct.sess ? PAGES.acct : PAGES.login}" title="Account and ratings"><span class="hav">${av}</span><b>${acct.state === "loading" ? "Account…" : acct.state === "name" ? "Choose a name" : acct.state === "offline" ? "Offline" : "Log in"}</b></a>`;
 }
 function favHTML(cur) {
-  return `<div class="favrow"><span class="note">Favourite deity</span><div class="favs" role="group" aria-label="Favourite deity">${KEYS.map((d) => `<button class="favb" type="button" data-fav="${d}" aria-pressed="${cur === d}" title="${DEI[d].n}" style="--col:${DCOL[d]}">${figSvg(d)}<small>${SHORT[d]}</small></button>`).join("")}</div></div>`;
+  return `<div class="favrow"><span class="note">Favourite deity</span><div class="favs" role="group" aria-label="Favourite deity">${openKeys().map((d) => `<button class="favb" type="button" data-fav="${d}" aria-pressed="${cur === d}" title="${DEI[d].n}" style="--col:${DCOL[d]}">${figSvg(d)}<small>${SHORT[d]}</small></button>`).join("")}</div></div>`;
 }
 function acctFav(d) {
   acctRun(async () => {

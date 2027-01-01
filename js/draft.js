@@ -8,6 +8,7 @@ try {
 function dWhy(d) {
   const c = ORDER[S.step],
     own = ["w", "b"].filter((x) => S.dei[x].includes(d));
+  if (!deityHas(c, d)) return deityLock[d];
   if (own.length)
     return (
       `Taken by ${own.map((x) => CN[x]).join(" and ")}` +
@@ -61,11 +62,12 @@ function draftHTML() {
       w = dWhy(d);
     const wait = elOk && !can ? (net && !canAct() ? "Waiting for connection…" : `Waiting for ${CN[c]}…`) : "";
     const foot = ok ? (touch ? "Tap again to choose" : "Click to choose") : wait;
-    const why = !dExplain && w ? `<span class="dwhy2">${own.length ? "Taken" : "Not allowed"}</span>` : "";
+    const why = !dExplain && w ? `<span class="dwhy2">${!deityHas(c, d) ? "Locked" : own.length ? "Taken" : "Not allowed"}</span>` : "";
     // fan geometry: the angle each card sits at on the arc
     const a = -33 + (66 * i) / (n - 1);
     const cls =
       "dcc" +
+      (deityHas(c, d) ? "" : " locked") +
       (own.length ? " taken" : "") +
       (ok ? "" : " off") +
       (D.t.length > 280 ? " tight" : "") +
@@ -116,7 +118,7 @@ function draftHTML() {
     </div>
     <div class="arc" role="group" aria-label="Deity cards">${cards}</div>
     ${S.step === 0 && !(net && net.tg) ? modesHTML(mine && canAct() && (!net || net.me === "w") && !(S.bot && S.bot.c === "w")) : ""}
-    ${S.step === 0 && !(net && net.tg) ? `<div class="draftopts"><div class="chaos"><div class="skipb"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><button class="btn trapb" id="trapgo" ${mine && canAct() && !(S.bot && S.bot.c === "w") ? "" : "disabled"}>Jester's Trap</button></div><span class="note">Skip the draft. Chaos mode: both players get all six deities. Jester's Trap: both players get only the Jester, and it slips into another pawn when taken.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div></div>` : ""}
+    ${S.step === 0 && !(net && net.tg) ? `<div class="draftopts"><div class="chaos"><div class="skipb"><button class="btn chaosb" id="chaos" ${mine && canAct() ? "" : "disabled"}>Chaos mode</button><button class="btn trapb" id="trapgo" ${mine && canAct() && !(S.bot && S.bot.c === "w") ? "" : "disabled"}>Jester's Trap</button></div><span class="note">Skip the draft. Chaos mode: both players get all ${openKeys().length === 6 ? "six" : openKeys().length === 7 ? "seven" : "eight"} deities. Jester's Trap: both players get only the Jester, and it slips into another pawn when taken.</span>${tcHTML(mine && canAct() && (!net || net.me === "w"))}</div></div>` : ""}
     <div class="dhint" aria-live="polite">${hint}</div>
     ${net && net.tg ? `<div class="btns tgdraft">${tgActs()}</div>` : ""}
   </div>`;

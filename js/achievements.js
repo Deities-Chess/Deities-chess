@@ -14,7 +14,7 @@
 const ACH_GROUPS = {
   road: ["First steps", "Lessons, puzzles and the first battles."],
   great: ["Great games", "Against the computer or online. A game with a move taken back does not count here."],
-  deity: ["The six deities", "Each deity has three titles to give: one for puzzles, one for loyalty, one for a masterstroke."],
+  deity: ["The six deities of the story", "Each deity has three titles to give: one for puzzles, one for loyalty, one for a masterstroke."],
   story: ["Princess Valerie's road", "One title waits in every chapter of the campaign."],
   rush: ["The Boss Rush", "All eight bosses in one run. It opens once the story is finished."],
   foes: ["Reficul and the Jester", "Beat them from the Play menu, at the strength you choose."],
@@ -27,9 +27,9 @@ const level = (d, n) => ({ v: (x) => (x.lv[d] || 1), of: n });
 const TITLES = {
   pawn: { g: "road", r: 1, n: "Pawn of the Realm", d: "Make an account or play your first game.", i: "pawn", v: (x) => x.games.length || x.st.games || (x.p ? 1 : 0) },
   victor: { g: "road", r: 1, n: "Victor", d: "Win a game against the computer or online.", i: "swords", v: (x) => x.old.victor },
-  scholar: { g: "road", r: 1, n: "Scholar", d: "Finish every tutorial lesson.", i: "scroll", v: (x) => x.lessons, of: () => TUT.length },
+  scholar: { g: "road", r: 1, n: "Scholar", d: "Finish every tutorial lesson.", i: "scroll", v: (x) => x.lessons, of: () => TUT.filter((l) => deityOpen(l.d)).length },
   puzzler: { g: "road", r: 1, n: "Puzzler", d: "Solve 5 puzzles.", i: "star", v: (x) => x.solved, of: 5 },
-  sage: { g: "road", r: 2, n: "Sage of the Board", d: "Solve every puzzle.", i: "moon", v: (x) => x.solved, of: () => PUZ.length },
+  sage: { g: "road", r: 2, n: "Sage of the Board", d: "Solve every puzzle.", i: "moon", v: (x) => x.solved, of: () => PUZ.filter((l) => deityOpen(l.d)).length },
   trickster: { g: "road", r: 1, n: "Trickster", d: "Win a game of Jester's Trap.", i: "dice", v: (x) => x.old.trickster },
   phantom: { g: "road", r: 1, n: "Phantom King", d: "Glide your king with Ghost Escort.", i: "ghost", v: (x) => x.old.phantom },
   chaos: { g: "road", r: 1, n: "Lord of Chaos", d: "Win a game in Chaos mode.", i: "swirl", v: (x) => x.old.chaos },
@@ -61,7 +61,7 @@ const TITLES = {
   fool: { g: "deity", r: 1, n: "Court Jester", d: "Reach level 5 in Jester random puzzles.", i: "joker", dei: "joker", ...level("joker", 5) },
   laughter: { g: "deity", r: 2, n: "The Last Laugh", d: "Win 5 games with the Jester.", i: "mask", dei: "joker", v: won5("joker"), of: 5 },
   encore: { g: "deity", r: 3, n: "Three Curtain Calls", d: "Use all three of the Jester's tricks in a game you win.", i: "cards", dei: "joker", v: feat("joker") },
-  pantheon: { g: "deity", r: 3, n: "Voice of the Gods", d: "Win with each of the six deities in your team.", i: "six", v: (x) => KEYS.filter((d) => x.st.dei[d]).length, of: 6 },
+  pantheon: { g: "deity", r: 3, n: "Voice of the Gods", d: "Win with each of the six deities of the story in your team.", i: "six", v: (x) => SIX.filter((d) => x.st.dei[d]).length, of: 6 },
   oracle: { g: "deity", r: 3, n: "The Oracle", d: "Reach the highest level in any deity's random puzzles.", i: "orb", v: (x) => Math.max(...KEYS.map((d) => x.lv[d] || 1)), of: () => GMAX },
 
   pact: { g: "story", r: 1, n: "Keeper of the Pact", d: "Read the prologue of the campaign.", i: "book", v: (x) => x.pact },

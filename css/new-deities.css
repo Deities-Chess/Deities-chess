@@ -1,0 +1,358 @@
+/* Deities Chess · The Minstrel and Reficul on the board: who sleeps, who is a shadow, and how long */
+.pc.slp {
+  transform: rotate(-11deg) translateY(4%);
+  opacity: 0.62;
+  filter: saturate(0.4);
+}
+.zzz {
+  position: absolute;
+  right: 3%;
+  top: -3%;
+  width: 46%;
+  height: 46%;
+  pointer-events: none;
+  color: #e9fffd;
+  text-shadow:
+    0 0 2px #06343a,
+    0 1px 0 #06343a,
+    1px 0 0 #06343a,
+    -1px 0 0 #06343a,
+    0 -1px 0 #06343a;
+}
+.zzz i {
+  position: absolute;
+  font:
+    italic 800 2.6cqw/1 Georgia,
+    serif;
+  left: 8%;
+  bottom: 0;
+  opacity: 0;
+  animation: zzz 3s ease-out infinite;
+}
+.zzz i:nth-child(2) {
+  animation-delay: 1s;
+}
+.zzz i:nth-child(3) {
+  animation-delay: 2s;
+}
+@keyframes zzz {
+  0% {
+    transform: translate(-20%, 20%) scale(0.5);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(110%, -75%) scale(1.35) rotate(14deg);
+    opacity: 0;
+  }
+}
+/* one bead for each move that is left */
+.lft {
+  position: absolute;
+  bottom: 3%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+  pointer-events: none;
+}
+.lft i {
+  width: 1.5cqw;
+  height: 1.5cqw;
+  border-radius: 50%;
+  background: #2fc2bb;
+  border: 1px solid #06343a;
+  box-shadow: 0 0 0 1px #ffffffb0;
+}
+.lft.s i {
+  background: #b79bff;
+  border-color: #1c1030;
+  transform: rotate(45deg);
+  border-radius: 20%;
+}
+/* a shadow: the shape of the piece in violet smoke, pale edge for White, ember edge for Black */
+.pc.shd {
+  opacity: 0.9;
+}
+.pc.w.shd {
+  color: #8f7cc9;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 1px #fff,
+    0 1px 0 #fff,
+    1px 0 0 #fff,
+    -1px 0 0 #fff,
+    0 -1px 0 #fff,
+    0 0 1.6cqw #b79bff;
+}
+.pc.b.shd {
+  color: #2a1a4a;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-shadow:
+    0 0 1px #c3a6ff,
+    0 0 1px #c3a6ff,
+    0 1px 0 #c3a6ff,
+    1px 0 0 #c3a6ff,
+    -1px 0 0 #c3a6ff,
+    0 -1px 0 #c3a6ff,
+    0 0 1.6cqw #7b4fe0;
+}
+/* who can be called back waits on the square where it began: pale, half sunk in black water */
+.sq.call {
+  cursor: pointer;
+}
+.sq.call .pc.shd {
+  --low: 0.5;
+  opacity: var(--low);
+  animation: callpc 1.8s ease-in-out infinite alternate;
+}
+.sq.call .pool {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 7%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #1a0c33e6 35%, #5b36a8b0 68%, #a77bff00);
+}
+.sq.call:focus-visible .pc.shd,
+.sq.call:hover .pc.shd {
+  --low: 1;
+}
+.sq.call.risen .pc,
+.sq.call.risen .pool {
+  visibility: hidden;
+}
+@keyframes callpc {
+  from {
+    opacity: var(--low);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateY(-4%);
+  }
+}
+/* Reficul can be called: his figure beside the board glows */
+.rail .fig.call .fg {
+  filter: drop-shadow(0 0 3px #b79bff) drop-shadow(0 0 6px #7b4fe0);
+}
+/* a card that is not won yet */
+.dcc.locked .fg {
+  filter: grayscale(1) brightness(0.55);
+}
+.rest .zzz i,
+.rest .sq.call .pc {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zzz i {
+    animation: none;
+    opacity: 1;
+  }
+  .zzz i:nth-child(2) {
+    transform: translate(60%, -45%) scale(1.15);
+  }
+  .zzz i:nth-child(3) {
+    transform: translate(130%, -95%) scale(1.3);
+  }
+  .sq.call .pc {
+    animation: none;
+  }
+}
+/* the light of a deity lies behind its piece */
+#board .sq > .pc {
+  position: relative;
+}
+/* lessons and puzzles of a deity that is not won yet */
+.lcard.locked,
+.lgd.locked {
+  cursor: default;
+  opacity: 0.7;
+}
+.lcard.locked .fg,
+.lgd.locked .fg {
+  filter: grayscale(1) brightness(0.55);
+}
+
+/* ---------- a new deity has been won (on the map and in the menu) ---------- */
+.cwon.dnew {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #0a0408d9;
+  animation: dnewIn 0.5s ease-out;
+}
+.cwon.dnew > div {
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 26px;
+  text-align: center;
+  color: #f6e8d2;
+  background: linear-gradient(#3a1230, #1c0a1c);
+  border: 2px solid #e0a81c;
+  border-radius: 16px;
+}
+.cwon.dnew .fg {
+  width: 120px;
+  height: 150px;
+  color: var(--col);
+}
+.cwon.dnew small {
+  display: block;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e9c982;
+}
+.cwon.dnew h3 {
+  margin: 4px 0 8px;
+  font: 700 28px Cinzel, Georgia, serif;
+  color: #ffdf9a;
+}
+.cwon.dnew .btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+@keyframes dnewIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cwon.dnew {
+    animation: none;
+  }
+}
+
+/* eight deities of one side still stand in one row (Chaos mode) */
+@media (min-width: 701px) {
+  body:not(.bossfight) .rail.many:has(.fig:nth-of-type(7)) .fig {
+    width: 52px;
+    font-size: 10.5px;
+  }
+  body:not(.bossfight) .rail.many:has(.fig:nth-of-type(7)) .fig svg {
+    width: 34px;
+    height: 43px;
+  }
+  body:not(.bossfight) .rail.many:has(.fig:nth-of-type(7)) {
+    gap: 3px;
+  }
+}
+/* when a Chaos battle opens, each side's eight stand in two rows of four */
+body:not(.bossfight) .msf:has(> :nth-child(7)) {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  gap: 8px 10px;
+}
+body:not(.bossfight) .msf:has(> :nth-child(7)) span {
+  width: clamp(40px, 7vw, 84px);
+}
+
+/* ---------- their themes (the landscapes are in js/tale-landscapes.js) ---------- */
+:root[data-skin="minstrel"] {
+  color-scheme: dark;
+  --bg: #0a1a38;
+  --ink: #eafaf8;
+  --mute: #a5c8d3;
+  --card: #10294c;
+  --line: #24507a;
+  --ox: #14386a;
+  --ox2: #7ff0e4;
+  --lap: #2c95a0;
+  --gold: #ffe08a;
+  --tf: "Marcellus SC", Cinzel, Georgia, serif;
+  --hdr:
+    radial-gradient(circle at 86% -30%, #fdeeb8aa 0, transparent 34%), radial-gradient(ellipse at 12% 140%, #3fd0c966 0, transparent 50%),
+    linear-gradient(135deg, #0c1c46, #1c567c);
+  --onb: #effffb;
+  --onb2: #bdeeea;
+  --frame: #0c2244;
+  --trim: #58d3ca;
+  --onpri: #fff;
+  --lt: #d3eeec;
+  --dk: #2f7488;
+  --pw: #fffdf0;
+  --pwo: #0e3350;
+  --pb: #0a1a38;
+  --pbo: #8ff5e6;
+  --tex: radial-gradient(circle at 50% 120%, #ffffff1f, transparent 60%);
+  --sheen: #c8fff83a;
+}
+:root[data-skin="reficul"] {
+  color-scheme: dark;
+  --bg: #0f0820;
+  --ink: #f3ecff;
+  --mute: #b7a6d6;
+  --card: #1b1034;
+  --line: #3d2868;
+  --ox: #2a1654;
+  --ox2: #ffb37a;
+  --lap: #7b4fe0;
+  --gold: #ffc27a;
+  --tf: "Cormorant SC", Cinzel, Georgia, serif;
+  --hdr:
+    radial-gradient(ellipse at 50% -60%, #ffd9a877 0, transparent 46%), radial-gradient(circle at 96% 130%, #ff6a2b55 0, transparent 40%),
+    linear-gradient(135deg, #120a26, #3c1f76);
+  --onb: #f6eeff;
+  --onb2: #d9c8fb;
+  --frame: #150b2a;
+  --trim: #a98bf0;
+  --onpri: #fff;
+  --lt: #cdbfe6;
+  --dk: #54388c;
+  --pw: #fffaf2;
+  --pwo: #2a1450;
+  --pb: #0d0718;
+  --pbo: #ff9a62;
+  --tex: linear-gradient(135deg, #ffffff14, transparent 50%);
+  --sheen: #ffb37a38;
+}
+:root[data-skin="minstrel"] .board,
+:root[data-skin="reficul"] .board {
+  position: relative;
+  box-shadow:
+    0 0 0 1.5px var(--trim),
+    0 0 34px -10px var(--g1),
+    var(--sh-lg);
+}
+:root[data-skin="minstrel"] .board::after,
+:root[data-skin="reficul"] .board::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 60px -6px var(--g1);
+  opacity: 0;
+  animation: thGlow var(--gt) ease-in-out infinite;
+}
+:root[data-skin="minstrel"] .board {
+  --g1: #5ff0e2aa;
+  --gt: 6s;
+}
+:root[data-skin="reficul"] .board {
+  --g1: #a06bffbb;
+  --gt: 4.4s;
+}
+:root[data-skin="minstrel"] .htitle {
+  text-shadow: 0 0 24px #5ff0e266;
+}
+:root[data-skin="reficul"] .htitle {
+  text-shadow: 0 0 24px #a06bff88;
+}

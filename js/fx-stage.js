@@ -6,6 +6,7 @@
 //   FXS.skip()                       ends the big scenes at once; a press on the board does this
 // All measures are in squares: (0, 0) is the top left corner of the board as it is seen, (8, 8) the bottom right one.
 // An act belongs to one move (S.fx.n). When the next move comes early, whatever still holds pieces is dropped.
+const G0 = G;
 const FXS = (() => {
   const PI2 = Math.PI * 2;
   // drawn by tools/fx-art from the story's props and the deity landscapes
@@ -21,6 +22,8 @@ const FXS = (() => {
     "land-joker": "assets/img/fx/land-joker.jpg",
     "land-ascended": "assets/img/fx/land-ascended.jpg",
     "land-celestial": "assets/img/fx/land-celestial.jpg",
+    "land-lullaby": "assets/img/fx/land-lullaby.jpg",
+    "land-hades": "assets/img/fx/land-hades.jpg",
   };
   // what each deity needs, fetched as soon as it is in the game
   const NEEDS = {
@@ -30,6 +33,8 @@ const FXS = (() => {
     escort: ["land-escort"],
     cupid: ["land-cupid"],
     joker: ["masksmile", "maskevil", "land-joker"],
+    minstrel: ["land-lullaby"],
+    reficul: ["land-hades"],
     third: ["land-ascended"],
   };
   const pics = {};
@@ -181,10 +186,25 @@ const FXS = (() => {
       }
       G.restore();
     }
-    raf = requestAnimationFrame(frame);
+    last = now;
+    next();
+  }
+  // a picture that only waits for the player (calm) needs half the pictures, and none while the game rests
+  let last = 0,
+    nap = 0;
+  function next() {
+    if (!acts.every((a) => a.calm && a.calm())) raf = requestAnimationFrame(frame);
+    else if (typeof REST !== "undefined" && REST.on) nap = setTimeout(next, 300);
+    else
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (performance.now() - last < 28) next();
+        else frame();
+      });
   }
   function stop() {
     acts = [];
+    clearTimeout(nap);
     hold(new Set());
     curtain(false);
     if (cv) {
@@ -197,10 +217,12 @@ const FXS = (() => {
      big: a scene that covers the board · alone: it is shown without a board · done: called when it has ended or was skipped */
   function add(a) {
     a.n = S && S.fx ? S.fx.n : null;
-    a.t0 = performance.now() + (a.delay || 0);
+    a.born = performance.now();
+    a.t0 = a.born + (a.delay || 0);
     if (a.solid == null) a.solid = a.hide || a.big ? a.dur : 0;
     acts.push(a);
     if (raf) cancelAnimationFrame(raf);
+    clearTimeout(nap);
     frame();
     return a;
   }
@@ -212,7 +234,7 @@ const FXS = (() => {
   document.addEventListener(
     "pointerdown",
     (e) => {
-      if (busy() && performance.now() - Math.max(...bigs().map((a) => a.t0)) > 250 && e.target.closest && e.target.closest("#board, .fxdim")) skip();
+      if (busy() && performance.now() - Math.max(...bigs().map((a) => Math.max(a.t0, a.born))) > 250 && e.target.closest && e.target.closest("#board, .fxdim")) skip();
     },
     { capture: true, passive: true },
   );
@@ -246,7 +268,7 @@ const FXS = (() => {
     return keep(`p${t}${c}${tint || ""}|${Math.round(s * q)}|${root.dataset.skin}|${root.dataset.theme}`, () => {
       const board = document.getElementById("board"),
         e = document.createElement("span");
-      e.className = "pc " + c;
+      e.className = "pc " + c + (t[1] ? " shd" : "");
       e.style.cssText = "position:absolute;visibility:hidden";
       board.appendChild(e);
       const st = getComputedStyle(e),
@@ -283,7 +305,7 @@ const FXS = (() => {
       return cc;
     });
   }
-  const G_ = (t) => GL[t] + "\uFE0E";
+  const G_ = (t) => G0(t[0]);
   function piece(t, c, x, y, o = {}) {
     if (o.a === 0) return;
     G.save();
@@ -619,10 +641,12 @@ const FXS = (() => {
     return g;
   };
   // the name of the ability on a dark band, away from the squares that matter (ys)
-  function title(t, D, name, col, ys = [], sub = "") {
+  function title(t, D, name, col, ys = [], sub = "", mid) {
     const a = hump(t, 260, 480, D - 460, D - 200),
       room = (y) => Math.min(9, ...ys.map((v) => Math.abs(v - y))),
-      y = room(7.2) > room(0.8) ? 7.2 : 0.8;
+      edge = room(7.2) > room(0.8) ? 7.2 : 0.8,
+      // mid: no room at either edge, so it may stand between the pieces
+      y = mid && room(edge) < 0.9 ? [2, 3, 4, 5, 6].reduce((p, v) => (room(v) > room(p) ? v : p), edge) : edge;
     alpha(a, () => {
       const g = G.createLinearGradient(0, 0, 8, 0);
       g.addColorStop(0, "#0a050c00");
@@ -685,7 +709,7 @@ const FXS = (() => {
       S.board.forEach((p, i) => {
         if (!p || o.bare || o.on.includes(i)) return;
         const c = xy(i);
-        piece(p.t, p.c, c.x, c.y, { tint: o.shade || "#0a050c", a: 0.16 });
+        piece(look(p), p.c, c.x, c.y, { tint: o.shade || "#0a050c", a: 0.16 });
       });
       if (o.behind) o.behind();
       for (const i of o.on) {
@@ -815,6 +839,11 @@ const FXS = (() => {
 
   return {
     freeze, jolt, lean, flash, rays, gather, blast, split,
+    // the power was aimed by hand (js/aim-scenes.js): its scene begins at this time, where the aiming left off
+    head: 0,
+    aimed: null,
+    has: (a) => acts.includes(a),
+    get pics() { return pics; },
     add, busy, skip, free, need, stop, xy, load, middle,
     get G() { return G; },
     get view() { return view; },

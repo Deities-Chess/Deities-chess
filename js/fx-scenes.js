@@ -4,7 +4,8 @@
 //   MOVES  the ordinary moves, one way of moving and one way of striking for every kind of piece
 //   SCN    the abilities and the special moments. An ability opens the board onto the landscape of its deity
 // With reduced motion none of this plays: still() shows what happened as one calm picture.
-const { MOVES, SCN } = (() => {
+const { MOVES, SCN, PROPS } = (() => {
+  // look(p): a piece as the board shows it, the Minstrel and the shadows too (js/rules.js)
   const X = FXS,
     { cl, at, eo, ei, io, back, hump, mix, rn, PI2, xy, piece, fig, glow, shaft, alpha, move, disc, ring, poly, art, star, crescent, sparks, dust, shards, CUT, words, title, land, shake, round, freeze, lean, flash, rays, gather, blast, split } = X;
   const G = () => X.G;
@@ -12,7 +13,7 @@ const { MOVES, SCN } = (() => {
   // the light that follows a piece: gold for White, violet for Black
   const LIGHT = { w: ["#ffd65a", "#fff3b8", "#f0a92c"], b: ["#a97bff", "#e2d2ff", "#6a3fd0"] };
   const CHIP = { w: ["#fffaf2", "#e9d9bb", "#c9b48a"], b: ["#2a1a17", "#5a4038", "#8a6f5c"] };
-  const COL = { assassin: "#ff3350", horse: "#ff9a35", martyr: "#f0b429", escort: "#6f95ff", cupid: "#ff5f9c", joker: "#b277ff" };
+  const COL = { assassin: "#ff3350", horse: "#ff9a35", martyr: "#f0b429", escort: "#6f95ff", cupid: "#ff5f9c", joker: "#b277ff", minstrel: "#3fd0c9", reficul: "#b79bff" };
 
   // the radius of a ring that spreads from a blow between the times a and b; 0 (nothing to see) before it
   const wave = (r0, r1, t, a, b) => (t <= a ? 0 : mix(r0, r1, eo(at(t, a, b))));
@@ -352,7 +353,7 @@ const { MOVES, SCN } = (() => {
     // its shadow stays on the ground
     alpha(0.32 * (1 - z * 0.35), () => disc(x, y + 0.36, 0.3 * (1 - z * 0.25), "#000", 0.09));
     const lean = p.t === "n" ? Math.sin(Math.PI * 2 * u) * -0.16 * Math.sign(dx || 1) : p.t === "p" ? 0 : (dx / L) * 0.12 * Math.sin(Math.PI * u);
-    piece(p.t, p.c, x, y - z * 0.62, { k: 1 + z * 0.3, rot: lean });
+    piece(look(p), p.c, x, y - z * 0.62, { k: 1 + z * 0.3, rot: lean });
     return { x, y: y - z * 0.62 };
   }
   // the moment after the landing: the piece settles, and the ground answers
@@ -360,7 +361,7 @@ const { MOVES, SCN } = (() => {
     const u = at(t, 0, p.t === "n" || p.t === "r" ? 190 : 130),
       sq = Math.sin(u * Math.PI) * (p.t === "n" ? 0.13 : p.t === "r" ? 0.08 : 0.05);
     alpha(0.32, () => disc(b.x, b.y + 0.36, 0.3, "#000", 0.09));
-    piece(p.t, p.c, b.x, b.y + sq * 0.4, { sx: 1 + sq, sy: 1 - sq });
+    piece(look(p), p.c, b.x, b.y + sq * 0.4, { sx: 1 + sq, sy: 1 - sq });
   }
   function landing(p, b, t) {
     const col = LIGHT[p.c];
@@ -389,13 +390,13 @@ const { MOVES, SCN } = (() => {
     p(v, c, w, t) {
       // a short thrust of the spear
       beam({ x: c.x - Math.cos(w) * 0.7, y: c.y - Math.sin(w) * 0.7 }, { x: c.x + Math.cos(w) * 0.75, y: c.y + Math.sin(w) * 0.75 }, eo(at(t, 60, 260)), eo(at(t, -60, 90)), 0.045, "#ffe3a0", "#fff", 1 - at(t, 160, 280));
-      shards(v.t, v.c, c.x, c.y, t, CUT.half(w), { d: 0.35, vx: Math.cos(w) * 0.35, vy: Math.sin(w) * 0.2, spin: 2 });
+      shards(look(v), v.c, c.x, c.y, t, CUT.half(w), { d: 0.35, vx: Math.cos(w) * 0.35, vy: Math.sin(w) * 0.2, spin: 2 });
     },
     n(v, c, w, t) {
       // crushed under the hooves
       const u = at(t, 0, 90);
-      if (t < 90) piece(v.t, v.c, c.x, c.y + 0.3 * u, { sx: 1 + 0.6 * u, sy: 1 - 0.75 * u });
-      else shards(v.t, v.c, c.x, c.y + 0.12, t - 90, CUT.burst(3, 8), { d: 1, fall: 0.35 });
+      if (t < 90) piece(look(v), v.c, c.x, c.y + 0.3 * u, { sx: 1 + 0.6 * u, sy: 1 - 0.75 * u });
+      else shards(look(v), v.c, c.x, c.y + 0.12, t - 90, CUT.burst(3, 8), { d: 1, fall: 0.35 });
       dust(c.x, c.y, t - 40, { r: 1.05, n: 14, life: 620 });
       ring(c.x, c.y + 0.28, wave(0.2, 1.15, t, 40, 460), 0.07, "#ffe9c0", 1 - at(t, 80, 460), wave(0.08, 0.5, t, 40, 460));
     },
@@ -403,12 +404,12 @@ const { MOVES, SCN } = (() => {
       // a blade of light along the diagonal
       const a = w + Math.PI / 2;
       beam({ x: c.x - Math.cos(a) * 1.15, y: c.y - Math.sin(a) * 1.15 }, { x: c.x + Math.cos(a) * 1.15, y: c.y + Math.sin(a) * 1.15 }, eo(at(t, 80, 320)), eo(at(t, -50, 110)), 0.06, "#ffd65a", "#fffbe6", 1 - at(t, 200, 340));
-      shards(v.t, v.c, c.x, c.y, t - 30, CUT.half(a), { d: 0.5, spin: 1.2, fall: 0.1, hot: "#ffe9a0", life: 700 });
+      shards(look(v), v.c, c.x, c.y, t - 30, CUT.half(a), { d: 0.5, spin: 1.2, fall: 0.1, hot: "#ffe9a0", life: 700 });
       sparks(c.x, c.y, t - 60, { n: 14, d: 0.7, up: 0.8, life: 700, size: 0.06, cols: ["#fff3b8", "#ffd65a"], seed: 2 });
     },
     r(v, c, w, t) {
       // rammed: it breaks like a wall and flies on in the same direction
-      shards(v.t, v.c, c.x, c.y, t, CUT.burst(5, 9), { d: 0.55, vx: Math.cos(w) * 1.1, vy: Math.sin(w) * 1.1, fall: 0.25, life: 680 });
+      shards(look(v), v.c, c.x, c.y, t, CUT.burst(5, 9), { d: 0.55, vx: Math.cos(w) * 1.1, vy: Math.sin(w) * 1.1, fall: 0.25, life: 680 });
       for (let i = 0; i < 3; i++) crescent(c.x - Math.cos(w) * (0.5 - i * 0.12), c.y - Math.sin(w) * (0.5 - i * 0.12), 0.75 + 0.5 * eo(at(t, 0, 300)) + i * 0.13, w - 0.8 + i * 0.1, w + 0.8 - i * 0.1, 0.07, `rgba(255,236,200,${(0.8 - i * 0.2) * (1 - at(t, 80, 320))})`, 1);
       dust(c.x + Math.cos(w) * 0.4, c.y + Math.sin(w) * 0.4, t, { r: 1, n: 12, life: 640 });
       sparks(c.x, c.y, t, { n: 12, d: 1.5, dir: w, fan: 1.3, fall: 0.4, life: 560, size: 0.07, cols: CHIP[v.c], seed: 4 });
@@ -420,7 +421,7 @@ const { MOVES, SCN } = (() => {
         crescent(c.x - Math.cos(w) * 0.25, c.y - Math.sin(w) * 0.25, 1, w - 1.7, w + 1.5, 0.2, col, eo(at(t, -70, 130)), eo(at(t, 60, 330)) * 0.9);
         crescent(c.x + 0.1, c.y, 0.92, w + 2.1, w - 1.2, 0.17, "#fffbe6", eo(at(t, 40, 230)), eo(at(t, 170, 400)) * 0.9);
       });
-      shards(v.t, v.c, c.x, c.y, t - 20, CUT.three(w + 1.1), { d: 0.65, spin: 2.2, vx: Math.cos(w) * 0.3, vy: Math.sin(w) * 0.3 });
+      shards(look(v), v.c, c.x, c.y, t - 20, CUT.three(w + 1.1), { d: 0.65, spin: 2.2, vx: Math.cos(w) * 0.3, vy: Math.sin(w) * 0.3 });
       sparks(c.x, c.y, t - 20, { n: 18, d: 1.3, life: 720, size: 0.09, fall: 0.3, cols: ["#ffd65a", "#fff3b8", "#ff9fc0"], shape: (x, y, r, k, a) => petal(x, y, r, k, a), seed: 7 });
     },
     k(v, c, w, t) {
@@ -428,18 +429,19 @@ const { MOVES, SCN } = (() => {
       const u = ei(at(t, -140, 0));
       art(c.x, c.y - 1.5 * (1 - u) + 0.35, 0.026, SWORD, { a: at(t, -160, -90) * (1 - at(t, 110, 240)) });
       if (t > 0) glow(c.x, c.y, 0.9, "#ffe08a", 0.8 * (1 - at(t, 0, 260)));
-      shards(v.t, v.c, c.x, c.y, t, CUT.half(Math.PI / 2), { d: 0.5, spin: 1.6, fall: 0.25 });
+      shards(look(v), v.c, c.x, c.y, t, CUT.half(Math.PI / 2), { d: 0.5, spin: 1.6, fall: 0.25 });
     },
   };
   const worth = { p: 0, n: 1, b: 1, r: 2, q: 3, k: 3 };
   // the whole of an ordinary move. returns when it lands (ms), so that whatever follows can wait for it
   function moveScene(f) {
     const cap = f.martyr, // an armed bishop takes the attacker along: he is gone from the board, but he still arrives
-      now = cap ? { t: cap.t, c: cap.c } : S.board[f.to];
+      gone = (f.faded || []).find((x) => x.sq === f.to), // a shadow that fades where it arrives
+      now = cap || S.board[f.to] || (gone && { ...gone, sh: 1 });
     if (!now) return 0;
     const L = S.log[S.log.length - 1],
       promo = !cap && L && L.mv && L.mv.p ? now.t : "",
-      p = { t: promo ? "p" : now.t, c: now.c },
+      p = promo ? { t: "p", c: now.c, mi: L.mi } : { t: now.t, c: now.c, mi: now.mi, sh: now.sh },
       b = xy(f.to),
       drop = X.dropped && X.dropped.to === f.to && performance.now() - X.dropped.at < 400 ? X.dropped : null;
     X.dropped = null;
@@ -470,17 +472,17 @@ const { MOVES, SCN } = (() => {
         if (big > 1) shake(t, hit, 0.03 * big);
         for (const v of V) {
           const c = xy(v.sq);
-          if (t < hit) piece(v.t, v.c, c.x, c.y);
+          if (t < hit) piece(look(v), v.c, c.x, c.y);
           else if (T < hit + H) {
             // the moment of the blow: a white shape before a burst of light
             glow(c.x, c.y, 0.9 + 0.25 * big, LIGHT[p.c][0], 1);
             rays(c.x, c.y, 0.45, 1.1 + 0.4 * big, 14, "#fff", 0.95, v.sq, 0.07);
-            piece(v.t, v.c, c.x + kx * 0.12, c.y + ky * 0.08, { tint: "#ffffff", k: 1.12 });
+            piece(look(v), v.c, c.x + kx * 0.12, c.y + ky * 0.08, { tint: "#ffffff", k: 1.12 });
           }
         }
         if (cap) {
           const m = f.victims.find((v) => v.sq === f.to);
-          if (m) piece(m.t, m.c, b.x, b.y, { a: 1 - at(t, hit, ms) });
+          if (m) piece(look(m), m.c, b.x, b.y, { a: 1 - at(t, hit, ms) });
         }
         if (t < ms) travel(p, a, b, t / ms, lift);
         else if (t < ms + 190 && !promo) settleOn(p, b, t - ms);
@@ -495,7 +497,7 @@ const { MOVES, SCN } = (() => {
               sparks(c.x, c.y, t - hit, { n: 8 + big * 6, d: 1.3 + big * 0.4, life: 380, size: 0.035, cols: ["#fff", LIGHT[p.c][0], LIGHT[p.c][1]], long: true, seed: 5 });
               blast(c.x, c.y, wave(0.2, 0.9 + 0.55 * big, t, hit, hit + 300 + 70 * big), LIGHT[p.c][0], 0.85 * (1 - at(t, hit + 30, hit + 280 + 70 * big)));
             } else if (p.t === "k" || p.t === "q" || p.t === "b" || p.t === "p") {
-              if (p.t === "k") STRIKE.k({ t: v.t, c: v.c }, c, w, t - hit);
+              if (p.t === "k") STRIKE.k(v, c, w, t - hit);
             }
           }
         }
@@ -865,7 +867,7 @@ const { MOVES, SCN } = (() => {
         art(p.x, p.y, K * mix(0.3, 1, back(at(t, 420, 760))), DAGGER, { rot: w - Math.PI / 2 - (1 - u) * 7, a: at(t, 420, 520), ...o });
       };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(400, "draw"), cue(hit - 320, "slash"), boom(hit, 0.2, dx, dy)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -873,11 +875,11 @@ const { MOVES, SCN } = (() => {
             night(t, 0.55 * hump(t, 420, 900, hit, hit + 200), "#0a0106", { x: c0.x, y: c0.y, r: 1.4 });
             if (thp) {
               const near = 1 - cl(Math.abs(at(t, go, hit) - 0.5) * 2);
-              piece(thp.t, thp.c, th.x + Math.sin(T / 9) * 0.07 * near, th.y, { a: 1 - 0.4 * near });
+              piece(look(thp), thp.c, th.x + Math.sin(T / 9) * 0.07 * near, th.y, { a: 1 - 0.4 * near });
             }
             // the victim feels it coming
             const fear = Math.sin(t / 17) * 0.03 * at(t, 760, hit);
-            for (const v of V) if (t < hit + 10) piece(v.t, v.c, xy(v.sq).x + fear, xy(v.sq).y);
+            for (const v of V) if (t < hit + 10) piece(look(v), v.c, xy(v.sq).x + fear, xy(v.sq).y);
             if (t < 620) {
               const u = at(t, 260, 600);
               piece("r", f.c, a.x, a.y + 0.3 * ei(u), { a: 1 - ei(u), sy: 1 - 0.6 * ei(u) });
@@ -899,7 +901,7 @@ const { MOVES, SCN } = (() => {
               for (const v of V) {
                 const c = xy(v.sq);
                 glow(c.x, c.y, 2, "#ff3350", 0.9 * (1 - at(t, hit, hit + 620)));
-                shards(v.t, v.c, c.x, c.y, t - hit - 60, CUT.half(ang), { d: 1.5, spin: 1.4, fall: 0.5, life: 1000, hot: "#ff8a80" });
+                shards(look(v), v.c, c.x, c.y, t - hit - 60, CUT.half(ang), { d: 1.5, spin: 1.4, fall: 0.5, life: 1000, hot: "#ff8a80" });
                 sparks(c.x, c.y, t - hit, { n: 34, d: 3.6, dir: w, fan: 1.1, fall: 0.7, life: 800, size: 0.055, cols: ["#ff3350", "#c0192d", "#ffd0c4"], long: true });
                 sparks(c.x, c.y, t - hit, { n: 14, d: 1.7, dir: w + Math.PI, fan: 2, fall: 0.7, life: 700, size: 0.045, cols: ["#ff3350", "#fff"], long: true, seed: 6 });
               }
@@ -912,7 +914,7 @@ const { MOVES, SCN } = (() => {
               blast(c0.x, c0.y, wave(0.2, 4.6, t, hit, hit + 520), "#ff3350", 1 - at(t, hit + 40, hit + 480));
             }
             strikeFrame(T, hit, H, c0.x, c0.y, "#ff2340", () => {
-              for (const v of V) piece(v.t, v.c, xy(v.sq).x, xy(v.sq).y, { tint: "#ffffff" });
+              for (const v of V) piece(look(v), v.c, xy(v.sq).x, xy(v.sq).y, { tint: "#ffffff" });
               beam({ x: c0.x - Math.cos(ang) * 12, y: c0.y - Math.sin(ang) * 12 }, { x: c0.x + Math.cos(ang) * 12, y: c0.y + Math.sin(ang) * 12 }, 0, 1, 0.12, "#ff2340", "#fff");
               blade(hit);
             });
@@ -948,7 +950,7 @@ const { MOVES, SCN } = (() => {
           }),
         head = (t) => ({ x: px - side * R * Math.cos(side * sw(t)), y: py + fy * R * Math.sin(sw(t)) });
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(380, "forge"), cue(hit - 330, "hammer"), boom(hit, 0.3)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -967,9 +969,9 @@ const { MOVES, SCN } = (() => {
             for (const v of V) {
               const c = xy(v.sq),
                 h = v.sq === f.to ? hit - 60 : hit + 170;
-              if (t < h) piece(v.t, v.c, c.x, c.y - (v.sq === f.to ? 0 : 0.5 * Math.sin(at(t, hit, h + 120) * Math.PI)));
+              if (t < h) piece(look(v), v.c, c.x, c.y - (v.sq === f.to ? 0 : 0.5 * Math.sin(at(t, hit, h + 120) * Math.PI)));
               else {
-                shards(v.t, v.c, c.x, c.y, t - h, CUT.burst(v.sq + 2, 9), { d: 1.9, fall: 1.4, life: 1050, hot: "#ff9a35" });
+                shards(look(v), v.c, c.x, c.y, t - h, CUT.burst(v.sq + 2, 9), { d: 1.9, fall: 1.4, life: 1050, hot: "#ff9a35" });
                 glow(c.x, c.y, 2, "#ffb24a", 1 - at(t, h, h + 420));
                 if (v.sq !== f.to) {
                   for (let i = 0; i < 5; i++) flame(c.x - 0.36 + i * 0.18, c.y + 0.44, 1.5 * hump(t, h, h + 90, h + 200, h + 700) * (0.6 + 0.6 * rn(i)), t + i * 90);
@@ -1046,8 +1048,8 @@ const { MOVES, SCN } = (() => {
             }
             if (t < hit) {
               const w = Math.sin(t / 19) * 0.045 * at(t, 850, hit);
-              piece(m.t, m.c, b.x + w, b.y);
-              piece(m.t, m.c, b.x + w, b.y, { tint: "#fff3c0", a: 0.8 * at(t, 1000, hit) });
+              piece(look(m), m.c, b.x + w, b.y);
+              piece(look(m), m.c, b.x + w, b.y, { tint: "#fff3c0", a: 0.8 * at(t, 1000, hit) });
             }
             gather(b.x, up(t) - 1.4 * fy, at(t, 480, 1290), "#ffd65a", 3.4, 34);
             const sa = at(t, 480, 860) * (1 - at(t, D - 900, D - 560));
@@ -1066,7 +1068,7 @@ const { MOVES, SCN } = (() => {
               for (const [dx, dy] of [[1, 0], [0, 1]]) beam({ x: b.x - dx * 9, y: b.y - dy * 9 }, { x: b.x + dx * 9, y: b.y + dy * 9 }, 0, 1, 0.22 * k, "#ffcf4a", "#fff", k);
               blast(b.x, b.y, wave(0.2, 6.4, t, hit, hit + 620), "#f0a91e", 1 - at(t, hit + 40, hit + 580));
               blast(b.x, b.y, wave(0.2, 3.6, t, hit + 120, hit + 780), "#fff0b0", t > hit + 120 ? 0.9 * (1 - at(t, hit + 180, hit + 760)) : 0);
-              shards(m.t, m.c, b.x, b.y, t - hit, CUT.burst(4, 9), { d: 2, fall: 0.6, spin: 3, life: 1000, hot: "#ffe9a0" });
+              shards(look(m), m.c, b.x, b.y, t - hit, CUT.burst(4, 9), { d: 2, fall: 0.6, spin: 3, life: 1000, hot: "#ffe9a0" });
               sparks(b.x, b.y, t - hit, { n: 46, d: 3.6, up: 0.8, fall: 1.4, life: 1100, size: 0.05, cols: ["#fff", "#ffd65a", "#f0a91e"], long: true, seed: 3 });
               rubble(b.x, b.y + 0.3, t - hit, ["#e8d6b0", "#c9ab70", "#fff6e0", "#a8854a"], { n: 14, d: 2.2 });
               // the bishop rises on white wings
@@ -1084,7 +1086,7 @@ const { MOVES, SCN } = (() => {
             }
             strikeFrame(T, hit, H, b.x, b.y, "#ffc83a", () => {
               for (const [dx, dy] of [[1, 0], [0, 1]]) beam({ x: b.x - dx * 9, y: b.y - dy * 9 }, { x: b.x + dx * 9, y: b.y + dy * 9 }, 0, 1, 0.16, "#ffc83a", "#fff");
-              piece(m.t, m.c, b.x, b.y, { tint: "#120a02" });
+              piece(look(m), m.c, b.x, b.y, { tint: "#120a02" });
               blade(hit);
             }, "#2a1804");
             flash(T, hit + H, "#fffbe6", 260, 0.8);
@@ -1119,7 +1121,7 @@ const { MOVES, SCN } = (() => {
         },
         cr = { x: mx, y: b.y + dn * (0.75 - 1.62 / Math.tan(0.6)) };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(120, "escort"), cue(560, "clang"), cue(hit - 40, "clang"), cue(hit, "gate"), boom(hit, 0.2)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -1157,7 +1159,7 @@ const { MOVES, SCN } = (() => {
                 }
             });
             const hop = Math.sin(at(t, 300, 620) * Math.PI) * 0.18;
-            if (rk) piece(rk.t, rk.c, r.x, r.y - hop, { rot: 0.18 * Math.sin(at(t, 620, 900) * Math.PI) });
+            if (rk) piece(look(rk), rk.c, r.x, r.y - hop, { rot: 0.18 * Math.sin(at(t, 620, 900) * Math.PI) });
             // the king charges through
             const v = Math.pow(at(t, 960, 1360), 1.6),
               pass = Math.exp(-Math.pow((v - ur) * L * 1.2, 2)),
@@ -1222,14 +1224,15 @@ const { MOVES, SCN } = (() => {
         H = 120,
         shot = 1060,
         hit = 1170,
-        bx = b.x >= 4 ? Math.min(2.1, b.x - 2.6) : Math.max(5.9, b.x + 2.6),
-        by = cl(b.y > 4 ? b.y - 2.2 : b.y + 2.2, 2.2, 5.8),
+        own = X.head > 0, // the player drew the bow: it is let go where the queen stands
+        bx = own ? a.x : b.x >= 4 ? Math.min(2.1, b.x - 2.6) : Math.max(5.9, b.x + 2.6),
+        by = own ? a.y : cl(b.y > 4 ? b.y - 2.2 : b.y + 2.2, 2.2, 5.8),
         w = Math.atan2(b.y - by, b.x - bx),
         L = Math.hypot(b.x - bx, b.y - by),
         P = (d) => ({ x: bx + Math.cos(w) * d, y: by + Math.sin(w) * d });
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: [f.from, f.to],
-        cues: [cue(shot - 330, "bow"), cue(hit - 30, "cupid"), boom(hit, 0.17, Math.cos(w), Math.sin(w))],
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: [f.from, f.to],
+        cues: [X.head ? cue(0, "loose") : cue(shot - 330, "bow"), cue(hit - 30, "cupid"), boom(hit, 0.17, Math.cos(w), Math.sin(w))],
         draw(T) {
           const t = freeze(T, hit, H);
           land("cupid", t, D, { x: a.x, y: a.y, on: [f.from, f.to], col: "#ff5f9c", bright: true, plate: "#f3cfdcf4", shade: "#a04a70", veil: "#ffe3ee22", sky: "#ffd9e6", zoom: lean(t, 700, hit, b.x, b.y, 0.11) }, () => {
@@ -1246,7 +1249,7 @@ const { MOVES, SCN } = (() => {
             if (s > 0) {
               glow(bx, by, 3, "#ff5f9c", 0.55 * s, false);
               glow(bx, by, 2, "#fff0b8", s * at(t, 520, 1000) * 0.8, false);
-              move(bx - Math.cos(w) * 0.35 * at(t, shot, shot + 60) * (1 - at(t, shot + 60, shot + 420)), by + tremble, w + (1 - eo(at(t, 260, 620))) * 4, back(at(t, 260, 560)) * 1.08, () => {
+              move(bx - Math.cos(w) * 0.35 * at(t, shot, shot + 60) * (1 - at(t, shot + 60, shot + 420)), by + tremble, w + (1 - eo(at(t, 260, 620))) * 4, back(at(t, 260, 560)) * (own ? 0.66 : 1.08), () => {
                 const nk = bowArt(pull, s, t > shot ? Math.sin((t - shot) / 9) * 0.16 * (1 - at(t, shot, shot + 420)) : 0);
                 if (t > 480 && t < shot) move(nk + 3.1, 0, 0, 1, () => arrowArt(1, at(t, 480, 620)));
               });
@@ -1255,7 +1258,7 @@ const { MOVES, SCN } = (() => {
             star(...Object.values(P(2.2 - 1.05 * pull)), 1.2 * Math.sin(Math.PI * at(t, 900, shot)), "#fff", 1, t / 300, 0.08);
             // the shot: a lance of rose light
             if (t >= shot && t < hit + 300) {
-              const v = mix(1.5, L, at(t, shot, hit)),
+              const v = mix(own ? 0.6 : 1.5, L, at(t, shot, hit)),
                 p = P(v);
               beam(P(0.4), p, 0, 1, 0.26 * (1 - at(t, hit, hit + 300)), "#ff3f7c", "#fff", 1);
               if (t <= hit) move(p.x, p.y, w, 1, () => arrowArt(1.15));
@@ -1334,7 +1337,7 @@ const { MOVES, SCN } = (() => {
           }
           if (t < 1100) {
             for (const s of [-1, 1]) move(x + s * 0.08, y, 0, 1, () => wing(0.85 * eo(at(t, 0, 160)), 0.6 + 0.4 * Math.sin(t / 55), s, k));
-            if (p) piece(p.t, p.c, x, y);
+            if (p) piece(look(p), p.c, x, y);
           }
           const h = back(at(t, ms, ms + 260)),
             al = hump(t, ms, ms + 60, 1050, D);
@@ -1370,7 +1373,7 @@ const { MOVES, SCN } = (() => {
           return { x: hx + Math.sin(q) * r, y: hy - dn * Math.cos(q) * r, q: dn > 0 ? q : Math.PI - q };
         };
       X.add({
-        big: true, dur: D + H, solid: D + H - 420, hide: on,
+        big: true, delay: -X.head, dur: D + H, solid: D + H - 420, hide: on,
         cues: [cue(60, "joker"), ...[0, 1, 2, 3].map((i) => [T0(i) + 110, () => (sfx("cut"), X.jolt(0.05 + 0.015 * i, i % 2 ? 1 : -1, 0.4))]), cue(hit, "poof"), boom(hit, 0.24)],
         draw(T) {
           const t = freeze(T, hit, H);
@@ -1389,9 +1392,9 @@ const { MOVES, SCN } = (() => {
               let k = 0;
               for (let i = 0; i < N - 1; i++) k += Math.sin(at(t, T0(i) + 110, T0(i) + 230) * Math.PI) * (i % 2 ? 1 : -1);
               if (t < hit) {
-                piece(v.t, v.c, c.x + 0.2 * k, c.y, { rot: 0.35 * k });
-                piece(v.t, v.c, c.x + 0.2 * k, c.y, { rot: 0.35 * k, tint: "#fff", a: Math.abs(k) * 0.8 });
-              } else shards(v.t, v.c, c.x, c.y, t - hit, CUT.burst(6, 9), { d: 2.2, fall: 1.2, spin: 4, life: 1000, hot: "#c79bff" });
+                piece(look(v), v.c, c.x + 0.2 * k, c.y, { rot: 0.35 * k });
+                piece(look(v), v.c, c.x + 0.2 * k, c.y, { rot: 0.35 * k, tint: "#fff", a: Math.abs(k) * 0.8 });
+              } else shards(look(v), v.c, c.x, c.y, t - hit, CUT.burst(6, 9), { d: 2.2, fall: 1.2, spin: 4, life: 1000, hot: "#c79bff" });
             }
             // the hand of cards
             glow(hx, hy - dn * 2.4, 3.6, "#b277ff", 0.7 * hump(t, 300, 600, 1300, 1600));
@@ -1426,10 +1429,10 @@ const { MOVES, SCN } = (() => {
               blast(c0.x, c0.y, wave(0.3, 5.6, t, hit, hit + 560), "#b277ff", 1 - at(t, hit + 40, hit + 520));
               blast(c0.x, c0.y, wave(0.3, 3.2, t, hit + 90, hit + 660), "#ffd65a", t > hit + 90 ? 1 - at(t, hit + 130, hit + 640) : 0);
               const k = back(at(t, hit + 60, hit + 340));
-              if (now && k > 0) piece(now.t, now.c, b.x, b.y, { k: Math.max(0.05, k * (1 + 0.5 * (1 - at(t, hit + 200, hit + 500)))), rot: (1 - k) * 3 });
+              if (now && k > 0) piece(look(now), now.c, b.x, b.y, { k: Math.max(0.05, k * (1 + 0.5 * (1 - at(t, hit + 200, hit + 500)))), rot: (1 - k) * 3 });
             }
             strikeFrame(T, hit, H, c0.x, c0.y, "#b277ff", () => {
-              for (const v of V) piece(v.t, v.c, xy(v.sq).x, xy(v.sq).y, { tint: "#fff", k: 1.15 });
+              for (const v of V) piece(look(v), v.c, xy(v.sq).x, xy(v.sq).y, { tint: "#fff", k: 1.15 });
               card(c0.x + 0.15, c0.y - 0.1, 1.7, 0.5, 0, 2);
             }, "#0c0218");
             flash(T, hit + H, "#e6d0ff", 200, 0.7);
@@ -1454,7 +1457,7 @@ const { MOVES, SCN } = (() => {
           for (const v of V) {
             const c = xy(v.sq),
               k = at(t, 80, 300);
-            if (k < 1) piece(v.t, v.c, c.x, c.y, { sx: Math.max(0.02, 1 - k) });
+            if (k < 1) piece(look(v), v.c, c.x, c.y, { sx: Math.max(0.02, 1 - k) });
             if (k > 0) {
               const e = at(t, ms, ms + 700);
               card(c.x + (c.x - a.x || 1) * 1.3 * e, c.y - 0.05 - 0.9 * Math.sin(e * 2.4) + 1.2 * e * e, 0.84 * (1 - 0.4 * e), e * 7, 1 - at(t, 220, 400), v.sq, 1 - ei(e));
@@ -1468,7 +1471,7 @@ const { MOVES, SCN } = (() => {
           }
           if (t >= ms && t < ms + 280 && now) {
             const k = back(at(t, ms, ms + 260));
-            piece(now.t, now.c, b.x, b.y, { k: Math.max(0.05, k), rot: (1 - k) * 2 });
+            piece(look(now), now.c, b.x, b.y, { k: Math.max(0.05, k), rot: (1 - k) * 2 });
           }
           smoke(b.x, b.y, t - ms, "#ffd65a", 0.7, 520);
           confetti(b.x, b.y, t - ms, { n: 26, d: 1.7, life: 950 });
@@ -1581,7 +1584,7 @@ const { MOVES, SCN } = (() => {
           }
           if (kn && t < T1 + 700) {
             const z = t < T1 ? 0 : 0.42 * Math.sin(at(t, T1 + 40, T1 + 440) * Math.PI);
-            piece(kn.t, kn.c, b.x, b.y - z);
+            piece(look(kn), kn.c, b.x, b.y - z);
             if (t >= T1) piece("n", kn.c, b.x, b.y - z, { tint: "#ffb24a", a: 0.95 * (1 - at(t, T1 + 120, T1 + 700)) });
           }
           if (b && t >= T1) {
@@ -1626,7 +1629,7 @@ const { MOVES, SCN } = (() => {
           land("celestial", t, D, { x: a.x, y: a.y, on, col: "#ffc9dc", plate: "#b9bfe8f0", shade: "#070a24", veil: "#05081e2a", zoom: b ? lean(t, 1300, T1, b.x, b.y, 0.11) : null }, () => {
             const k = hump(t, 200, 520, 1200, 1600);
             shaft(a.x, a.y + 0.5, 1.3, a.y + 0.7, "#ffc9dc", k);
-            if (ghost) piece(ghost.t, ghost.c, a.x, a.y, { a: at(t, D - 1000, D - 600) });
+            if (ghost) piece(look(ghost), ghost.c, a.x, a.y, { a: at(t, D - 1000, D - 600) });
             for (let i = 0; i < 34; i++) {
               const u = (t / (2300 + 1300 * rn(i, 2)) + rn(i)) % 1;
               petal(rn(i, 1) * 8 + Math.sin(u * 5 + i) * 0.35, u * 8.4 - 0.2, 0.08 + 0.07 * rn(i, 4), ["#ff6f96", "#ffc4d8", "#d63a76"][i % 3], u * 8 + i);
@@ -1678,7 +1681,7 @@ const { MOVES, SCN } = (() => {
               rift(b, t, T1, D - 420, [["#5a0a2a", 2.2], ["#ff8fb8", 1.5], ["#fff", 0.6]], 10, 5, 0.045);
               fig("shoe", b.x, b.y, 1.05, { mid: true, a: 1 - at(t, D - 900, D - 460) });
             }
-            if (kn) piece(kn.t, kn.c, b.x, b.y - z);
+            if (kn) piece(look(kn), kn.c, b.x, b.y - z);
             if (b && t >= T1) {
               const w = t - T1;
               piece("n", kn ? kn.c : h.c, b.x, b.y - z, { tint: "#ffe9f2", a: 0.95 * (1 - at(w, 120, 900)) });
@@ -1817,6 +1820,7 @@ const { MOVES, SCN } = (() => {
               for (const [p, c] of [[SHIELD_L, "#3a62d6"], [SHIELD_R, "#1f3f9c"]]) art(0, -1.7, 0.062, [["#0a1640", p, 5], ["#ffd65a", p, 2.6], [c, p]]);
               crown(0, -1.75, 0.75);
             } else if (f.d === "cupid") move(-0.2, -2.3, -Math.PI / 4, 1.15, () => (bowArt(0.25, 1), move(1.9, 0, 0, 1, () => arrowArt(1.1))));
+            else if (SCN.arms && SCN.arms[f.d]) SCN.arms[f.d](t, hit);
             else for (let i = 0; i < 5; i++) move(0, 0.6, (i - 2) * 0.32, 1, () => card(0, -3, 2.7, 0, 0, i));
           });
         };
@@ -1901,5 +1905,5 @@ const { MOVES, SCN } = (() => {
       },
     });
   }
-  return { MOVES: { moveScene, castleScene, checkScene, mateScene, endScene, still, COL }, SCN };
+  return { MOVES: { moveScene, castleScene, checkScene, mateScene, endScene, still, COL }, SCN, PROPS: { wave, strikeFrame, smear, boom, rift, cue, heart, flame, petal, card, smoke, beam, crack, HOT, MAUL, bowArt, arrowArt, night, crown, rubble, HEART, FLAME, DAGGER, HALBERD, SWORD2, SHIELD_L, SHIELD_R, candle, halo, wing, feather } };
 })();

@@ -29,7 +29,7 @@
   height: 78px;
   margin-left: -31px;
   transform-origin: 50% 260px;
-  transform: rotate(calc(-40deg + var(--i) * 16deg));
+  transform: rotate(calc(-40deg + var(--i) * var(--step, 16deg)));
   animation: crownIn 0.9s calc(var(--i) * 90ms) both cubic-bezier(0.2, 0.8, 0.3, 1.2);
 }
 .crown span .fg {
@@ -43,7 +43,7 @@
     opacity: 0;
   }
   to {
-    transform: rotate(calc(-40deg + var(--i) * 16deg));
+    transform: rotate(calc(-40deg + var(--i) * var(--step, 16deg)));
     opacity: 1;
   }
 }

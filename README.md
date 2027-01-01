@@ -16,9 +16,9 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 - **Challenge Reficul:** play the computer at 500 to 3500 Elo.
 - **Challenge the Jester:** a trickster computer opponent who always plays Jester's Trap.
 - **Daily puzzle:** one puzzle a day, the same for everyone, that only a deity power can solve, with a streak. Mate in one on Monday and Tuesday, mate in two from Wednesday, harder each day, and on Sunday White has two deities and needs both.
-- **Tutorial and puzzles:** one lesson per deity, 10 puzzles that can only be solved with a deity power, and random puzzles for all six deities that get harder as you solve them (levels 1 to 12).
+- **Tutorial and puzzles:** one lesson per deity, 16 puzzles that can only be solved with a deity power, and random puzzles for all eight deities that get harder as you solve them (levels 1 to 12).
 
-## The six deities
+## The eight deities
 
 | Deity | Piece | Power |
 |---|---|---|
@@ -28,6 +28,8 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 | The Royal Escort | King and rook | Once: the king rides with a friendly rook and lands behind it or in front of it. Can escape check. |
 | Cupid | Queen | Once: convert the first enemy pawn in any of the queen's lines. |
 | The Jester | Secret pawn | Three uses: strike an enemy piece beside it, or step diagonally forward. |
+| The Minstrel | Chosen pawn | Once: an enemy piece next to him, even the king, sleeps for its next three moves. Unlocked by finishing chapter one. |
+| Reficul | Last lost piece | Once: the last piece you lost returns to its starting square as a shadow and fades after your third move. Unlocked by reading Reficul's side. |
 
 ## Game modes
 
@@ -40,7 +42,7 @@ Full rules are in the game under **How to play**.
 
 ## Features
 
-Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an opponent called Reficul who comments on your moves, a royal leaderboard, a soundtrack (six menu songs and three calm songs for games that take turns, dark music for the story, and boss fight music for the campaign), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Fourteen themes: seven story themes (one of them, The Pact, is unlocked by reading the campaign's prologue), six cinematic deity themes and a secret one, all with animated backgrounds. 68 achievements (the six deities, the story, the Boss Rush, great games, the royal court) earn titles that players can carry on the leaderboard and the friend list; the Hall of Titles shows them as medals, with progress.
+Draft or Chaos mode with flippable deity cards (explanations can be turned off), drag-and-drop or click to move, chess clock, premove, game review with deity-aware analysis by Princess Valerie, an opponent called Reficul who comments on your moves, a royal leaderboard, a soundtrack (six menu songs and three calm songs for games that take turns, dark music for the story, and boss fight music for the campaign), sound effects and animations, including Valerie's Sacrifice when a knight is given up to wake the Horse Smith. Sixteen themes: seven story themes (one of them, The Pact, is unlocked by reading the campaign's prologue), eight cinematic deity themes and a secret one, all with animated backgrounds. 68 achievements (the six deities, the story, the Boss Rush, great games, the royal court) earn titles that players can carry on the leaderboard and the friend list; the Hall of Titles shows them as medals, with progress.
 
 The lobby has four tabs. Story is the way into the campaign, in front of a scene that changes as you finish chapters. Play has every other way to play, in front of your theme. Then come Learn & Puzzles and the leaderboard. The campaign is a map of Princess Valerie's road, with eight chapters: an animated storybook and a battle in each, from the Assassin to Reficul. Once it is finished, a ninth place appears on the map: a bonus story, Reficul's side. In these battles the boss stands behind the board and answers what happens on it.
 

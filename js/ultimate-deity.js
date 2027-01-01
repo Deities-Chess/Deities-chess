@@ -197,9 +197,20 @@ function botStop() {
       sfw.postMessage("stop");
     } catch (e) {}
 }
+// ordinary chess does not know sleep: a sleeping piece that would give check is shown to the engine as the
+// strongest piece that gives none from there
+function dormant(T, i) {
+  const p = T.board[i],
+    k = kingSq(T.board, opp(p.c)),
+    B = T.board.map((x, j) => (j === i || !x || x.c !== p.c ? x : { ...x, sl: 1 }));
+  for (const t of [p.t, "r", "b", "n", ...(R(i) % 7 ? ["p"] : [])]) {
+    B[i] = { t, c: p.c };
+    if (k < 0 || !attacked(B, k, p.c)) return t;
+  }
+  return p.t;
+}
 function fenOf(T, stm) {
-  const B = T.board,
-    L = { k: "k", q: "q", r: "r", b: "b", n: "n", p: "p" };
+  const B = T.board;
   let f = "";
   for (let r = 0; r < 8; r++) {
     let e = 0;
@@ -213,7 +224,8 @@ function fenOf(T, stm) {
         f += e;
         e = 0;
       }
-      f += p.c === "w" ? L[p.t].toUpperCase() : L[p.t];
+      const t = p.sl ? dormant(T, I(r, c)) : p.t;
+      f += p.c === "w" ? t.toUpperCase() : t;
     }
     if (e) f += e;
     if (r < 7) f += "/";
@@ -246,7 +258,7 @@ function parseScore(lines) {
 const VAL = { p: 100, n: 300, b: 310, r: 500, q: 900, k: 0 };
 function quick(T, c) {
   let v = 0;
-  for (const p of T.board) if (p) v += (p.c === c ? 1 : -1) * VAL[p.t];
+  for (const p of T.board) if (p) v += (p.c === c ? 1 : -1) * VAL[p.t] * (p.sh ? 0.08 * p.sh : 1);
   return v;
 }
 async function evalFor(T, c) {
@@ -255,8 +267,11 @@ async function evalFor(T, c) {
     L = legal(T, o);
   if (!L.length) {
     const k = kingSq(T.board, o);
-    return k >= 0 && attacked(T.board, k, c) ? 99999 : 0;
+    if (k >= 0 && attacked(T.board, k, c)) return 99999;
+    return T.board.some((p) => p && p.c === o && p.sl) ? quick(T, c) + 250 : 0;
   }
+  // ordinary chess lets a sleeping king run away: here the mates against him are looked for one by one
+  if (T.board[kingSq(T.board, c)].sl && L.some((m) => mates(T, m))) return -99999;
   if (sfFail) return quick(T, c);
   const ln = await sfRun(
     ["setoption name Skill Level value 20", `position fen ${fenOf(T, o)}`, `go movetime ${botE().ev}`],
@@ -313,6 +328,11 @@ function simClaim(T0, c, d, re) {
       p.cupid = false;
       p.cshield = false;
     }
+    if (d === "reficul") p.reficul = false;
+    if (d === "minstrel") {
+      p.minstrel.left = STORIES;
+      if (!T.board.some((x) => x && x.c === c && x.mi)) p.minstrel.id = null;
+    }
     if (d === "joker") {
       p.joker.left = 3;
       if (!T.board.some((x) => x && x.c === c && x.id === p.joker.id)) {
@@ -321,10 +341,14 @@ function simClaim(T0, c, d, re) {
       }
     }
   } else T.dei[c].push(d);
+  if (d === "minstrel" && p.minstrel.id == null) {
+    const q = T.board.filter((x) => canPick(T, c, d, x))[0];
+    if (q) ((p.minstrel.id = q.id), (q.mi = true));
+  }
   if (d === "joker" && p.joker.id == null) {
     const ps = [];
     T.board.forEach((x, i) => {
-      if (x && x.c === c && x.t === "p" && !x.conv) ps.push(i);
+      if (canPick(T, c, d, x)) ps.push(i);
     });
     const mid = ps.filter((i) => F(i) >= 2 && F(i) <= 5),
       q = (mid.length ? mid : ps)[0];
@@ -332,6 +356,7 @@ function simClaim(T0, c, d, re) {
     p.joker.rev = false;
   }
   T.third[c] = "claimed";
+  tick(T, c, {});
   if (T.turn === "b") T.moveNo++;
   T.turn = opp(c);
   T.ep = null;
@@ -341,13 +366,22 @@ function simClaim(T0, c, d, re) {
 // deity-aware value for c of position T (opponent to move): Stockfish, plus the worth of unused powers, minus the deity strikes
 // the opponent can make at once, plus a share of c's own next strikes. If the opponent's best reply would set off c's armed
 // Martyr or wake c's Horse Smith, that reply is played out and compared with their second choice.
+// whether move m ends the game, sleepers included
+const mates = (T, m) => {
+  const { S: X } = apply(T, m, "q"),
+    o = opp(T.board[m.from].c);
+  return attacked(X.board, kingSq(X.board, o), opp(o)) && !legal(X, o).length;
+};
 async function botVal(T, c, w) {
   const o = opp(c),
     L = legal(T, o);
   if (!L.length) {
     const k = kingSq(T.board, o);
-    return k >= 0 && attacked(T.board, k, c) ? 99999 : 0;
+    if (k >= 0 && attacked(T.board, k, c)) return 99999;
+    return T.board.some((p) => p && p.c === o && p.sl) ? quick(T, c) + 250 : 0;
   }
+  // ordinary chess lets a sleeping king run away: here the mates against him are looked for one by one
+  if (T.board[kingSq(T.board, c)].sl && L.some((m) => mates(T, m))) return -99999;
   const pd = (X) => pot(X, c) - pot(X, o);
   if (sfFail) return quick(T, c) + w * pd(T) - w * deityRisk(T, c);
   const trig =
@@ -396,7 +430,7 @@ async function botVal(T, c, w) {
   return v - w * deityRisk(T, c) + 0.35 * w * deityRisk(T, o, true);
 }
 // draft: stronger powers first; weaker bots choose more loosely
-const DSTR = { cupid: 5, assassin: 5, joker: 4.2, martyr: 3.4, horse: 2.6, escort: 2.2 };
+const DSTR = { cupid: 5, assassin: 5, joker: 4.2, reficul: 3.8, martyr: 3.4, minstrel: 3, horse: 2.6, escort: 2.2 };
 // in Jester's Trap the Jester cannot be killed, so it is worth drafting higher
 const dstr = (d) => (d === "joker" && S.modes && S.modes.trap ? 5.4 : DSTR[d]);
 function botDraft(c) {
@@ -426,7 +460,7 @@ async function botThink() {
   const normal = moves.filter(isNorm);
   // third deity: every claim or recharge is weighed against the moves (it costs the turn)
   const claims = [];
-  if (S.third[c] === "avail" && !inCheck()) {
+  if (S.third[c] === "avail" && !inCheck() && claimSafe()) {
     for (const d of KEYS.filter((d) => eligible(c, d) && assoc(c, d))) claims.push({ d, re: false });
     for (const d of S.dei[c].filter((d) => usedUp(c, d) && assoc(c, d))) claims.push({ d, re: true });
   }
@@ -445,6 +479,11 @@ async function botThink() {
     const wait = (window.BOT_FAST ? 0 : S.camp ? 350 : 650) - (Date.now() - t0);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     return { m, pr: "q" };
+  }
+  // a king who sleeps can be mated where ordinary chess sees a way out
+  if (lv >= 4 && S.board[kingSq(S.board, opp(c))].sl) {
+    const m = moves.find((x) => mates(S, x));
+    if (m) return { m, pr: "q" };
   }
   let best = null,
     bestPr = "q";
@@ -485,6 +524,7 @@ async function botThink() {
     }
   }
   const gain = (m) =>
+    m.type === "story" ? (S.board[m.to].t === "k" ? 350 : VAL[S.board[m.to].t] * 0.4) : m.type === "shadow" ? VAL[m.t] * 0.5 :
     [m.to, m.cap, m.extra].reduce(
       (a, q) => a + (q != null && S.board[q] && S.board[q].c !== c ? VAL[S.board[q].t] : 0),
       0,
@@ -697,7 +737,7 @@ function maybeBot() {
       if (!(await quiet())) return;
       const ps = [];
       S.board.forEach((p, i) => {
-        if (p && p.c === c && p.t === "p" && !p.conv) ps.push(i);
+        if (canPick(S, c, pickWhat(S, c), p)) ps.push(i);
       });
       const mid = ps.filter((i) => F(i) >= 2 && F(i) <= 5),
         pool = mid.length ? mid : ps;
@@ -759,11 +799,11 @@ function startBot() {
   lastFx = null;
   if (S.bot.who === "jester" || botCfg.trap) trapSetup(S);
   else if (botCfg.chaos) {
-    S.dei = { w: [...KEYS], b: [...KEYS] };
+    S.dei = { w: openKeys(), b: openKeys() };
     S.chaos = true;
     S.step = 4;
     S.phase = "play";
-    S.pending = { queue: ["w", "b"] };
+    S.pending = { queue: pickQueue(S) };
     S.fx = { n: rid(), k: "chaos" };
   }
   sfStart();

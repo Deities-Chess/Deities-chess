@@ -10,7 +10,7 @@ function attacked(B, sq, by) {
       ff = f + df;
     if (inB(rr, ff)) {
       const p = B[I(rr, ff)];
-      if (p && p.c === by && p.t === "p") return true;
+      if (p && p.c === by && p.t === "p" && !p.sl) return true;
     }
   }
   for (const [a, b] of KN) {
@@ -18,7 +18,7 @@ function attacked(B, sq, by) {
       ff = f + b;
     if (inB(rr, ff)) {
       const p = B[I(rr, ff)];
-      if (p && p.c === by && p.t === "n") return true;
+      if (p && p.c === by && p.t === "n" && !p.sl) return true;
     }
   }
   for (const [a, b] of QN) {
@@ -39,7 +39,7 @@ function attacked(B, sq, by) {
       while (inB(rr, ff)) {
         const p = B[I(rr, ff)];
         if (p) {
-          if (p.c === by && ts.includes(p.t)) return true;
+          if (p.c === by && ts.includes(p.t) && !p.sl) return true;
           break;
         }
         rr += a;
@@ -65,7 +65,7 @@ function sliderLines(B, sq, by) {
       while (inB(rr, ff)) {
         const p = B[I(rr, ff)];
         if (p) {
-          if (p.c === by && ts.includes(p.t)) out.push(...between);
+          if (p.c === by && ts.includes(p.t) && !p.sl) out.push(...between);
           break;
         }
         between.push(I(rr, ff));
@@ -101,7 +101,7 @@ function gen(S, c) {
   };
   for (let i = 0; i < 64; i++) {
     const p = B[i];
-    if (!p || p.c !== c) continue;
+    if (!p || p.c !== c || p.sl) continue; // who sleeps does nothing
     const r = R(i),
       f = F(i);
     if (p.t === "p") {
@@ -147,10 +147,16 @@ function gen(S, c) {
           if (!B[land])
             M.push({ from: i, to: land, type: "jstep", promo: R(land) === last ? true : undefined });
         }
+      if (p.mi && has(S, c, "minstrel") && pw.minstrel.left > 0)
+        for (const [a, b] of QN)
+          if (inB(r + a, f + b)) {
+            const s = I(r + a, f + b);
+            if (B[s] && B[s].c === o && !B[s].sl) M.push({ from: i, to: s, type: "story" });
+          }
       if (p.conv && has(S, c, "cupid") && !pw.cshield) {
         const seen = new Set();
         B.forEach((q, qi) => {
-          if (q && q.c === c && q.t === "q")
+          if (q && q.c === c && q.t === "q" && !q.sh)
             for (const s of sliderLines(B, qi, o))
               if (!seen.has(s) && s !== i) {
                 seen.add(s);
@@ -166,7 +172,7 @@ function gen(S, c) {
       }
     } else if (p.t === "n") {
       const hs = pw.horse,
-        canHS = has(S, c, "horse") && hs.act && hs.ch > 0 && (hs.kid == null || hs.kid === p.id);
+        canHS = !p.sh && has(S, c, "horse") && hs.act && hs.ch > 0 && (hs.kid == null || hs.kid === p.id);
       for (const [a, b] of KN) {
         const rr = r + a,
           ff = f + b;
@@ -184,7 +190,7 @@ function gen(S, c) {
     } else if (p.t === "b") slide(i, BS, "normal");
     else if (p.t === "q") {
       slide(i, QN, "normal");
-      if (has(S, c, "cupid") && !pw.cupid)
+      if (has(S, c, "cupid") && !pw.cupid && !p.sh)
         for (const [a, b] of QN) {
           let rr = r + a,
             ff = f + b;
@@ -192,7 +198,7 @@ function gen(S, c) {
             const s = I(rr, ff),
               t = B[s];
             if (t) {
-              if (t.c === o && t.t === "p") M.push({ from: i, to: s, type: "cupid" });
+              if (t.c === o && t.t === "p" && !t.sh) M.push({ from: i, to: s, type: "cupid" });
               break;
             }
             rr += a;
@@ -201,7 +207,7 @@ function gen(S, c) {
         }
     } else if (p.t === "r") {
       slide(i, RK, "normal");
-      if (has(S, c, "assassin") && !pw.assassin)
+      if (has(S, c, "assassin") && !pw.assassin && !p.sh)
         for (const [a, b] of RK) {
           let rr = r + a,
             ff = f + b,
@@ -242,6 +248,7 @@ function gen(S, c) {
             rk.t === "r" &&
             rk.c === c &&
             !rk.moved &&
+            !rk.sl &&
             path.every((x) => !B[I(r, x)]) &&
             pass.every((x) => !attacked(B, I(r, x), o))
           )
@@ -256,6 +263,11 @@ function gen(S, c) {
           if (!B[s] && R(s) !== far && Math.max(Math.abs(R(s) - r), Math.abs(F(s) - f)) > 1)
             M.push({ from: i, to: s, type: "ghost" });
       }
+      // Reficul's Shadow: the piece that was lost last returns to its starting square. The king calls it, and stays where he is
+      if (has(S, c, "reficul") && !pw.reficul) {
+        const x = lastLost(S, c);
+        if (x && !B[x.sq]) M.push({ from: i, to: x.sq, type: "shadow", t: x.t });
+      }
       if (has(S, c, "escort") && !pw.escort)
         for (const [a, b] of RK) {
           let rr = r + a,
@@ -265,6 +277,7 @@ function gen(S, c) {
             ff += b;
           }
           if (!inB(rr, ff)) continue;
+          if (B[I(rr, ff)].sl || B[I(rr, ff)].sh) continue;
           const rook = I(rr, ff),
             r0 = rr,
             f0 = ff;
@@ -290,6 +303,20 @@ function gen(S, c) {
   }
   return M;
 }
+// c has made a move (or spent a turn): its sleepers sleep less, its shadow fades. skip: the shadow that was called just now
+function tick(S, c, info, skip) {
+  S.board.forEach((p, i) => {
+    if (!p || p.c !== c) return;
+    if (p.sl && !--p.sl) {
+      delete p.sl;
+      (info.woke = info.woke || []).push(i);
+    }
+    if (p.sh && p.id !== skip && !--p.sh) {
+      (info.faded = info.faded || []).push({ sq: i, t: p.t, c });
+      S.board[i] = null;
+    }
+  });
+}
 function apply(S0, m, promo) {
   const S = JSON.parse(JSON.stringify({ ...S0, hist: [] }));
   S.hist = S0.hist;
@@ -298,14 +325,31 @@ function apply(S0, m, promo) {
     c = p.c,
     pw = S.pw[c],
     info = { victims: [], martyr: null };
-  let capsB = 0;
+  let capsB = 0,
+    shade = null;
+  // who is gone for good can come back as a shadow: what it was at the start, and where it stood
+  const fell = (v) => {
+    if (v.sh || v.conv || v.home == null) return;
+    if (!S.fallen) S.fallen = { w: [], b: [] };
+    S.fallen[v.c].push({ t: v.pr ? "p" : v.t, sq: v.home });
+  };
   if (!S.cap) S.cap = { w: [], b: [] };
   S.ep = null;
-  if (m.type === "cupid") {
+  if (m.type === "story") {
+    B[m.to].sl = SLEEP;
+    pw.minstrel.left--;
+  } else if (m.type === "shadow") {
+    shade = 32 + (c === "b" ? 1 : 0);
+    while (B.some((x) => x && x.id === shade)) shade += 2;
+    B[m.to] = { t: m.t, c, id: shade, home: m.to, moved: true, caps: 0, conv: false, sh: SHADE };
+    pw.reficul = true;
+  } else if (m.type === "cupid") {
     const t = B[m.to];
     t.c = c;
     t.conv = true;
     t.moved = true;
+    delete t.mi;
+    delete t.sl;
     if (!(S.endless && S.endless[c])) pw.cupid = true; // endless: the campaign's Cupid
     info.conv = m.to;
     info.convd = { ...t, c: opp(c) };
@@ -317,7 +361,8 @@ function apply(S0, m, promo) {
     if (m.extra != null) caps.push(m.extra);
     for (const s of caps) {
       info.victims.push({ ...B[s], sq: s });
-      S.cap[c].push({ t: B[s].t });
+      if (!B[s].sh) S.cap[c].push({ t: B[s].t });
+      fell(B[s]);
       B[s] = null;
     }
     B[m.from] = null;
@@ -332,6 +377,8 @@ function apply(S0, m, promo) {
     if (m.promo) {
       p.t = promo || "q";
       p.conv = false;
+      p.pr = true;
+      delete p.mi;
     }
     capsB = p.caps | 0;
     p.moved = true;
@@ -339,7 +386,7 @@ function apply(S0, m, promo) {
     // Martyr: a bishop stays armed only while it keeps capturing; a quiet move by that bishop disarms it (it can arm again by capturing)
     if (p.t === "b" && !info.victims.length && p.caps > 0) {
       p.caps = 0;
-      if (has(S, c, "martyr") && !pw.martyr) info.disarmed = { c, sq: m.to };
+      if (has(S, c, "martyr") && !pw.martyr && !p.sh) info.disarmed = { c, sq: m.to };
     }
     if (m.type === "assassin" && !(S.endless && S.endless[c])) pw.assassin = true; // endless: the campaign's Assassin
     // endless: the campaign's Horse Smith strikes twice with every knight, again and again
@@ -374,21 +421,23 @@ function apply(S0, m, promo) {
     if (p.t !== "k")
       for (const v of info.victims) {
         const vp = S.pw[v.c];
-        if (v.t === "b" && v.caps > 0 && has(S, v.c, "martyr") && !vp.martyr) {
+        if (v.t === "b" && v.caps > 0 && !v.sl && !v.sh && has(S, v.c, "martyr") && !vp.martyr) {
           if (!(S.endless && S.endless[v.c])) vp.martyr = true;
           B[m.to] = null;
           info.martyr = p;
-          S.cap[opp(c)].push({ t: p.t, h: "m" });
+          if (!p.sh) S.cap[opp(c)].push({ t: p.t, h: "m" });
+          fell(p);
           break;
         }
       }
   }
-  if (m.type !== "cupid") {
+  if (!["cupid", "story", "shadow"].includes(m.type)) {
     const q = B[m.to];
     if (
       q &&
       q.c === c &&
       q.t === "b" &&
+      !q.sh &&
       q.caps > 0 &&
       has(S, c, "martyr") &&
       !pw.martyr &&
@@ -398,8 +447,8 @@ function apply(S0, m, promo) {
   }
   {
     const dead = [];
-    for (const v of info.victims) if (v.t === "n") dead.push(v);
-    if (info.martyr && info.martyr.t === "n") dead.push({ c: info.martyr.c, sq: m.to });
+    for (const v of info.victims) if (v.t === "n" && !v.sh) dead.push(v);
+    if (info.martyr && info.martyr.t === "n" && !info.martyr.sh) dead.push({ c: info.martyr.c, sq: m.to });
     for (const v of dead) {
       const h = S.pw[v.c].horse;
       if (h.act) continue;
@@ -407,7 +456,7 @@ function apply(S0, m, promo) {
       if (has(S, v.c, "horse")) {
         const ks = [];
         B.forEach((x, i) => {
-          if (x && x.c === v.c && x.t === "n") ks.push(i);
+          if (x && x.c === v.c && x.t === "n" && !x.sh) ks.push(i);
         });
         info.hsAct = { c: v.c, from: v.sq, to: ks.length ? ks[0] : null };
       }
@@ -418,7 +467,7 @@ function apply(S0, m, promo) {
     const lost = info.victims.slice();
     if (info.martyr) lost.push({ ...info.martyr, sq: m.to });
     if (info.convd) lost.push({ ...info.convd, sq: m.to });
-    if (S.modes && S.modes.ghost) for (const v of lost) if (v.t === "r") S.rookDead[v.c] = true;
+    if (S.modes && S.modes.ghost) for (const v of lost) if (v.t === "r" && !v.sh) S.rookDead[v.c] = true;
     // the campaign's Jester does the same, without the trap mode
     if ((S.modes && S.modes.trap) || S.endless)
       for (const v of lost) {
@@ -427,7 +476,7 @@ function apply(S0, m, promo) {
         if (!has(S, v.c, "joker") || jp.id == null || v.id !== jp.id) continue;
         const cand = [];
         B.forEach((x, i) => {
-          if (x && x.c === v.c && x.t === "p" && !x.conv && x.id !== v.id) cand.push(i);
+          if (x && x.c === v.c && x.t === "p" && !x.conv && !x.sh && !x.mi && x.id !== v.id) cand.push(i);
         });
         if (!cand.length) break;
         // the same game and move always give the same pawn, so every screen agrees
@@ -439,6 +488,7 @@ function apply(S0, m, promo) {
         info.jtrap = { c: v.c, from: v.sq, to };
       }
   }
+  tick(S, c, info, shade);
   for (const col of ["w", "b"]) {
     const k = kingSq(B, col);
     if (S.third[col] === "locked" && R(k) === (col === "w" ? 0 : 7)) S.third[col] = "avail";
