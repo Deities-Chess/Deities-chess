@@ -8,7 +8,7 @@ body[data-page="shared"] .hcard {
 }
 #shared [hidden],
 #tgbtn[hidden],
-#m-shared-n[hidden],
+.tgn[hidden],
 .tgline[hidden] {
   display: none;
 }
@@ -193,7 +193,7 @@ a.tgo:hover {
   position: relative;
 }
 #tgbtn i,
-#m-shared-n {
+.tgn {
   font: 700 11px/18px var(--ui, system-ui);
   min-width: 18px;
   height: 18px;
@@ -208,7 +208,7 @@ a.tgo:hover {
   top: -5px;
   right: -5px;
 }
-#m-shared-n {
+.tgn {
   display: inline-block;
   margin-left: 8px;
   vertical-align: middle;

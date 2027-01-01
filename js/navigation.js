@@ -1,7 +1,7 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "2.1.0";
+const APPV = "2.1.1";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
@@ -55,7 +55,15 @@ function loadCur() {
     return null;
   }
 }
+// A long game is over a megabyte, because every step can be undone. While the board is played on it is written once the
+// player pauses for a moment, not with every click; leaving the page saves at once (js/pages/play.js).
+let curTimer = 0;
+function saveSoon() {
+  clearTimeout(curTimer);
+  curTimer = setTimeout(saveCur, 400);
+}
 function saveCur() {
+  clearTimeout(curTimer);
   if (PAGE !== "play" || !S || S.lesson || net) return;
   try {
     localStorage.setItem(CKEY, JSON.stringify(S));

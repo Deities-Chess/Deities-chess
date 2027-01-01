@@ -546,9 +546,9 @@ function tgPaint() {
     a.setAttribute("aria-label", n ? `Shared games: your turn in ${n}` : "Shared games");
     frSet(a, TGICON + (n ? `<i>${n}</i>` : ""));
   }
-  const m = document.getElementById("m-shared-n");
-  if (m) {
+  // in the lobby: on Share a game, and on Play online, which leads there
+  document.querySelectorAll(".tgn").forEach((m) => {
     m.hidden = !n;
     m.textContent = n;
-  }
+  });
 }

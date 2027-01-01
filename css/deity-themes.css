@@ -784,7 +784,7 @@
   pointer-events: none;
 }
 :root[data-land]
-  :is(.hdesc, .mmh, .dhd h2, .dhd .eyebrow, .dsub, .gmodes > .note, .lhead, .lhead .note, .rail .rn, .bwrap .rk, .bwrap .fl, footer) {
+  :is(.hdesc, .dhd h2, .dhd .eyebrow, .dsub, .gmodes > .note, .lhead, .lhead .note, .rail .rn, .bwrap .rk, .bwrap .fl, footer) {
   color: var(--ink);
   text-shadow:
     0 1px 2px var(--bg),

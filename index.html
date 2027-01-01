@@ -17,27 +17,27 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link rel="stylesheet" href="css/base.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/board.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/minstrel-font.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/new-deities.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/aim.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/draft.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/dialogs.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/layout.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/deity-themes.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/modern.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/animations.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/pages.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/royal.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/friends.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/shared.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/daily.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/lobby.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/menu.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/buttons.css?v=2.1.0" />
-    <link rel="stylesheet" href="css/news.css?v=2.1.0" />
-    <script src="js/theme-init.js?v=2.1.0"></script>
+    <link rel="stylesheet" href="css/base.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/board.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/minstrel-font.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/new-deities.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/aim.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/draft.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/dialogs.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/layout.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/deity-themes.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/modern.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/animations.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/pages.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/royal.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/friends.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/shared.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/daily.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/lobby.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/menu.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/buttons.css?v=2.1.1" />
+    <link rel="stylesheet" href="css/news.css?v=2.1.1" />
+    <script src="js/theme-init.js?v=2.1.1"></script>
   </head>
   <body data-page="menu">
     <header class="band">
@@ -130,74 +130,79 @@
                 <a class="mbtn cont" id="m-cont" href="play.html" hidden
                   ><span class="mic">▶</span><b>Continue game</b><small id="m-cont-d"></small
                 ></a>
-                <a class="mbtn" id="m-local" href="play.html?new=local"
-                  ><span class="mic"
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M8 20h8M9 20l1-6H8.5a2 2 0 0 1 0-4H9a3 3 0 1 1 6 0h.5a2 2 0 0 1 0 4H14l1 6"
-                      /></svg></span
-                  ><b>Play on this device</b><small>Two players, one screen</small></a
-                >
-                <a class="mbtn" id="m-online" href="online.html"
-                  ><span class="mic"
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <div class="ppanel proot ptall" data-pp="root">
+                  <button class="mbtn pbig" id="m-local" type="button" data-pgo="local"
+                    ><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="6.5" r="3.2" /><path d="M8.5 10.7h7M10.3 10.7c0 3-1 5-2.8 6.8h9c-1.8-1.8-2.8-3.8-2.8-6.8M6 21h12v-1.5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2z" /></svg></span
+                    ><b>Play locally</b><small>Two players, one screen</small></button
+                  >
+                  <button class="mbtn pbig" id="m-online" type="button" data-pgo="online"
+                    ><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg></span
-                  ><b>Play online</b><small>Invite a friend or send a code</small></a
-                >
-                <a class="mbtn" id="m-shared" href="shared-game.html"
-                  ><span class="mic"
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5" /></svg></span
-                  ><b>Share a game<span id="m-shared-n" hidden></span></b
-                  ><small>Send it to a friend, move by turns</small></a
-                >
-                <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
-                  ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
-                  ><b>Challenge Reficul</b><small id="m-ai-d">From 500 to 3500 Elo</small></a
-                >
-                <a class="mbtn jst" id="m-jester" href="ultimate-deity.html?jester=1"
-                  ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
-                  ><small>He plays Jester's Trap</small></a
-                >
-                <a class="mbtn day" id="m-day" href="play.html?lesson=day"
-                  ><span class="mic" id="m-day-i"></span><b>Daily puzzle</b
-                  ><small id="m-day-d">A new one every day</small></a
-                >
-                <a class="mbtn rush" id="m-rush" href="boss-rush.html"
-                  ><span class="mic"
-                    ><svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 4l11 11M4 4v3l9 9M4 4h3l9 9M12 18l6-6M16 16l4 4M20 4 9 15M20 4v3l-9 9M20 4h-3l-9 9M12 18l-6-6M8 16l-4 4" /></svg></span
-                  ><b>Boss Rush</b><small id="m-rush-d">Eight bosses in a row</small></a
-                >
-                <div class="mmodes" aria-label="Game modes">
-                  <span class="mmh">Game modes</span>
-                  <a class="mmode trap" id="m-trap" href="play.html?new=local&amp;mode=trap"
-                    ><span class="mmi" id="m-trapfig"></span><b>Jester's Trap</b
-                    ><small>No draft: only the Jester, who slips away when taken</small></a
+                    ><b>Play online<span class="tgn" id="m-online-n" hidden></span></b
+                    ><small>Live with a friend, or move by turns</small></button
                   >
-                  <a class="mmode ghost" id="m-ghost" href="play.html?new=local&amp;mode=ghost"
-                    ><span class="mmi" aria-hidden="true"
-                      ><svg viewBox="0 0 40 44">
-                        <path
-                          d="M6 40V18a14 14 0 0 1 28 0v22l-5-4-4 4-5-4-5 4-4-4z"
-                          fill="#e9eeff"
-                          stroke="#6f7fa8"
-                          stroke-width="2.2"
-                          stroke-linejoin="round"
-                        />
-                        <circle cx="15" cy="19" r="3" fill="#2a3150" />
-                        <circle cx="25" cy="19" r="3" fill="#2a3150" />
-                        <path
-                          d="M14 6l3 4 3-5 3 5 3-4-1 6H15z"
-                          fill="#f0cf63"
-                          stroke="#8a6a1a"
-                          stroke-width="1.2"
-                        /></svg></span
-                    ><b>Ghost Escort</b
-                    ><small>Normal draft; after a rook falls, the king glides three times</small></a
+                  <button class="mbtn pbig ud" id="m-boss" type="button" data-pgo="boss"
+                    ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
+                    ><b>Play bosses</b><small>Reficul, the Jester and Boss Rush</small></button
                   >
                 </div>
+                <section class="ppanel" data-pp="local" aria-labelledby="pp-local" hidden>
+                  <div class="pphead">
+                    <button class="btn ppback" type="button" data-pgo="root">← Back</button>
+                    <h3 id="pp-local" tabindex="-1">Play locally</h3>
+                  </div>
+                  <p class="ppsub">Choose a game mode</p>
+                  <div class="mmodes" id="modes-local"></div>
+                </section>
+                <section class="ppanel" data-pp="online" aria-labelledby="pp-online" hidden>
+                  <div class="pphead">
+                    <button class="btn ppback" type="button" data-pgo="root">← Back</button>
+                    <h3 id="pp-online" tabindex="-1">Play online</h3>
+                  </div>
+                  <p class="ppsub">Choose a game mode to host</p>
+                  <div class="mmodes" id="modes-online"></div>
+                  <p class="ppsub">Or</p>
+                  <div class="pprow">
+                    <a class="mbtn" id="m-join" href="online.html?join=1"
+                      ><span class="mic"
+                        ><svg viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="8" cy="15" r="4" />
+                          <path d="M11 12l8-8M16 7l3 3" /></svg></span
+                      ><b>Join a game</b><small>With the code you were sent</small></a
+                    >
+                  <a class="mbtn" id="m-shared" href="shared-game.html"
+                    ><span class="mic"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5" /></svg></span
+                    ><b>Share a game<span class="tgn" id="m-shared-n" hidden></span></b
+                    ><small>Send it to a friend, move by turns</small></a
+                  >
+                  </div>
+                </section>
+                <section class="ppanel" data-pp="boss" aria-labelledby="pp-boss" hidden>
+                  <div class="pphead">
+                    <button class="btn ppback" type="button" data-pgo="root">← Back</button>
+                    <h3 id="pp-boss" tabindex="-1">Play bosses</h3>
+                  </div>
+                  <div class="pprow ptall">
+                  <a class="mbtn ud" id="m-ai" href="ultimate-deity.html"
+                    ><span class="mic udmini"><img src="assets/img/ultimate-deity.svg" alt="" /></span
+                    ><b>Challenge Reficul</b><small id="m-ai-d">From 500 to 3500 Elo</small></a
+                  >
+                  <a class="mbtn jst" id="m-jester" href="ultimate-deity.html?jester=1"
+                    ><span class="mic" id="m-jfig"></span><b>Challenge the Jester</b
+                    ><small>He plays Jester's Trap</small></a
+                  >
+                  <a class="mbtn rush" id="m-rush" href="boss-rush.html"
+                    ><span class="mic"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 4l11 11M4 4v3l9 9M4 4h3l9 9M12 18l6-6M16 16l4 4M20 4 9 15M20 4v3l-9 9M20 4h-3l-9 9M12 18l-6-6M8 16l-4 4" /></svg></span
+                    ><b>Boss Rush</b><small id="m-rush-d">Eight bosses in a row</small></a
+                  >
+                  </div>
+                </section>
                 <div class="msub">
                   <a id="m-friends" href="friends.html">Friends<span id="m-friends-n" hidden></span></a
                   ><a id="m-ach" href="achievements.html">Achievements</a
@@ -266,47 +271,47 @@
       </div>
     </div>
 
-    <script src="js/rules.js?v=2.1.0"></script>
-    <script src="js/figures.js?v=2.1.0"></script>
-    <script src="js/sound.js?v=2.1.0"></script>
-    <script src="js/music.js?v=2.1.0"></script>
-    <script src="js/animations.js?v=2.1.0"></script>
-    <script src="js/engine.js?v=2.1.0"></script>
-    <script src="js/state.js?v=2.1.0"></script>
-    <script src="js/actions.js?v=2.1.0"></script>
-    <script src="js/aim.js?v=2.1.0"></script>
-    <script src="js/online.js?v=2.1.0"></script>
-    <script src="js/ultimate-deity.js?v=2.1.0"></script>
-    <script src="js/review.js?v=2.1.0"></script>
-    <script src="js/valerie.js?v=2.1.0"></script>
-    <script src="js/past-games.js?v=2.1.0"></script>
-    <script src="js/navigation.js?v=2.1.0"></script>
-    <script src="js/accounts.js?v=2.1.0"></script>
-    <script src="js/friends.js?v=2.1.0"></script>
-    <script src="js/shared.js?v=2.1.0"></script>
-    <script src="js/draft.js?v=2.1.0"></script>
-    <script src="js/daily-puzzles.js?v=2.1.0"></script>
-    <script src="js/daily.js?v=2.1.0"></script>
-    <script src="js/lessons.js?v=2.1.0"></script>
-    <script src="js/campaign.js?v=2.1.0"></script>
-    <script src="js/boss-rush.js?v=2.1.0"></script>
-    <script src="js/puzzle-generator.js?v=2.1.0"></script>
-    <script src="js/achievements.js?v=2.1.0"></script>
-    <script src="js/render.js?v=2.1.0"></script>
-    <script src="js/themes.js?v=2.1.0"></script>
-    <script src="js/classic-themes.js?v=2.1.0"></script>
-    <script src="js/story-landscapes.js?v=2.1.0"></script>
-    <script src="js/deity-landscapes.js?v=2.1.0"></script>
-    <script src="js/tale-landscapes.js?v=2.1.0"></script>
-    <script src="js/campaign-art.js?v=2.1.0"></script>
-    <script src="js/campaign-scenes.js?v=2.1.0"></script>
-    <script src="js/campaign-scenes-2.js?v=2.1.0"></script>
-    <script src="js/campaign-cast.js?v=2.1.0"></script>
-    <script src="js/menu-scene.js?v=2.1.0"></script>
-    <script src="js/menu-christmas.js?v=2.1.0"></script>
-    <script src="js/news.js?v=2.1.0"></script>
-    <script src="js/pages/menu.js?v=2.1.0"></script>
-    <script src="js/lobby.js?v=2.1.0"></script>
-    <script src="js/main.js?v=2.1.0"></script>
+    <script src="js/rules.js?v=2.1.1"></script>
+    <script src="js/figures.js?v=2.1.1"></script>
+    <script src="js/sound.js?v=2.1.1"></script>
+    <script src="js/music.js?v=2.1.1"></script>
+    <script src="js/animations.js?v=2.1.1"></script>
+    <script src="js/engine.js?v=2.1.1"></script>
+    <script src="js/state.js?v=2.1.1"></script>
+    <script src="js/actions.js?v=2.1.1"></script>
+    <script src="js/aim.js?v=2.1.1"></script>
+    <script src="js/online.js?v=2.1.1"></script>
+    <script src="js/ultimate-deity.js?v=2.1.1"></script>
+    <script src="js/review.js?v=2.1.1"></script>
+    <script src="js/valerie.js?v=2.1.1"></script>
+    <script src="js/past-games.js?v=2.1.1"></script>
+    <script src="js/navigation.js?v=2.1.1"></script>
+    <script src="js/accounts.js?v=2.1.1"></script>
+    <script src="js/friends.js?v=2.1.1"></script>
+    <script src="js/shared.js?v=2.1.1"></script>
+    <script src="js/draft.js?v=2.1.1"></script>
+    <script src="js/daily-puzzles.js?v=2.1.1"></script>
+    <script src="js/daily.js?v=2.1.1"></script>
+    <script src="js/lessons.js?v=2.1.1"></script>
+    <script src="js/campaign.js?v=2.1.1"></script>
+    <script src="js/boss-rush.js?v=2.1.1"></script>
+    <script src="js/puzzle-generator.js?v=2.1.1"></script>
+    <script src="js/achievements.js?v=2.1.1"></script>
+    <script src="js/render.js?v=2.1.1"></script>
+    <script src="js/themes.js?v=2.1.1"></script>
+    <script src="js/classic-themes.js?v=2.1.1"></script>
+    <script src="js/story-landscapes.js?v=2.1.1"></script>
+    <script src="js/deity-landscapes.js?v=2.1.1"></script>
+    <script src="js/tale-landscapes.js?v=2.1.1"></script>
+    <script src="js/campaign-art.js?v=2.1.1"></script>
+    <script src="js/campaign-scenes.js?v=2.1.1"></script>
+    <script src="js/campaign-scenes-2.js?v=2.1.1"></script>
+    <script src="js/campaign-cast.js?v=2.1.1"></script>
+    <script src="js/menu-scene.js?v=2.1.1"></script>
+    <script src="js/menu-christmas.js?v=2.1.1"></script>
+    <script src="js/news.js?v=2.1.1"></script>
+    <script src="js/pages/menu.js?v=2.1.1"></script>
+    <script src="js/lobby.js?v=2.1.1"></script>
+    <script src="js/main.js?v=2.1.1"></script>
   </body>
 </html>

@@ -152,12 +152,13 @@
     var(--o-medal) center / 100% 100% no-repeat,
     radial-gradient(circle closest-side, var(--vel1), var(--vel2) 76%, transparent 78%) !important;
   color: #ffe9a8 !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 2px 2px #0007);
+  /* no filter here: over a moving background the browser would work it out again for every picture */
+  box-shadow: 0 2px 3px -1px #000a !important;
   transition: filter 0.15s;
 }
 :is(#o, .hib, .sbx, .bkx, .dsnd, .npx, .frx, .ib):hover {
-  filter: drop-shadow(0 0 5px #ffd65a) brightness(1.15);
+  filter: brightness(1.15);
+  box-shadow: 0 0 7px 1px #ffd65a !important;
 }
 :is(#themes, #past, #frbtn, #menub, #musb).hib {
   width: 42px;
@@ -180,8 +181,7 @@
   background:
     var(--o-medal) center / 100% 100% no-repeat,
     radial-gradient(circle closest-side, #fff6d8, #e6b22e 76%, transparent 78%) !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 2px 2px #0007);
+  box-shadow: 0 2px 3px -1px #000a !important;
 }
 :is(#o, .mlist) button.lock {
   background:
@@ -266,7 +266,7 @@
   background-clip: padding-box !important;
 }
 .mbtn.jst,
-.mmode.trap {
+.mmode.m-trap {
   --p1: #3a1866;
   --p2: #6a2fb0;
   --p3: #c0307a99;
@@ -276,7 +276,20 @@
   --p2: #7a1a18;
   --p3: #d9571f88;
 }
-.mmode.ghost {
+.mmode.m-classic {
+  --p1: #173a6b;
+  --p2: #0f2447;
+  --p3: #ffd65a44;
+}
+.mmode.m-classic .mmi {
+  color: #ffd98a;
+}
+.mmode.m-chaos {
+  --p1: #6b1a10;
+  --p2: #a8521a;
+  --p3: #ffd65a77;
+}
+.mmode.m-ghost {
   --p1: #1e2748;
   --p2: #3a4a78;
   --p3: #c5d0ff44;

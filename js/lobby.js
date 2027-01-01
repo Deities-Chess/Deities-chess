@@ -1,7 +1,7 @@
 // Deities Chess · The lobby (index.html) and the royal leaderboard (also used by leaderboard.html)
 //
 // The lobby is four screens side by side, with a tab for each: Story (the campaign, in front of a scene from it, see
-// js/menu-scene.js), Play (every other way to play, in front of the chosen theme), Learn & Puzzles and the leaderboard.
+// js/menu-scene.js), Play (locally, online or against the bosses, in front of the chosen theme), Learn & Puzzles and the leaderboard.
 // It opens on Story for a new player, and later on whichever of Story and Play was used last. The campaign's prologue is
 // a little book that opens from Story. Reading it to the end unlocks The Pact theme.
 
@@ -73,6 +73,37 @@ function lbWire() {
     };
 }
 
+/* ---------- Play: three buttons, and behind each of them its own choices ---------- */
+const MODE_ICON = {
+  classic: () => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 3.5 7.5 8.5 11 12 5l3.5 6 5-3.5L19 18zM5 21h14"/></svg>`,
+  chaos: () => `<span class="mmall">${openKeys().slice(0, 4).map((d) => figSvg(d)).join("")}</span>`,
+  trap: () => figSvg("joker"),
+  ghost: () => `<svg aria-hidden="true" viewBox="0 0 40 44"> <path d="M6 40V18a14 14 0 0 1 28 0v22l-5-4-4 4-5-4-5 4-4-4z" fill="#e9eeff" stroke="#6f7fa8" stroke-width="2.2" stroke-linejoin="round" /> <circle cx="15" cy="19" r="3" fill="#2a3150" /> <circle cx="25" cy="19" r="3" fill="#2a3150" /> <path d="M14 6l3 4 3-5 3 5 3-4-1 6H15z" fill="#f0cf63" stroke="#8a6a1a" stroke-width="1.2" /></svg>`,
+};
+const modeCards = (to) =>
+  PLAY_MODES.map(
+    ([k, n, t]) =>
+      `<a class="mmode m-${k}" href="${to}mode=${k}"><span class="mmi" aria-hidden="true">${MODE_ICON[k]()}</span><b>${n}</b><small>${t}</small></a>`,
+  ).join("");
+let playAt = "root";
+// quiet: the lobby itself goes back to the three buttons, the focus stays where it is
+function playGo(k, quiet) {
+  const was = playAt;
+  if (k === was) return;
+  playAt = k;
+  document.querySelectorAll(".ppanel").forEach((p) => (p.hidden = p.dataset.pp !== k));
+  $("#homein").classList.toggle("sub", k !== "root");
+  if (quiet) return;
+  sfx("card");
+  (k === "root" ? $(`.proot [data-pgo="${was}"]`) : $("#pp-" + k)).focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
+}
+function playBoot() {
+  $("#modes-local").innerHTML = modeCards("play.html?new=local&amp;");
+  $("#modes-online").innerHTML = modeCards("online.html?");
+  document.querySelectorAll("[data-pgo]").forEach((b) => (b.onclick = () => playGo(b.dataset.pgo)));
+}
+
 /* ---------- the lobby ---------- */
 const LOBBY = ["story", "play", "learn", "lb"];
 const LOBBY_HASH = { lb: "#leaderboard", learn: "#learn" };
@@ -85,6 +116,7 @@ function lobbyGo(k, quiet) {
   if (!st) return;
   const was = lobbyAt;
   lobbyAt = k;
+  playGo("root", true); // also when Play is pressed again
   menuCover(k === "story", quiet);
   st.style.setProperty("--at", LOBBY.indexOf(k));
   st.dataset.at = k;
@@ -120,6 +152,7 @@ function lobbyStep(d) {
   if (i >= 0 && i < LOBBY.length) lobbyGo(LOBBY[i]);
 }
 function lobbyBoot() {
+  playBoot();
   const h = (location.hash || "").slice(1);
   let last = "story";
   try {
@@ -130,6 +163,7 @@ function lobbyBoot() {
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input,textarea,select") || !$("#ov").hidden || ($("#book") && !$("#book").hidden))
       return;
+    if (e.key === "Escape" && lobbyAt === "play" && playAt !== "root") playGo("root");
     if (e.key === "ArrowLeft") lobbyStep(-1);
     if (e.key === "ArrowRight") lobbyStep(1);
   });

@@ -446,6 +446,11 @@ function startRelays() {
     wire(r, "relay");
   }
 }
+// the game mode of the next hosted game, chosen in the lobby (online.html?mode=...) or on the online page
+let hostMode = modePref.ghost ? "ghost" : "classic";
+const hostModeHTML = () =>
+  `<div class="note">Game mode</div><div class="seg" role="group" aria-label="Game mode">${PLAY_MODES.map(([k, n]) => `<button type="button" data-hm="${k}" aria-pressed="${k === hostMode}">${n}</button>`).join("")}</div>
+    <p class="note" id="hmd" style="margin:2px 0 10px" aria-live="polite">${playMode(hostMode)[2]}.</p>`;
 function host() {
   botStop();
   leave();
@@ -453,6 +458,7 @@ function host() {
   net = mkNet("w", code);
   flip = false;
   S = fresh();
+  if (PAGE === "online") modeStart(S, hostMode);
   settle();
   const me = net;
   if (window.Peer) {
@@ -513,6 +519,7 @@ function onlineHTML() {
   if (!net)
     return `<div class="pl"><h3 style="margin-bottom:6px">Play online</h3>
     <p class="note" style="margin:0 0 8px">Host a game and send the code to your opponent, or join with a code you were sent. You both need the same version.</p>
+    ${PAGE === "online" ? hostModeHTML() : ""}
     <div class="btns"><button class="btn pri" id="host">Host a game</button>
     <input id="code" maxlength="8" placeholder="Code" autocomplete="off" aria-label="Game code" style="font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase">
     <button class="btn" id="join">Join</button></div>
@@ -650,6 +657,17 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function wireOnline() {
+  // only the switch changes, so that a code already typed stays
+  const hm = document.querySelectorAll("[data-hm]");
+  hm.forEach(
+    (b) =>
+      (b.onclick = () => {
+        hostMode = b.dataset.hm;
+        hm.forEach((x) => x.setAttribute("aria-pressed", x === b));
+        $("#hmd").textContent = playMode(hostMode)[2] + ".";
+        sfx("card");
+      }),
+  );
   const h = $("#host");
   if (h)
     h.onclick = () => {

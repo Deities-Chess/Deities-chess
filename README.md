@@ -4,7 +4,7 @@
 
 Chess with the powers of the gods. Each player drafts two deities, each with a special power, and unlocks a third when their king reaches the far rank.
 
-**Version 2.1.0** · Made by Nathan Borkovec and Marvin Schunke
+**Version 2.1.1** · Made by Nathan Borkovec and Marvin Schunke
 
 ## Play
 
@@ -52,7 +52,7 @@ Each screen is its own page. All pages share the same styles and scripts; each p
 
 | Page | What it is |
 |---|---|
-| `index.html` | The lobby: Story, Play, Learn & Puzzles and the leaderboard, side by side |
+| `index.html` | The lobby: Story, Play (locally, online or bosses), Learn & Puzzles and the leaderboard, side by side |
 | `play.html` | The board: a game on one screen, against Reficul, or a lesson or puzzle |
 | `online.html` | Play online: host or join, then the game |
 | `shared-game.html` | Shared games: the list and a new game, or with `?game=CODE` one game on the board |
