@@ -1,0 +1,313 @@
+/* Deities Chess · Ornate buttons: gilded frames, enamel, parchment and medallions.
+   Loaded last, so it dresses the buttons of every page. The pictures below are written by
+   tools/buttons/ornaments.py; everything is still, so it costs no battery. */
+/* prettier-ignore */
+:root {
+  --o-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='96' height='96' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff2b8'/%3E%3Cstop offset='.5' stop-color='%23e2ab2e'/%3E%3Cstop offset='1' stop-color='%238a5a10'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' gradientUnits='userSpaceOnUse' x1='0' y1='4' x2='0' y2='12'%3E%3Cstop offset='0' stop-color='%23fff2b8'/%3E%3Cstop offset='.5' stop-color='%23e2ab2e'/%3E%3Cstop offset='1' stop-color='%238a5a10'/%3E%3C/linearGradient%3E%3Cg id='c'%3E%3Cpath d='M8 32V17C8 12 12 8 17 8H32' fill='none' stroke='%233a2206' stroke-width='11'/%3E%3Cpath d='M8 33V17C8 12 12 8 17 8H33' fill='none' stroke='url(%23g)' stroke-width='8'/%3E%3Cpath d='M17 29c-1-5 1-10 6-12-1-1-3-1-4 0 2-5 7-5 11-3 1 1 1 1 0 1-5 0-6 3-5 5 2 0 3-1 3-2 2 4-1 7-5 6-3 0-5 2-6 5z' fill='url(%23g)' stroke='%233a2206' stroke-width='1.1'/%3E%3Cpath d='M11 1.2c3.2 0 4.6 2.2 4.4 4.6 2.6-.4 5 1.6 5 5.2s-2.4 5.6-5 5.2c.2 2.4-1.2 4.6-4.4 4.6s-4.6-2.2-4.4-4.6c-2.6.4-5-1.6-5-5.2s2.4-5.6 5-5.2c-.2-2.4 1.2-4.6 4.4-4.6z' fill='url(%23g)' stroke='%233a2206' stroke-width='1.3'/%3E%3Ccircle cx='11' cy='11' r='4.3' fill='%23b3152f' stroke='%233a2206' stroke-width='1.2'/%3E%3Ccircle cx='9.7' cy='9.5' r='1.3' fill='%23ffb3b3'/%3E%3C/g%3E%3Cg id='e'%3E%3Cpath d='M32 8H64' stroke='%233a2206' stroke-width='11'/%3E%3Cpath d='M32 8H64' stroke='url(%23h)' stroke-width='8'/%3E%3Cpath d='M32 8q4-3.6 8 0t8 0 8 0 8 0' fill='none' stroke='%238a5a10' stroke-width='1.5'/%3E%3Cpath d='M32 8q4 3.6 8 0t8 0 8 0 8 0' fill='none' stroke='%238a5a10' stroke-width='1.5'/%3E%3Cg fill='%23fff2b8'%3E%3Ccircle cx='36' cy='8' r='1.1'/%3E%3Ccircle cx='44' cy='8' r='1.1'/%3E%3Ccircle cx='52' cy='8' r='1.1'/%3E%3Ccircle cx='60' cy='8' r='1.1'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cg id='q'%3E%3Cuse href='%23e'/%3E%3Cuse href='%23e' transform='rotate(90 48 48)'/%3E%3Cuse href='%23e' transform='rotate(180 48 48)'/%3E%3Cuse href='%23e' transform='rotate(270 48 48)'/%3E%3C/g%3E%3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='rotate(90 48 48)'/%3E%3Cuse href='%23c' transform='rotate(180 48 48)'/%3E%3Cuse href='%23c' transform='rotate(270 48 48)'/%3E%3C/svg%3E");
+  --o-bronze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='96' height='96' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0cf94'/%3E%3Cstop offset='.5' stop-color='%23b07c34'/%3E%3Cstop offset='1' stop-color='%23654018'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' gradientUnits='userSpaceOnUse' x1='0' y1='4' x2='0' y2='12'%3E%3Cstop offset='0' stop-color='%23f0cf94'/%3E%3Cstop offset='.5' stop-color='%23b07c34'/%3E%3Cstop offset='1' stop-color='%23654018'/%3E%3C/linearGradient%3E%3Cg id='c'%3E%3Cpath d='M8 32V17C8 12 12 8 17 8H32' fill='none' stroke='%232c1a08' stroke-width='11'/%3E%3Cpath d='M8 33V17C8 12 12 8 17 8H33' fill='none' stroke='url(%23g)' stroke-width='8'/%3E%3Cpath d='M17 29c-1-5 1-10 6-12-1-1-3-1-4 0 2-5 7-5 11-3 1 1 1 1 0 1-5 0-6 3-5 5 2 0 3-1 3-2 2 4-1 7-5 6-3 0-5 2-6 5z' fill='url(%23g)' stroke='%232c1a08' stroke-width='1.1'/%3E%3Cpath d='M11 1.2c3.2 0 4.6 2.2 4.4 4.6 2.6-.4 5 1.6 5 5.2s-2.4 5.6-5 5.2c.2 2.4-1.2 4.6-4.4 4.6s-4.6-2.2-4.4-4.6c-2.6.4-5-1.6-5-5.2s2.4-5.6 5-5.2c-.2-2.4 1.2-4.6 4.4-4.6z' fill='url(%23g)' stroke='%232c1a08' stroke-width='1.3'/%3E%3Ccircle cx='11' cy='11' r='4.3' fill='%232f5f4c' stroke='%232c1a08' stroke-width='1.2'/%3E%3Ccircle cx='9.7' cy='9.5' r='1.3' fill='%23bfe8d2'/%3E%3C/g%3E%3Cg id='e'%3E%3Cpath d='M32 8H64' stroke='%232c1a08' stroke-width='11'/%3E%3Cpath d='M32 8H64' stroke='url(%23h)' stroke-width='8'/%3E%3Cpath d='M32 8q4-3.6 8 0t8 0 8 0 8 0' fill='none' stroke='%23654018' stroke-width='1.5'/%3E%3Cpath d='M32 8q4 3.6 8 0t8 0 8 0 8 0' fill='none' stroke='%23654018' stroke-width='1.5'/%3E%3Cg fill='%23f0cf94'%3E%3Ccircle cx='36' cy='8' r='1.1'/%3E%3Ccircle cx='44' cy='8' r='1.1'/%3E%3Ccircle cx='52' cy='8' r='1.1'/%3E%3Ccircle cx='60' cy='8' r='1.1'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cg id='q'%3E%3Cuse href='%23e'/%3E%3Cuse href='%23e' transform='rotate(90 48 48)'/%3E%3Cuse href='%23e' transform='rotate(180 48 48)'/%3E%3Cuse href='%23e' transform='rotate(270 48 48)'/%3E%3C/g%3E%3Cuse href='%23c'/%3E%3Cuse href='%23c' transform='rotate(90 48 48)'/%3E%3Cuse href='%23c' transform='rotate(180 48 48)'/%3E%3Cuse href='%23c' transform='rotate(270 48 48)'/%3E%3C/svg%3E");
+  --o-weave-lt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='.9'%3E%3Cpath d='M0 13 13 0 26 13 13 26z'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.1'%3E%3Cpath id='f' d='M13 7.5c1.5 1.8 1.6 3.3.8 4.7 1.3-1.7 3.7-1.3 3.7.7 0 1.3-1.3 1.8-2.2 1.2.5 1.2-.8 1.9-1.7 1.5l.7 2.6h-2.6l.7-2.6c-.9.4-2.2-.3-1.7-1.5-.9.6-2.2.1-2.2-1.2 0-2 2.4-2.4 3.7-.7-.8-1.4-.7-2.9.8-4.7z'/%3E%3Ccircle cx='0' cy='0' r='1.5'/%3E%3Ccircle cx='26' cy='0' r='1.5'/%3E%3Ccircle cx='0' cy='26' r='1.5'/%3E%3Ccircle cx='26' cy='26' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  --o-weave-dk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg fill='none' stroke='%235a3510' stroke-opacity='.1' stroke-width='.9'%3E%3Cpath d='M0 13 13 0 26 13 13 26z'/%3E%3C/g%3E%3Cg fill='%235a3510' fill-opacity='.1'%3E%3Cpath id='f' d='M13 7.5c1.5 1.8 1.6 3.3.8 4.7 1.3-1.7 3.7-1.3 3.7.7 0 1.3-1.3 1.8-2.2 1.2.5 1.2-.8 1.9-1.7 1.5l.7 2.6h-2.6l.7-2.6c-.9.4-2.2-.3-1.7-1.5-.9.6-2.2.1-2.2-1.2 0-2 2.4-2.4 3.7-.7-.8-1.4-.7-2.9.8-4.7z'/%3E%3Ccircle cx='0' cy='0' r='1.5'/%3E%3Ccircle cx='26' cy='0' r='1.5'/%3E%3Ccircle cx='0' cy='26' r='1.5'/%3E%3Ccircle cx='26' cy='26' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  --o-fl-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23f4cf6a' stroke='%233a2206' stroke-width='.8' stroke-linejoin='round'%3E%3Cpath d='M19 10c-3.2 2.7-6.3 2.9-9 1.2L10 8.8c2.7-1.7 5.8-1.5 9 1.2z'/%3E%3Cpath d='M9.5 9C10 5.5 12.5 2.6 15.5 3.4c2 .6 1.8 3-.1 3 .4-1.3-1.5-1.5-2.5-.3-.9 1-1.2 2-1.4 3zM9.5 11c.5 3.5 3 6.4 6 5.6 2-.6 1.8-3-.1-3 .4 1.3-1.5 1.5-2.5.3-.9-1-1.2-2-1.4-3z'/%3E%3Cpath d='M8 7h2.4v6H8z'/%3E%3Cpath d='M7.6 10 5.8 7.8 1 10l4.8 2.2z'/%3E%3C/g%3E%3C/svg%3E");
+  --o-fl-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg transform='translate(20 0) scale(-1 1)' fill='%23f4cf6a' stroke='%233a2206' stroke-width='.8' stroke-linejoin='round'%3E%3Cpath d='M19 10c-3.2 2.7-6.3 2.9-9 1.2L10 8.8c2.7-1.7 5.8-1.5 9 1.2z'/%3E%3Cpath d='M9.5 9C10 5.5 12.5 2.6 15.5 3.4c2 .6 1.8 3-.1 3 .4-1.3-1.5-1.5-2.5-.3-.9 1-1.2 2-1.4 3zM9.5 11c.5 3.5 3 6.4 6 5.6 2-.6 1.8-3-.1-3 .4 1.3-1.5 1.5-2.5.3-.9-1-1.2-2-1.4-3z'/%3E%3Cpath d='M8 7h2.4v6H8z'/%3E%3Cpath d='M7.6 10 5.8 7.8 1 10l4.8 2.2z'/%3E%3C/g%3E%3C/svg%3E");
+  --o-medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff2b8'/%3E%3Cstop offset='.5' stop-color='%23e2ab2e'/%3E%3Cstop offset='1' stop-color='%238a5a10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' stroke='%233a2206' stroke-width='.9'%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(22.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(45.0 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(67.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(112.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(135.0 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(157.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(202.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(225.0 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(247.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(292.5 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(315.0 24 24)'/%3E%3Ccircle cx='24' cy='3.6' r='2.1' transform='rotate(337.5 24 24)'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='18.7' fill='none' stroke='%233a2206' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='18.7' fill='none' stroke='url(%23g)' stroke-width='3.4'/%3E%3Ccircle cx='24' cy='24' r='18.7' fill='none' stroke='%238a5a10' stroke-width='.8' stroke-dasharray='1.5 2.2'/%3E%3Cg fill='url(%23g)' stroke='%233a2206' stroke-width='.9'%3E%3Cpath d='M24 .6c1 1.7 2.4 2.3 4.3 2.1-.3 2.9-1.8 4.9-4.3 6.3-2.5-1.4-4-3.4-4.3-6.3 1.9.2 3.3-.4 4.3-2.1z' transform='rotate(0 24 24)'/%3E%3Cpath d='M24 .6c1 1.7 2.4 2.3 4.3 2.1-.3 2.9-1.8 4.9-4.3 6.3-2.5-1.4-4-3.4-4.3-6.3 1.9.2 3.3-.4 4.3-2.1z' transform='rotate(90 24 24)'/%3E%3Cpath d='M24 .6c1 1.7 2.4 2.3 4.3 2.1-.3 2.9-1.8 4.9-4.3 6.3-2.5-1.4-4-3.4-4.3-6.3 1.9.2 3.3-.4 4.3-2.1z' transform='rotate(180 24 24)'/%3E%3Cpath d='M24 .6c1 1.7 2.4 2.3 4.3 2.1-.3 2.9-1.8 4.9-4.3 6.3-2.5-1.4-4-3.4-4.3-6.3 1.9.2 3.3-.4 4.3-2.1z' transform='rotate(270 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Almendra by Ana Sanfelippo and the figures of Cinzel by Natanael Gama, both under the SIL Open Font License.
+   Almendra's own figures are old-style and hard to read on a clock, so the figures come from Cinzel. */
+@font-face {
+  font-family: "Deity Hand";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/almendra-bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Deity Hand";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/cinzel-digits.woff2") format("woff2");
+  unicode-range: U+30-39, U+7C;
+}
+:root {
+  /* the hand of the scribe, for the words on buttons */
+  --bf: "Deity Hand", "Marcellus SC", Cinzel, Georgia, serif;
+  /* velvet behind the tabs, the name plate and the medallions */
+  --vel1: #7c2133;
+  --vel2: #3d0e19;
+}
+:root[data-skin] {
+  --vel1: oklch(from var(--lap) 0.42 max(calc(c * 0.8), 0.09) h);
+  --vel2: oklch(from var(--lap) 0.24 max(calc(c * 0.5), 0.06) h);
+}
+
+/* "#o" is no element. It only lifts a rule above the colours that the themes set with !important. */
+
+/* ---------- 1. buttons with words: a bronze frame and a parchment or oak plate ----------
+   The frame is one picture that is stretched around any size (border-image).
+   --fr: size of the corner ornaments. --j: the enamel of a filled button. */
+:is(#o, .btn, .dexp, .mpro),
+:is(#o, .msub, .seg, .ltabs, .tabs, .thtabs, .team, .rteam, .pickc) :is(a, button) {
+  --fr: 15px;
+  --j: var(--lap);
+  border: 3px solid transparent !important;
+  border-image: var(--o-bronze) 32 / var(--fr) / 2px round !important;
+  border-radius: 7px !important;
+  background:
+    var(--o-weave-dk) center,
+    radial-gradient(
+      130% 150% at 50% 0%,
+      color-mix(in srgb, var(--card) 86%, #ffe9b0),
+      color-mix(in srgb, var(--card) 72%, #b98238)
+    ) !important;
+  background-clip: padding-box !important;
+  color: var(--ink) !important;
+  font-family: var(--bf) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  text-decoration: none !important;
+  box-shadow: 0 5px 10px -6px #000a !important;
+  transition:
+    transform 0.12s,
+    filter 0.12s;
+}
+:is(#o, .seg, .ltabs, .tabs, .thtabs, .team, .rteam) :is(a, button) {
+  --fr: 12px;
+}
+.btn {
+  padding: 8px 18px;
+  font-size: 17px;
+}
+.mpro {
+  padding: 9px 18px;
+}
+.ov .mo .btn {
+  text-align: center;
+}
+.dexp,
+.mpro,
+.msub a,
+:is(.seg, .ltabs, .tabs, .thtabs, .team, .rteam) :is(a, button) {
+  font-size: 16px;
+}
+
+/* ---------- 2. filled and chosen buttons: enamel in the colour of the theme, a gold frame ---------- */
+:is(#o, .btn):is(.pri, .udbtn, .trapb, .chaosb),
+:is(#o, .seg, .ltabs, .tabs, .thtabs, .team, .rteam, .pickc)
+  :is([aria-pressed="true"], [aria-selected="true"], [aria-current]) {
+  --e1: oklch(from var(--j) 0.49 max(c, 0.12) h);
+  --e2: oklch(from var(--j) 0.29 max(calc(c * 0.8), 0.09) h);
+  border-image-source: var(--o-gold) !important;
+  color: #fff0c4 !important;
+  text-shadow: 0 1px 2px #000b;
+  background:
+    var(--o-weave-lt) center,
+    radial-gradient(120% 150% at 50% 0%, var(--e1), var(--e2)) !important;
+  background-clip: padding-box !important;
+}
+/* the main button of a page also has two lilies */
+:is(#o, .btn):is(.pri, .udbtn, .trapb, .chaosb) {
+  --fr: 17px;
+  --enamel: radial-gradient(120% 150% at 50% 0%, var(--e1), var(--e2));
+  background:
+    var(--o-fl-l) 12px 50% / 20px no-repeat,
+    var(--o-fl-r) calc(100% - 12px) 50% / 20px no-repeat,
+    var(--o-weave-lt) center,
+    var(--enamel) !important;
+  background-clip: padding-box !important;
+  padding-inline: 38px;
+}
+/* Reficul's buttons are oxblood, the Jester's violet, the story's crimson in every theme */
+:is(#o, .btn).udbtn {
+  --j: #8a1c2e;
+}
+:is(#o, .btn):is(.trapb, .jbtn) {
+  --j: #7b3fc4;
+}
+:is(#o, .sbb, .cwon, .film, .bkbtns, .mnote, .cmph) .btn.pri {
+  --j: #b3152f;
+}
+/* the story's choices: crimson when chosen */
+:is(#o, .team, .rteam, .pickc) button {
+  --j: #b3152f;
+}
+:is(#o, .pickc) button[aria-pressed="true"] :is(b, small) {
+  color: inherit;
+}
+.pickc b {
+  color: light-dark(#7a1430, #ffc2c9);
+}
+/* chaos keeps all its colours */
+:is(#o, .btn).chaosb {
+  --enamel: linear-gradient(90deg, #8f1f4a, #8a5c08 50%, #1d3c92);
+}
+/* giving up is written in wax red */
+:is(#o, .btn).dng {
+  color: light-dark(#a01022, #ff9a9a) !important;
+}
+
+/* ---------- 3. round buttons: medallions ---------- */
+:is(#o, .hib, .sbx, .bkx, .dsnd, .npx, .frx, .ib) {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background:
+    var(--o-medal) center / 100% 100% no-repeat,
+    radial-gradient(circle closest-side, var(--vel1), var(--vel2) 76%, transparent 78%) !important;
+  color: #ffe9a8 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 2px #0007);
+  transition: filter 0.15s;
+}
+:is(#o, .hib, .sbx, .bkx, .dsnd, .npx, .frx, .ib):hover {
+  filter: drop-shadow(0 0 5px #ffd65a) brightness(1.15);
+}
+:is(#themes, #past, #frbtn, #menub, #musb).hib {
+  width: 42px;
+  height: 42px;
+}
+@media (max-width: 480px) {
+  :is(#themes, #past, #frbtn, #menub, #musb).hib {
+    width: 37px;
+    height: 37px;
+  }
+}
+.hib svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* the chapter numbers under the map keep their gold and their grey */
+:is(#o, .mlist) button {
+  border: 0 !important;
+  background:
+    var(--o-medal) center / 100% 100% no-repeat,
+    radial-gradient(circle closest-side, #fff6d8, #e6b22e 76%, transparent 78%) !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 2px #0007);
+}
+:is(#o, .mlist) button.lock {
+  background:
+    var(--o-medal) center / 100% 100% no-repeat,
+    radial-gradient(circle closest-side, #7d7782, #4b4452 76%, transparent 78%) !important;
+}
+
+/* ---------- 4. velvet plates: the tabs of the menu, the name and the online chip ---------- */
+:is(#o, .lnav, .hchip, .netchip) {
+  --fr: 15px;
+  border: 3px solid transparent !important;
+  border-image: var(--o-gold) 32 / var(--fr) / 2px round !important;
+  border-radius: 7px !important;
+  background:
+    var(--o-weave-lt) center,
+    radial-gradient(120% 150% at 50% 0%, var(--vel1), var(--vel2)) !important;
+  background-clip: padding-box !important;
+  color: #ffecc0 !important;
+  font-family: var(--bf);
+}
+.hchip,
+.netchip {
+  font-size: 16px;
+  padding-inline: 9px 13px;
+}
+:is(#o, .lnav) button {
+  border-radius: 4px !important;
+  color: #ffecc0 !important;
+  font: 700 17px/1 var(--bf) !important;
+}
+:is(#o, .lnav) button[aria-current] {
+  color: #2c1608 !important;
+  background: linear-gradient(180deg, #ffeeb4, #e2ab2e 60%, #b98020) !important;
+  box-shadow:
+    inset 0 0 0 1px #5c3a08,
+    inset 0 0 0 2.5px #fff3c4;
+}
+
+/* ---------- 5. the large plates: menu, game modes, lessons, puzzles ---------- */
+:is(#o, .mbtn, .mmode, .lbig, .lcard, .lgd, .gmode, .mcamp, .favb) {
+  --fr: 20px;
+  border: 4px solid transparent !important;
+  border-image: var(--o-gold) 32 / var(--fr) / 2px round !important;
+  border-radius: 8px !important;
+}
+:is(#o, .lcard, .lgd, .gmode, .favb) {
+  --fr: 15px;
+  border-image-source: var(--o-bronze) !important;
+}
+:is(#o, .gmode).on,
+:is(#o, .favb)[aria-pressed="true"],
+:is(#o, .lgd).th {
+  border-image-source: var(--o-gold) !important;
+}
+/* light plates are parchment, coloured plates are enamel with the same woven pattern */
+:is(#o, .mbtn:not(.ud, .jst, .rush), .lcard, .lgd) {
+  background:
+    var(--o-weave-dk) center,
+    radial-gradient(
+      70% 90% at 20% 30%,
+      color-mix(in srgb, var(--col, transparent) 16%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      130% 150% at 50% 0%,
+      color-mix(in srgb, var(--card) 88%, #ffe9b0),
+      color-mix(in srgb, var(--card) 76%, #b98238)
+    ) !important;
+  background-clip: padding-box !important;
+}
+:is(#o, .mcamp) {
+  background:
+    var(--o-weave-dk) center,
+    linear-gradient(170deg, #ffe7a3, #f0bd49 58%, #d9992b) !important;
+  background-clip: padding-box !important;
+}
+:is(#o, .mbtn.ud, .mbtn.jst, .mbtn.rush, .mmode, .lbig) {
+  background:
+    var(--o-weave-lt) center,
+    radial-gradient(90% 130% at 85% 0%, var(--p3, #ffd65a33), transparent 65%),
+    linear-gradient(125deg, var(--p1, #5c1622), var(--p2, #2a0f1a)) !important;
+  background-clip: padding-box !important;
+}
+.mbtn.jst,
+.mmode.trap {
+  --p1: #3a1866;
+  --p2: #6a2fb0;
+  --p3: #c0307a99;
+}
+.mbtn.rush {
+  --p1: #1c0a10;
+  --p2: #7a1a18;
+  --p3: #d9571f88;
+}
+.mmode.ghost {
+  --p1: #1e2748;
+  --p2: #3a4a78;
+  --p3: #c5d0ff44;
+}
+.lbig.tut {
+  --p1: #1f3f8f;
+  --p2: #13285e;
+}
+.lbig.puz {
+  --p1: #7a1430;
+  --p2: #3a0816;
+}
+/* the frame is thicker than the old line: the plates stay as tall as before */
+.rmenu .mbtn {
+  padding-block: 9px;
+}
+.rmenu .mmode {
+  padding-block: 9px;
+}
+@media (max-width: 560px) {
+  /* no room for the lilies beside the words in the book and in rows of buttons */
+  :is(#o, .sbb, .bkbtns, .cwon, .rvn) .btn.pri {
+    padding-inline: 14px;
+    background:
+      var(--o-weave-lt) center,
+      var(--enamel) !important;
+    background-clip: padding-box !important;
+  }
+  .sbb .btn {
+    min-width: max-content;
+    padding-inline: 12px;
+    font-size: 16px;
+  }
+}
