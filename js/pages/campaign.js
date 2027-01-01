@@ -105,23 +105,24 @@ function pickStop(i) {
   if (openCh(i)) return openStory(i, 0);
   sfx("card");
 }
-// where Valerie waits after so many chapters: [the stop on the map, is the horse with her]. After the last she is home again
-const CAMP_AT = [[0], [0], [1, 1], [2], [3, 1], [4, 1], [5, 1], [6], [0, 1]];
 // the chapter the road has reached
 const nextCh = () => Math.min(campGet().ch, stops().length - 1);
 function drawMap() {
   const c = campGet(),
-    [here, horse] = CAMP_AT[Math.min(c.ch, 8)];
-  // the land itself is drawn only once
+    // she waits where the next chapter begins; after the last one she is home again
+    here = CAMP_STOPS[c.ch < BONUS ? c.ch : 0],
+    figure = (cls, [dx, dy], box, art) => `<svg class="mval ${cls}" style="${campAt(here.x + dx, here.y + dy)}" viewBox="${box}" aria-hidden="true">${art}</svg>`;
+  // the land itself is put in only once
   if (!$("#mover"))
-    $("#cmap").innerHTML = campMapSvg() + campMapLife() + `<i class="mshade" style="top:4%"></i><i class="mshade" style="top:56%;animation-delay:-24s"></i><div id="mover"></div>`;
+    $("#cmap").innerHTML = campMapArt() + campMapLife() + `<i class="mshade" style="top:4%"></i><i class="mshade" style="top:56%;animation-delay:-24s"></i><div id="mover"></div>`;
   $("#mover").innerHTML =
-    `<svg class="mapnow" viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#c9343f" : "#7a5a2c", i < c.ch ? 8 : 4, `stroke-dasharray="${i < c.ch ? "20 16" : "4 18"}"`)).join("")}</svg>` +
-    (horse ? `<svg class="mval mhorse" style="left:${CAMP_STOPS[here].x / 32 + 3.4}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-220 -335 420 345" aria-hidden="true">${caHorse2({ saddle: 1 })}</svg>` : "") +
-    `<svg class="mval" style="left:${CAMP_STOPS[here].x / 32 - 2.6}%;top:${CAMP_STOPS[here].y / 20 + 1.6}%" viewBox="-80 -325 160 335" aria-hidden="true">${caVal()}</svg>` +
+    campHaze(c.ch) +
+    `<svg class="mapnow" viewBox="0 0 ${CAMP_W} ${CAMP_H}" aria-hidden="true">${CAMP_ROADS.map((d, i) => caP(d, "none", i < c.ch ? "#8e1f2a" : "#4a2f1a", i < c.ch ? 8 : 4, `stroke-dasharray="${i < c.ch ? "20 16" : "3 17"}"${i < c.ch ? "" : ' opacity=".7"'}`)).join("")}</svg>` +
+    (CAMP_HORSE[Math.min(c.ch, 8)] ? figure("mhorse", CAMP_STAND.horse, "-220 -335 420 345", caHorse2({ saddle: 1 })) : "") +
+    figure("", CAMP_STAND.val, "-80 -325 160 335", caVal()) +
     stops().map((s, i) => {
       const o = openCh(i);
-      return `<button class="mstop ${o ? "open" : "lock"}${o && i === c.ch ? " next" : ""}" data-stop="${i}" type="button" style="left:${(s.x / CAMP_W) * 100}%;top:${(s.y / CAMP_H) * 100}%" aria-label="${chName(i)}: ${s.n}${o ? "" : ", locked"}"><i>${o ? ROMAN[i] : LOCK}</i><b>${s.n}</b></button>`;
+      return `<button class="mstop ${o ? "open" : "lock"}${o && i === c.ch ? " next" : ""}${i < c.ch ? " done" : ""}" data-stop="${i}" type="button" style="${campAt(s.x, s.y)}" aria-label="${chName(i)}: ${s.n}${o ? "" : ", locked"}"><i>${o ? ROMAN[i] : LOCK}</i><b>${o ? CHAPTERS[i].t : s.n}</b></button>`;
     }).join("");
   $("#mlist").innerHTML = stops().map(
     (s, i) => `<li><button type="button" class="${openCh(i) ? "" : "lock"}" title="${s.n}" aria-label="Show on the map: ${chName(i)}, ${s.n}">${ROMAN[i]}</button></li>`,
@@ -136,13 +137,14 @@ function drawMap() {
         sfx("card");
       }),
   );
-  $("#cmpd").innerHTML = c.dei.length
-    ? `<span>Valerie's deities</span>${c.dei.map((d) => `<span title="${DEI[d].n}">${figSvg(d)}</span>`).join("")}`
+  const own = campOwn();
+  $("#cmpd").innerHTML = own.length
+    ? `<span>Valerie's deities</span>${own.map((d) => `<span title="${DEI[d].n}">${figSvg(d)}</span>`).join("")}`
     : "<span>Valerie has no deities yet</span>";
 }
 
 /* ---------- looking around ----------
-   The map is about twice as wide and high as the window. With a mouse it moves when the pointer nears an edge;
+   The map is about three times as wide and high as the window. With a mouse it moves when the pointer nears an edge;
    it can also be dragged (that is how phones do it), scrolled, or moved with the arrow keys.
    The loop below only runs while something is really moving. */
 const VIEW = (() => {
@@ -222,7 +224,7 @@ const VIEW = (() => {
     goal = [a, b];
     go();
   }
-  const show = (i, now) => to(CAMP_STOPS[i].x * s - W / 2, CAMP_STOPS[i].y * s - H * 0.46, now);
+  const show = (i, now) => to(CAMP_STOPS[i].look[0] * s - W / 2, CAMP_STOPS[i].look[1] * s - H / 2, now);
   function boot() {
     const v = $("#cmapv"),
       push = (p, size) => {
@@ -309,7 +311,12 @@ const VIEW = (() => {
     show(nextCh(), true);
     stir();
   }
-  return { boot, fit, show, stop, stir, box: () => ({ x, y, s, W, H }) };
+  // the camera looks at a point of the land from higher up or closer by; zoom 1 is the usual size (js/campaign-travel.js)
+  function cam(px, py, zoom) {
+    const go = (p, size, win) => (size <= win ? (win - size) / 2 : Math.max(win - size, Math.min(0, win / 2 - p * size)));
+    return `translate3d(${go(px / CAMP_W, CAMP_W * s * zoom, W)}px,${go(py / CAMP_H, CAMP_H * s * zoom, H)}px,0) scale(${zoom})`;
+  }
+  return { boot, fit, show, stop, stir, cam, box: () => ({ x, y, s, W, H }) };
 })();
 // the real full screen, without the browser's own bars
 function fullBoot() {
@@ -333,6 +340,7 @@ function fullBoot() {
 /* ---------- the storybook ---------- */
 let stCh = 0,
   stAt = -1,
+  stNew = 0, // the number of finished chapters, if the open book has just added one
   stTimers = [];
 const stLater = (ms, fn) => stTimers.push(setTimeout(fn, ms));
 function stClear() {
@@ -360,6 +368,10 @@ function closeStory() {
   document.querySelector(".cmp").removeAttribute("inert");
   drawMap();
   VIEW.fit();
+  // a chapter finished for the first time: she sets out for the next one (after the last there is the film instead)
+  const n = stNew;
+  stNew = 0;
+  if (n && n < BONUS && CHAPTERS[n] && !matchMedia("(prefers-reduced-motion: reduce)").matches) return void (VIEW.stir(), campTravel(n));
   // a finished chapter shows where the road leads next
   const at = campGet().ch > stCh ? Math.min(stCh + 1, nextCh()) : stCh;
   VIEW.show(at, true);
@@ -430,7 +442,10 @@ function showPage(i) {
     $("#sbnext").onclick = () => (P.film ? campFilm() : P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
   }
   $("#sbnext").focus({ preventScroll: true });
-  if (P.end && c.ch <= stCh) campSet({ ch: stCh + 1 });
+  if (P.end && c.ch <= stCh) {
+    campSet({ ch: (stNew = stCh + 1) });
+    stLater(2600, deityNews);
+  }
   for (const [ms, k] of P.fx || []) stLater(ms, () => sfx(k));
   // once everything has happened the picture rests, so an open book costs no battery
   stLater(15000, () => pic.classList.add("rest"));
@@ -461,7 +476,7 @@ const CHOICE_TXT = {
 function stTeam(n) {
   if (!campPicks(n)) return;
   const t = $("#sbt"),
-    all = campGet().dei;
+    all = campOwn();
   t.insertAdjacentHTML("beforeend", `<div class="team" role="group" aria-label="The deities you take along"><p id="teamt"></p>${all.map((d) => `<button type="button" data-d="${d}" title="${DEI[d].t}">${figSvg(d)}<span>${SHORT[d]}</span></button>`).join("")}</div>`);
   const draw = (note) => {
     const team = campTeam(n);
@@ -529,6 +544,6 @@ function pageBoot() {
       history.replaceState(null, "", PAGES.camp);
     } catch (e) {}
     openStory(after - 1, CHAPTERS[after - 1].after);
-  }
+  } else setTimeout(() => stAt < 0 && deityNews(), 1500); // for those who had read that far before the two existed
 }
 function pageRender() {}

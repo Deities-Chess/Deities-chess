@@ -21,7 +21,7 @@ const TUT = [
     set: (T) => {
       T.pw.w.horse.act = true;
     },
-    text: "<p>The Horse Smith sleeps until one of your knights is captured. Then your other knight gets the power: when it captures, it also removes a second enemy piece that it attacks from its landing square (not allowed if that square also attacks the enemy king).</p><p>Your other knight has already fallen, so this one is awake. Look at what it would attack from d5.</p>",
+    text: "<p>The Horse Smith sleeps until one of your knights is captured. Then your other knight gets the power: when it captures, it also removes a second enemy piece that it attacks from its landing square (not allowed if that square also attacks the enemy king).</p><p>Your other knight has already fallen, so this one is awake. Look at what it would attack from d5.</p><p><b>How to do it:</b> choose the knight and then the bishop: the knight takes aim at it. Choose the queen next to strike both. Choosing the bishop a second time would take only the bishop.</p>",
     sol: [{ f: "c3", t: "d5", k: "horse", x: "e7" }],
     after:
       "Bishop and queen in one blow. To use it a second time, walk the same knight back to the square it started on: it recharges when it lands there.",
@@ -59,7 +59,7 @@ const TUT = [
     goal: "Seduce the pawn on d5 so it forks the rook and the queen.",
     pcs: "wKg1 wPf2 wPg2 wPh2 wQd1 bKg8 bPf7 bPg7 bPh7 bPd5 bRc6 bQe6 bPa7",
     dei: { w: ["cupid"] },
-    text: "<p>Once per game, your queen converts the first enemy pawn in any of her lines. It becomes your pawn on the spot (pink badge): it moves forward for you, captures, gives check and can promote.</p><p>The d5 pawn is the first enemy pawn up the d-file. Look at what it would attack as a white pawn.</p>",
+    text: "<p>Once per game, your queen converts the first enemy pawn in any of her lines. It becomes your pawn on the spot (pink badge): it moves forward for you, captures, gives check and can promote.</p><p>The d5 pawn is the first enemy pawn up the d-file. Look at what it would attack as a white pawn.</p><p><b>How to do it:</b> drag the queen back, away from the pawn, like a bowstring. When the pawn lights up, let go to shoot. Clicking the pawn would capture it instead.</p>",
     sol: [{ f: "d1", t: "d5", k: "cupid" }],
     after:
       "The pawn that guarded Black’s centre now forks the rook and the queen. If the queen takes it, your own queen takes back down the d-file.",
@@ -73,9 +73,41 @@ const TUT = [
     set: (T) => {
       T.pw.w.joker.id = T.board[SQ("e5")].id;
     },
-    text: "<p>At the start you secretly choose one of your pawns as the Jester (J badge, which only you see). Three times it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind it, or simply step one square diagonally forward without capturing. Each use costs one of the three.</p><p>Black’s queen thinks a pawn beside it is harmless.</p>",
+    text: "<p>At the start you secretly choose one of your pawns as the Jester (J badge, which only you see). Three times it may take a non-king enemy standing directly beside it by stepping diagonally forward onto the empty square behind it, or simply step one square diagonally forward without capturing. Each use costs one of the three.</p><p><b>How to do it:</b> choose the pawn. For a step, choose a diagonal square. For a strike, choose the enemy beside you first and then the square diagonally behind it.</p><p>Black’s queen thinks a pawn beside it is harmless.</p>",
     sol: [{ f: "e5", t: "d6", k: "joker" }],
     after: "The queen is gone and the Jester is revealed. It has two uses left: strikes or diagonal steps.",
+  },
+  {
+    d: "minstrel",
+    t: "The Minstrel",
+    goal: "Put the king to sleep with a story, then checkmate him.",
+    pcs: "bKf8 bPd7 wPf7 wRb7 wBh3 wKa1",
+    mi: "f7",
+    dei: { w: ["minstrel"] },
+    text: "<p>Before the game you choose one of your pawns to be the Minstrel, for all to see. He moves like a pawn, and once per game he can tell a story to an enemy piece on any square next to him. It sleeps for its next three moves: it can’t move, capture or give check.</p><p>Even the king can’t resist. A sleeping king can’t run, so the next check may be the last.</p><p><b>How to do it:</b> choose the Minstrel on f7, then the king. (A piece that he could also capture asks back: click the Minstrel for the story, or the piece again to take it.)</p>",
+    sol: [
+      { f: "f7", t: "f8", k: "story" },
+      { opp: 1, f: "d7", t: "d6" },
+      { f: "b7", t: "b8", mate: 1 },
+    ],
+    after:
+      "Checkmate! Awake, the king would have walked away. He has only one story, it takes your turn, and he can be captured before he tells it. So keep him close to friends until he has found the right listener.",
+  },
+  {
+    d: "reficul",
+    t: "Reficul",
+    goal: "Call your queen back from the shadows and checkmate with her.",
+    pcs: "bKc8 bPd7 wPc5 wBg4 wRb2 wKc1",
+    fell: "Qd1",
+    dei: { w: ["reficul"] },
+    text: "<p>Once per game, Reficul calls the last piece you lost back as a shadow. It appears on the square where it began the game, if that square is empty, and that is your whole turn.</p><p>The shadow moves, captures and gives check like the real piece. Right after your third move with it on the board it fades, whatever you moved.</p><p><b>How to do it:</b> your queen already waits on d1, pale and violet. Click her to call her back. Then finish it.</p>",
+    sol: [
+      { f: "c1", t: "d1", k: "shadow" },
+      { opp: 1, f: "c8", t: "d8" },
+      { f: "d1", t: "d7", mate: 1 },
+    ],
+    after:
+      "Checkmate by a queen who was already gone. The diamonds below a shadow show how many of your moves it has left. If it is captured, you lose nothing.",
   },
 ];
 const PUZ = [
@@ -222,6 +254,108 @@ const PUZ = [
     after:
       "The Jester struck the e6 pawn and landed on e7 with check. Your rook guards it, the knight covers d7 and e8, and the bishop covers c8.",
   },
+  {
+    id: "p11",
+    d: "minstrel",
+    t: "The king nods off",
+    goal: "White to move: mate in two.",
+    pcs: "bKf8 bPg7 wPf7 wPb6 wPf5 wPc3 wRd2 wKh3",
+    mi: "f7",
+    dei: { w: ["minstrel"] },
+    text: "<p>A check on d8 looks strong, but the black king simply takes your Minstrel on f7 and walks away.</p>",
+    hint: "First make sure that the king can’t walk anywhere.",
+    sol: [
+      { f: "f7", t: "f8", k: "story" },
+      { opp: 1, f: "g7", t: "g6" },
+      { f: "d2", t: "d8", mate: 1 },
+    ],
+    after: "The king slept through his own checkmate.",
+  },
+  {
+    id: "p12",
+    d: "minstrel",
+    t: "Asleep on duty",
+    goal: "White to move: mate in two.",
+    pcs: "bKa8 bNa6 wPb6 wPc6 wNe5 wRh2 wKe1",
+    mi: "b6",
+    dei: { w: ["minstrel"] },
+    text: "<p>The king is trapped in the corner, and only one guard holds the last row.</p>",
+    hint: "This time it isn’t the king who should sleep.",
+    sol: [
+      { f: "b6", t: "a6", k: "story" },
+      { opp: 1, f: "a8", t: "b8" },
+      { f: "h2", t: "h8", mate: 1 },
+    ],
+    after: "Awake, the knight would have jumped to b8 and covered his king. Asleep he could only dream of it, and the king had to step there himself.",
+  },
+  {
+    id: "p13",
+    d: "minstrel",
+    t: "Lullaby for a fortress",
+    goal: "White to move: mate in two.",
+    pcs: "bKe8 bPd7 bPf7 bPf6 bBf5 bPh5 wPe7 wBc6 wRc5 wQc4 wRa3 wPf3 wKa1",
+    mi: "e7",
+    dei: { w: ["minstrel"] },
+    text: "<p>Many checks, many captures, and the king always seems to slip out.</p>",
+    hint: "He has only one story, and the right listener stands directly in front of the Minstrel.",
+    sol: [
+      { f: "e7", t: "e8", k: "story" },
+      { opp: 1, f: "d7", t: "c6" },
+      { f: "c4", t: "f7", mate: 1 },
+    ],
+    after: "With the king asleep, every open line to him was deadly.",
+  },
+  {
+    id: "p14",
+    d: "reficul",
+    t: "The knight makes room",
+    goal: "White to move: mate in two.",
+    pcs: "wQd6 bBg5 bKh5 bPg4 wKc3 wNh1",
+    fell: "Rh1",
+    dei: { w: ["reficul"] },
+    text: "<p>The last piece you lost is the rook that began on h1. Its shadow would be deadly there, but your own knight stands on the square.</p>",
+    hint: "Move the knight so that the black king has only one answer.",
+    sol: [
+      { f: "h1", t: "g3" },
+      { opp: 1, f: "h5", t: "h4" },
+      { f: "c3", t: "h1", k: "shadow", mate: 1 },
+    ],
+    after: "The knight drove the king onto the h-file, and the rook came back exactly where it was needed.",
+  },
+  {
+    id: "p15",
+    d: "reficul",
+    t: "The queen of smoke",
+    goal: "White to move: mate in two.",
+    pcs: "bKb8 bPc6 wQe7 wPa5 wKb2",
+    fell: "Qd1",
+    dei: { w: ["reficul"] },
+    text: "<p>One queen alone can’t finish it in time. But the queen you began with is only sleeping below the board.</p>",
+    hint: "The shadow doesn’t have to give check at once.",
+    sol: [
+      { f: "b2", t: "d1", k: "shadow" },
+      { opp: 1, f: "b8", t: "a8" },
+      { f: "d1", t: "d8", mate: 1 },
+    ],
+    after: "A quiet call, and then nothing could stop her on d8.",
+  },
+  {
+    id: "p16",
+    d: "reficul",
+    t: "A rook for a rook",
+    goal: "White to move: mate in two.",
+    pcs: "bKa8 wRb7 wBc6 bPd6 wKd3 bRb2 wBa1",
+    fell: "Ra1",
+    dei: { w: ["reficul"] },
+    text: "<p>You lost your rook from a1 a move ago. There are many checks here, and one quiet capture.</p>",
+    hint: "Who stands on a1, and what could he take?",
+    sol: [
+      { f: "a1", t: "b2" },
+      { opp: 1, f: "d6", t: "d5" },
+      { f: "d3", t: "a1", k: "shadow", mate: 1 },
+    ],
+    after: "The bishop took a rook and opened the door for another one.",
+  },
 ];
 function puzDone() {
   try {
@@ -254,6 +388,12 @@ function mkPos(L) {
   T.dei = { w: [...(L.dei.w || [])], b: [...(L.dei.b || [])] };
   T.turn = L.side || "w";
   if (L.jk && T.board[SQ(L.jk)]) T.pw.w.joker.id = T.board[SQ(L.jk)].id;
+  if (L.mi && T.board[SQ(L.mi)]) {
+    T.pw.w.minstrel.id = T.board[SQ(L.mi)].id;
+    T.board[SQ(L.mi)].mi = true;
+  }
+  // the pieces White has lost, with the squares where they began: "Qd1 Ra1"
+  if (L.fell) T.fallen.w = L.fell.split(" ").map((x) => ({ t: x[0].toLowerCase(), sq: SQ(x.slice(1)) }));
   if (L.ha) T.pw.w.horse.act = true;
   if (L.caps) for (const q of L.caps) if (T.board[SQ(q)]) T.board[SQ(q)].caps = 1;
   if (L.set) L.set(T);
@@ -261,11 +401,15 @@ function mkPos(L) {
 }
 const lessonDef = () =>
   S.lesson
-    ? S.lesson.kind === "gen"
-      ? S.lesson.spec
-      : (S.lesson.kind === "tut" ? TUT : PUZ)[S.lesson.i]
+    ? S.lesson.kind === "day"
+      ? dailySpec(S.lesson.day)
+      : S.lesson.kind === "gen"
+        ? S.lesson.spec
+        : (S.lesson.kind === "tut" ? TUT : PUZ)[S.lesson.i]
     : null;
+// mate: any move that ends the game is right
 const lessonOk = (m, e) =>
+  e.mate ? mates(S, m) :
   m.from === SQ(e.f) &&
   (e.t == null || m.to === SQ(e.t)) &&
   (!e.k || m.type === e.k) &&
@@ -306,7 +450,7 @@ let genBusy = false;
 function genStart(d) {
   if (genBusy) return;
   genBusy = true;
-  const want = d === "any" ? pk1(KEYS) : d,
+  const want = d === "any" || !deityOpen(d) ? pk1(openKeys()) : d,
     lv = gLevels()[want],
     need = gNeed(lv, want);
   const seed = crypto.getRandomValues(new Uint32Array(1))[0],
@@ -352,7 +496,7 @@ const pk1 = (a) => a[Math.floor(Math.random() * a.length)];
 // Lessons from the Tutorial and Puzzles pages open on the play page
 function startLesson(kind, i) {
   const L = (kind === "tut" ? TUT : PUZ)[i];
-  if (!L) return;
+  if (!L || !deityOpen(L.d)) return PAGE === "play" && L ? go(kind === "tut" ? "tut" : "puz") : undefined;
   if (PAGE !== "play") return go("play", `?lesson=${kind}&i=${i}`);
   if (scr === "game" && S.lesson && location.search)
     try {
@@ -370,11 +514,13 @@ function startLesson(kind, i) {
   goGame();
 }
 // called by play(): false lets the move through; a wrong move is refused
-function lessonGate(m) {
+function lessonGate(m, promo) {
   const Ls = S.lesson;
   if (!Ls || Ls.state !== "play" || S.turn !== Ls.side) return false;
-  const e = lessonDef().sol[Ls.step];
-  if (e && lessonOk(m, e)) return false;
+  const e = lessonDef().sol[Ls.step],
+    day = Ls.kind === "day";
+  if (e && (day ? dailyOk(m, promo) : lessonOk(m, e))) return false;
+  if (day) dailyNote("t");
   Ls.msg = "wrong";
   Ls.tries = (Ls.tries || 0) + 1;
   sfx("check");
@@ -397,6 +543,7 @@ function lessonAfter() {
         t[L.id || S.lesson.i] = true;
         localStorage.setItem("dc-tut", JSON.stringify(t));
       } catch (e) {}
+    if (Ls.kind === "day") dailyNote("s");
     if (Ls.kind === "puz" || Ls.kind === "gen") {
       const d = puzDone();
       if (Ls.kind === "gen") {
@@ -440,20 +587,23 @@ function lessonAfter() {
   if (e.opp) {
     Ls.state = "wait";
     const tok = Ls.tok;
-    setTimeout(() => {
+    // the answer waits for the end of a big scene
+    const wait = (fn) => setTimeout(() => (typeof FXS === "undefined" ? fn() : FXS.free().then(fn)), 1100);
+    wait(() => {
       if (!S.lesson || S.lesson.tok !== tok) return;
       S.lesson.state = "play";
       const m = cur.find((x) => lessonOk(x, e)) || cur[0];
       if (m) play(m, e.p || "q");
-    }, 1100);
+    });
   }
 }
 function lessonHTML(pcol) {
   const Ls = S.lesson,
     L = lessonDef(),
     gn = Ls.kind === "gen",
+    day = Ls.kind === "day",
     list = Ls.kind === "tut" ? TUT : PUZ,
-    last = gn || Ls.i >= list.length - 1,
+    last = gn || day || !list.slice(Ls.i + 1).some((x) => deityOpen(x.d)),
     tut = Ls.kind === "tut";
   const res =
     Ls.state === "done"
@@ -463,11 +613,12 @@ function lessonHTML(pcol) {
         : Ls.state === "wait"
           ? '<div class="note">Your opponent replies…</div>'
           : "";
-  const hint = Ls.hint && !tut && L.hint ? `<p class="lhint">Hint: ${L.hint}</p>` : "";
-  return `<div class="lesson" style="--col:${DCOL[L.d]}"><div class="lhd"><span class="lfig">${figSvg(L.d)}</span><div><span class="note">${gn ? `Random puzzle · ${DEI[L.d].n} · level ${L.lv || 1}` : `${tut ? "Tutorial" : "Puzzle"} ${Ls.i + 1} of ${list.length}`}</span><h2>${L.t}</h2></div></div>
-    <div class="ltext">${L.text}</div><div class="lgoal"><b>Goal:</b> ${L.goal}</div>${hint}${res}
-    <div class="btns">${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
-    ${Ls.state === "done" && last && !gn ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge Reficul." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
+  const ht = day ? L.hints[Ls.step] : L.hint,
+    hint = Ls.hint && !tut && ht ? `<p class="lhint">Hint: ${ht}</p>` : "";
+  return `<div class="lesson" style="--col:${DCOL[L.d]}"><div class="lhd"><span class="lfig">${figSvg(L.d)}</span><div><span class="note">${day ? `Daily puzzle · ${dayText(Ls.day, { weekday: "long", day: "numeric", month: "long" })}` : gn ? `Random puzzle · ${DEI[L.d].n} · level ${L.lv || 1}` : `${tut ? "Tutorial" : "Puzzle"} ${Ls.i + 1} of ${list.length}`}</span><h2>${L.t}</h2></div></div>
+    <div class="ltext">${L.text}</div><div class="lgoal"><b>Goal:</b> ${L.goal}</div>${hint}${res}${day && Ls.state === "done" ? dailyDoneHTML(Ls) : ""}
+    <div class="btns">${day && Ls.state === "done" ? (dailyStats().today ? '<button class="btn pri" id="lany">Random puzzle</button>' : '<button class="btn pri" id="ltoday">Today\'s puzzle</button>') : ""}${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 && DSKINS.some((x) => x.d === L.d) ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
+    ${Ls.state === "done" && last && !gn && !day ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge Reficul." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
     <div class="pl dei2">${pcol("w")}${pcol("b")}</div>`;
 }
 function wireLesson() {
@@ -477,11 +628,15 @@ function wireLesson() {
     const e = document.getElementById(id);
     if (e) e.onclick = fn;
   };
-  on("lnext", () => startLesson(Ls.kind, Ls.i + 1));
-  on("lreset", () => (Ls.kind === "gen" ? startGen(Ls.spec) : startLesson(Ls.kind, Ls.i)));
+  on("lnext", () => startLesson(Ls.kind, Ls.i + 1 + (Ls.kind === "tut" ? TUT : PUZ).slice(Ls.i + 1).findIndex((x) => deityOpen(x.d))));
+  on("lreset", () => (Ls.kind === "day" ? startDaily(Ls.day) : Ls.kind === "gen" ? startGen(Ls.spec) : startLesson(Ls.kind, Ls.i)));
+  if (Ls.kind === "day") dailyWire($("#panel"));
+  on("lany", () => go("puz", "?gen=any"));
+  on("ltoday", () => startDaily());
   on("lgen", () => go("puz", "?gen=" + Ls.spec.d));
   on("llist", () => go(Ls.kind === "tut" ? "tut" : "puz"));
   on("lhint", () => {
+    if (Ls.kind === "day" && !Ls.hint) dailyNote("h");
     Ls.hint = true;
     Ls.usedHint = true;
     render();

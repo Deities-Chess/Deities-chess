@@ -40,7 +40,7 @@ function rushSet(o) {
 // at most two deities, and only those that fight side by side
 function rushFit(a) {
   const out = [];
-  for (const d of Array.isArray(a) ? a : []) if (DEI[d] && out.length < 2 && out.every((x) => campFit(x, d))) out.push(d);
+  for (const d of Array.isArray(a) ? a : []) if (DEI[d] && deityOpen(d) && out.length < 2 && out.every((x) => campFit(x, d))) out.push(d);
   return out;
 }
 const rushFoe = (at) => foeName(BATTLES[at].who);
@@ -76,7 +76,7 @@ function rushFight() {
   const r = rushGet().run;
   if (!r) return go("rush");
   document.querySelectorAll(".cwon").forEach((e) => e.remove());
-  campBoard(r.at, rushElo(r.at), BATTLES[r.at].all ? KEYS.slice() : r.team.slice(), (s) => {
+  campBoard(r.at, rushElo(r.at), BATTLES[r.at].all ? SIX.slice() : r.team.slice(), (s) => {
     s.rush = { at: r.at };
     rushSet({ run: { ...r, gid: s.gid } });
   });
@@ -196,6 +196,7 @@ function rushSkip() {
   botStop();
   rushSet({ run: { ...r, aided: true } });
   S.pending = null;
+  S.aided = true;
   S.phase = "over";
   S.result = "Checkmate. White wins.";
   render();

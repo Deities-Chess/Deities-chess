@@ -125,6 +125,31 @@ const SFX = {
     tone(196, 0.24, 0.3, { type: "triangle", g: 0.18, to: 150, a: 0.002 });
     noise(0.24, 0.3, { g: 0.22, f: 1200, to: 4200, q: 0.8 });
   },
+  // the string is drawn, without the shot (js/aim.js)
+  string() {
+    for (let i = 0; i < 4; i++) noise(i * 0.04, 0.03, { g: 0.09, f: 480 + i * 110, q: 6 });
+  },
+  // the string is let go
+  loose() {
+    tone(196, 0, 0.3, { type: "triangle", g: 0.2, to: 150, a: 0.002 });
+    noise(0, 0.3, { g: 0.26, f: 1200, to: 4200, q: 0.8 });
+  },
+  // the Horse Smith takes aim: the fire breathes, a gallop, and an iron ring falls into place
+  aim() {
+    noise(0, 0.6, { g: 0.26, f: 160, to: 1200, q: 0.7 });
+    [0.1, 0.17, 0.24, 0.36, 0.43].forEach((d, k) => {
+      noise(d, 0.06, { g: 0.26, f: 420 + (k % 3) * 90, q: 1.6 });
+      tone(110, d, 0.08, { type: "sine", g: 0.16, to: 60 });
+    });
+    noise(0.5, 0.08, { g: 0.4, f: 2600 });
+    tone(1180, 0.5, 0.9, { type: "triangle", g: 0.13, to: 1140 });
+    tone(2480, 0.5, 0.6, { g: 0.05 });
+  },
+  // the Jester takes aim: cards are riffled and fanned
+  riffle() {
+    for (let i = 0; i < 14; i++) noise(i * 0.032, 0.05, { g: 0.26, f: 340 + i * 30, q: 1 });
+    [523, 659, 988].forEach((f, i) => tone(f, 0.42 + i * 0.07, 0.24, { type: "square", g: 0.05 }));
+  },
   poof() {
     noise(0, 0.3, { g: 0.35, f: 1500, to: 260, q: 0.6 });
     [784, 1175].forEach((f, i) => tone(f, 0.05 + i * 0.07, 0.25, { type: "square", g: 0.045 }));
@@ -240,6 +265,30 @@ const SFX = {
   recharge() {
     tone(980, 0, 0.9, { type: "triangle", g: 0.12 });
     [523, 784, 1047].forEach((f, i) => tone(f, 0.15 + i * 0.09, 0.5, { g: 0.08 }));
+  },
+  // the Minstrel touches his lute
+  lute() {
+    [294, 440, 587, 740].forEach((f, i) => (tone(f, i * 0.06, 1.3, { type: "triangle", g: 0.12, a: 0.003 }), tone(f * 2, i * 0.06, 0.5, { g: 0.03, a: 0.002 })));
+  },
+  // his song, and the sleep that comes with it
+  lullaby() {
+    [587, 740, 880, 740, 587, 494, 440].forEach((f, i) => (tone(f, i * 0.16, 1, { type: "triangle", g: 0.11, a: 0.003 }), tone(f / 2, i * 0.16, 1.2, { g: 0.05 })));
+    [220, 294, 370].forEach((f) => tone(f, 1.15, 2.2, { g: 0.06, a: 0.3 }));
+  },
+  // somebody wakes
+  wake() {
+    [440, 587, 880].forEach((f, i) => tone(f, i * 0.07, 0.4, { type: "triangle", g: 0.09 }));
+  },
+  // something answers from below
+  dread() {
+    [55, 58.3, 82].forEach((f, i) => tone(f, i * 0.1, 2, { type: "sawtooth", g: 0.06, a: 0.5 }));
+    noise(0, 1.8, { g: 0.12, type: "lowpass", f: 200, to: 90, q: 1 });
+  },
+  // a shadow comes or goes
+  shade() {
+    noise(0, 0.9, { g: 0.22, f: 1400, to: 180, q: 1.2 });
+    tone(330, 0, 0.9, { g: 0.07, to: 110, a: 0.05 });
+    tone(349, 0.04, 0.9, { g: 0.05, to: 116, a: 0.05 });
   },
   ascend() {
     [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) =>

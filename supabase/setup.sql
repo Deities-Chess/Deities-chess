@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   wins int not null default 0,
   losses int not null default 0,
   draws int not null default 0,
-  fav text check (fav in ('assassin','horse','martyr','escort','cupid','joker')),
+  fav text check (fav in ('assassin','horse','martyr','escort','cupid','joker','minstrel','reficul')),
   created_at timestamptz not null default now()
 );
 create unique index if not exists profiles_username_ci on public.profiles (lower(username));
@@ -104,14 +104,14 @@ begin
   delete from auth.users where id = auth.uid();
 end $$;
 
-alter table public.profiles add column if not exists fav text check (fav in ('assassin','horse','martyr','escort','cupid','joker'));
+alter table public.profiles add column if not exists fav text check (fav in ('assassin','horse','martyr','escort','cupid','joker','minstrel','reficul'));
 
 create or replace function public.set_favourite(p_deity text)
 returns public.profiles language plpgsql security definer set search_path = public as $$
 declare r public.profiles;
 begin
   if auth.uid() is null then raise exception 'Please log in first.'; end if;
-  if p_deity is not null and p_deity not in ('assassin','horse','martyr','escort','cupid','joker') then
+  if p_deity is not null and p_deity not in ('assassin','horse','martyr','escort','cupid','joker','minstrel','reficul') then
     raise exception 'Unknown deity.'; end if;
   update profiles set fav = p_deity where id = auth.uid() returning * into r;
   if not found then raise exception 'Choose a username first.'; end if;

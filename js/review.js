@@ -74,12 +74,17 @@ function pk(T) {
       x.joker.rev ? 1 : 0,
     ].join("");
   const dl = (c) => T.dei[c].map((d) => KEYS.indexOf(d)).join("");
-  return [b, pw(T.pw.w), pw(T.pw.b), dl("w"), dl("b"), T.third.w[0] + T.third.b[0]].join("|");
+  // the Minstrel, the sleepers, the shadows and the fallen: only where there are any
+  const on = (k) => T.board.flatMap((p, i) => (p && p[k] ? [NAME(i) + p[k]] : [])).join(""),
+    mi = (c) => (T.pw[c].minstrel && T.pw[c].minstrel.id != null ? `${T.pw[c].minstrel.id.toString(36)}${T.pw[c].minstrel.left}` : "-"),
+    fa = (c) => (T.dei[c].includes("reficul") ? ((T.fallen || {})[c] || []).map((x) => x.t + NAME(x.sq)).join("") : ""),
+    more = [mi("w"), mi("b"), on("sl"), on("sh"), fa("w"), fa("b"), T.pw.w.reficul ? 1 : 0, T.pw.b.reficul ? 1 : 0].join(",");
+  return [b, pw(T.pw.w), pw(T.pw.b), dl("w"), dl("b"), T.third.w[0] + T.third.b[0], ...(more === "-,-,,,,,0,0" ? [] : [more])].join("|");
 }
 function unpk(fen, st) {
   if (!st || !fen) return null;
   try {
-    const [b, pw, pb, dw, db, th] = st.split("|"),
+    const [b, pw, pb, dw, db, th, more = "-,-,,,,,0,0"] = st.split("|"),
       B = fenBoard(fen),
       f = fen.split(" ");
     let k = 0;
@@ -111,6 +116,18 @@ function unpk(fen, st) {
       cupid: s[7] === "1",
       joker: { id: s[8] === "-" ? null : parseInt(s[8], 36), left: +s[9], rev: s[10] === "1" },
     });
+    const X = more.split(","),
+      each = (s, n, fn) => (s.match(new RegExp(`.{${n}}`, "g")) || []).forEach(fn),
+      fallen = { w: [], b: [] },
+      plus = ["w", "b"].map((c, i) => {
+        const id = X[i] === "-" ? null : parseInt(X[i][0], 36),
+          m = B.find((p) => p && p.c === c && p.id === id && p.t === "p" && !p.conv);
+        if (m) m.mi = true;
+        each(X[4 + i], 3, (s) => fallen[c].push({ t: s[0], sq: sqIdx(s.slice(1)) }));
+        return { minstrel: { id, left: id == null ? STORIES : +X[i][1] }, reficul: X[6 + i] === "1" };
+      });
+    each(X[2], 3, (s) => (B[sqIdx(s)].sl = +s[2]));
+    each(X[3], 3, (s) => (B[sqIdx(s)].sh = +s[2]));
     const D = (s) => [...s].map((x) => KEYS[+x]),
       TH = { l: "locked", a: "avail", c: "claimed" };
     return {
@@ -119,7 +136,8 @@ function unpk(fen, st) {
       turn: f[1],
       ep: f[3] === "-" ? null : sqIdx(f[3]),
       dei: { w: D(dw), b: D(db) },
-      pw: { w: P(pw), b: P(pb) },
+      pw: { w: { ...P(pw), ...plus[0] }, b: { ...P(pb), ...plus[1] } },
+      fallen,
       third: { w: TH[th[0]], b: TH[th[1]] },
       cap: { w: [], b: [] },
       log: [],
@@ -156,10 +174,29 @@ function potList(T, c) {
         `${pw.joker.left} strike${pw.joker.left > 1 ? "s" : ""}${pw.joker.rev ? "" : ", hidden"}`,
       ]);
   }
+  if (T.dei[c].includes("minstrel") && pw.minstrel.left > 0 && B.some((p) => p && p.c === c && p.mi))
+    out.push(["minstrel", 60, "ready"]);
+  if (T.dei[c].includes("reficul") && !pw.reficul) {
+    const f = lastLost(T, c);
+    out.push(["reficul", 50 + (f ? VAL[f.t] * 0.15 : 0), f ? "ready" : "nobody has fallen"]);
+  }
   if (T.third[c] === "avail") out.push(["third", 110, "third deity unlocked"]);
   return out;
 }
-const pot = (T, c) => potList(T, c).reduce((a, x) => a + x[1], 0);
+// what ordinary chess gets wrong about c's pieces: a shadow is soon gone, and a sleeper is helpless
+const unreal = (T, c) =>
+  T.board.reduce((a, p, i) => {
+    if (!p || p.c !== c) return a;
+    if (p.t === "k") {
+      // asleep he can't run, and next to a Minstrel he soon may be
+      const near = QN.some(([x, y]) => inB(R(i) + x, F(i) + y) && (T.board[I(R(i) + x, F(i) + y)] || {}).mi && T.board[I(R(i) + x, F(i) + y)].c !== c && T.pw[opp(c)].minstrel.left > 0);
+      return a - (p.sl ? 120 + 60 * p.sl : near ? 90 : 0);
+    }
+    if (p.sh) a -= VAL[p.t] * (1 - 0.12 * p.sh);
+    else if (p.sl) a -= VAL[p.t] * (attacked(T.board, i, opp(c)) ? (attacked(T.board, i, c) ? 0.25 : 0.5) : 0.12);
+    return a;
+  }, 0);
+const pot = (T, c) => potList(T, c).reduce((a, x) => a + x[1], 0) + unreal(T, c);
 const MATE = 50000;
 // value for s of position X where the opponent is to move: ordinary search, plus powers, minus the strikes the opponent can make at once
 async function revNode(X, s) {
@@ -167,7 +204,8 @@ async function revNode(X, s) {
     L = legal(X, o);
   if (!L.length) {
     const k = kingSq(X.board, o);
-    return k >= 0 && attacked(X.board, k, s) ? 100000 : 0;
+    if (k >= 0 && attacked(X.board, k, s)) return 100000;
+    return X.board.some((p) => p && p.c === o && p.sl) ? quick(X, s) + 250 : 0;
   }
   const ord = L.filter((m) => ORDINARY.includes(m.type));
   let v;

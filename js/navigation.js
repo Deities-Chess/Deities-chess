@@ -1,7 +1,7 @@
 // Deities Chess · Pages, the saved game in progress, and starting games
 // Every screen is its own HTML file. Each page says which one it is in <body data-page="...">,
 // loads the shared scripts, then its own script in js/pages/, then js/main.js.
-const APPV = "2.0.1";
+const APPV = "2.1.0";
 const PAGE = document.body.dataset.page || "menu";
 const PAGES = {
   menu: "index.html",
@@ -9,6 +9,7 @@ const PAGES = {
   play: "play.html",
   rush: "boss-rush.html",
   online: "online.html",
+  shared: "shared-game.html",
   ai: "ultimate-deity.html",
   tut: "tutorial.html",
   puz: "puzzles.html",
@@ -16,6 +17,7 @@ const PAGES = {
   acct: "account.html",
   lb: "leaderboard.html",
   friends: "friends.html",
+  ach: "achievements.html",
   past: "past-games.html",
   rules: "how-to-play.html",
 };
@@ -72,6 +74,7 @@ function goGame() {
 }
 // Leave the board for the main menu (or, from a lesson, for its list)
 function goMenu() {
+  if (net && net.tg) return go("menu"); // a shared game is saved after every step
   if (net && scr === "game")
     return modal("Leave the online game and go back to the menu?", [
       [
@@ -163,7 +166,7 @@ function guardLinks() {
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented) return;
     const a = e.target.closest("a[href]");
-    if (!a || !net || scr !== "game" || a.target === "_blank") return;
+    if (!a || !net || net.tg || scr !== "game" || a.target === "_blank") return;
     e.preventDefault();
     modal("Leave the online game?", [
       [

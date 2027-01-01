@@ -165,23 +165,25 @@ function lobbyRender() {
   const done = puzDone(),
     lv = gLevels(),
     solved = Object.keys(done).filter((k) => PUZ.some((p) => p.id === k)).length;
-  const learn = `<div class="lrow">
-      <button class="lbig tut" data-tut type="button"><span class="lbi">📜</span><b>Tutorial</b><small>${TUT.length} short lessons, one for each deity. Start here.</small></button>
+  const learn = `${dailyCardHTML()}<div class="lrow">
+      <button class="lbig tut" data-tut type="button"><span class="lbi">📜</span><b>Tutorial</b><small>${TUT.filter((x) => deityOpen(x.d)).length} short lessons, one for each deity. Start here.</small></button>
       <button class="lbig puz" data-puz type="button"><span class="lbi">♞</span><b>Puzzles</b><small>${solved} of ${PUZ.length} solved · each one needs a deity power</small><span class="lbar"><i style="width:${(100 * solved) / PUZ.length}%"></i></span></button>
     </div>
     <h3 class="lsub">Random puzzles</h3>
     <p class="note lnote">A fresh position for any deity, harder each time you solve one without a hint. Reach level 5 to unlock that deity's animated theme.</p>
     <div class="lgen">${KEYS.map((d) => {
       const n = lv[d],
-        th = n >= 5;
-      return `<button class="lgd${th ? " th" : ""}" data-gen="${d}" type="button" style="--col:${DCOL[d]}"><span class="lgf">${figSvg(d)}</span><b>${SHORT[d]}</b><small>Level ${n} of ${GMAX}${th ? " · theme unlocked" : ""}</small><span class="lbar"><i style="width:${(100 * n) / GMAX}%"></i><em style="left:${(100 * 5) / GMAX}%" title="Theme at level 5"></em></span></button>`;
+        th = n >= 5 && DSKINS.some((x) => x.d === d);
+      if (!deityOpen(d)) return `<button class="lgd locked" type="button" disabled style="--col:${DCOL[d]}"><span class="lgf">${figSvg(d)}</span><b>${SHORT[d]}</b><small>${deityLock[d]}</small></button>`;
+      return `<button class="lgd${th ? " th" : ""}" data-gen="${d}" type="button" style="--col:${DCOL[d]}"><span class="lgf">${figSvg(d)}</span><b>${SHORT[d]}</b><small>Level ${n} of ${GMAX}${th ? " · theme unlocked" : ""}</small><span class="lbar"><i style="width:${(100 * n) / GMAX}%"></i>${DSKINS.some((x) => x.d === d) ? `<em style="left:${(100 * 5) / GMAX}%" title="Theme at level 5"></em>` : ""}</span></button>`;
     }).join("")}
       <button class="lgd any" data-gen="any" type="button"><span class="lgf">✦</span><b>Surprise me</b><small>Any deity</small></button></div>
     <p class="note lnote"><a class="linkb" href="tutorial.html">All lessons</a> · <a class="linkb" href="puzzles.html">All puzzles</a></p>`;
   const lw = $("#learnbody");
-  if (lw && lw.dataset.k !== JSON.stringify([solved, lv])) {
-    lw.dataset.k = JSON.stringify([solved, lv]);
+  if (lw && lw.dataset.k !== JSON.stringify([solved, lv, dailyState(), openKeys()])) {
+    lw.dataset.k = JSON.stringify([solved, lv, dailyState(), openKeys()]);
     lw.innerHTML = learn;
+    dailyWire(lw);
     lw.querySelector("[data-tut]").onclick = () => go("tut");
     lw.querySelector("[data-puz]").onclick = () => go("puz");
     lw.querySelectorAll("[data-gen]").forEach((b) => (b.onclick = () => go("puz", "?gen=" + b.dataset.gen)));

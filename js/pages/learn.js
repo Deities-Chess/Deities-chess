@@ -15,16 +15,22 @@ function pageRender() {
     L = tut ? TUT : PUZ,
     done = puzDone();
   if (!tut) {
+    const dy = $("#daily");
+    if (dy.dataset.k !== dailyState()) {
+      dy.dataset.k = dailyState();
+      dy.innerHTML = dailyCardHTML();
+      dailyWire(dy);
+    }
     $("#puzcount").textContent =
       `${Object.keys(done).filter((k) => PUZ.some((p) => p.id === k)).length} of ${PUZ.length} solved.`;
     $("#gmax").textContent = GMAX;
     $("#gensolved").textContent = done.gen ? ` You have solved ${done.gen}.` : "";
     const lv = gLevels();
     $("#genbtns").innerHTML =
-      ["any", ...KEYS]
+      ["any", ...openKeys()]
         .map(
           (d) =>
-            `<button class="btn genb${d === "any" ? " pri" : ""}" data-g="${d}" ${genBusy ? "disabled" : ""}>${d === "any" ? "Surprise me" : `${SHORT[d]} <small style="opacity:.75">· Lv ${lv[d]}</small>${lv[d] >= 5 ? ' <small title="Theme unlocked">🎨</small>' : ""}`}</button>`,
+            `<button class="btn genb${d === "any" ? " pri" : ""}" data-g="${d}" ${genBusy ? "disabled" : ""}>${d === "any" ? "Surprise me" : `${SHORT[d]} <small style="opacity:.75">· Lv ${lv[d]}</small>${lv[d] >= 5 && DSKINS.some((x) => x.d === d) ? ' <small title="Theme unlocked">🎨</small>' : ""}`}</button>`,
         )
         .join("") +
       (done.lv ? '<button class="btn" id="genreset" style="font-size:13px">Reset levels</button>' : "");
@@ -47,10 +53,10 @@ function pageRender() {
         ]);
   }
   $("#lgrid").innerHTML = L.map(
-    (x, i) =>
+    (x, i) => !deityOpen(x.d) ? `<button class="lcard locked" disabled style="--col:${DCOL[x.d]}"><span class="lfig">${figSvg(x.d)}</span><span><b>${i + 1}. ${DEI[x.d].n}</b><small>${deityLock[x.d]}.</small></span><i class="lok" title="Locked">🔒</i></button>` :
       `<button class="lcard" data-l="${i}" style="--col:${DCOL[x.d]}"><span class="lfig">${figSvg(x.d)}</span><span><b>${i + 1}. ${x.t}</b><small>${x.goal}</small></span>${!tut && done[x.id] ? '<i class="lok" title="Solved">✓</i>' : ""}</button>`,
   ).join("");
   document
-    .querySelectorAll(".lcard")
+    .querySelectorAll(".lcard[data-l]")
     .forEach((b) => (b.onclick = () => startLesson(tut ? "tut" : "puz", +b.dataset.l)));
 }

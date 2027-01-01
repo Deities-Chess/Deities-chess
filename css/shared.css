@@ -1,0 +1,227 @@
+/* Deities Chess · Shared games: the list, a new game, and the few things an open one adds to the board (js/shared.js) */
+body[data-page="shared"] .hcard {
+  max-width: 760px;
+}
+#shared {
+  display: grid;
+  gap: 14px;
+}
+#shared [hidden],
+#tgbtn[hidden],
+#m-shared-n[hidden],
+.tgline[hidden] {
+  display: none;
+}
+#shared h3 {
+  margin: 6px 0 0;
+}
+#shared .aerr {
+  margin: 0;
+}
+.tgbody,
+.tgnew {
+  display: grid;
+  gap: 10px;
+}
+.tgbody .note {
+  margin: 0;
+}
+.tgl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+  gap: 10px;
+}
+.tgc {
+  display: grid;
+  align-content: start;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.tgc.my {
+  border-color: color-mix(in srgb, var(--gold) 70%, var(--line));
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+}
+.tgo {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+a.tgo:hover {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+.tgb {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  border-radius: 6px;
+  overflow: hidden;
+  /* one cell of the pattern is two squares wide */
+  background: repeating-conic-gradient(var(--dk, #9b6450) 0 25%, var(--lt, #efe5d7) 0 50%) 0 0 / 28px 28px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.tgb i {
+  font: 400 13px/14px "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif;
+  text-align: center;
+  height: 14px;
+  overflow: hidden;
+}
+.tgb .w {
+  color: #fffaf2;
+  text-shadow: 0 0 1px #2a1512, 0 0 1px #2a1512, 0 0 2px #2a1512;
+}
+.tgb .b {
+  color: #1d0f0d;
+  text-shadow: 0 0 1px #f3e2d2;
+}
+.tgi {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  line-height: 1.3;
+}
+.tgi b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tgi small {
+  font-size: 13px;
+  color: var(--mute);
+}
+.tgc.my .tgst {
+  font-weight: 700;
+}
+.tgx {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.tgx .btn {
+  min-height: 40px;
+  padding: 6px 14px;
+}
+.tgwho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.tgwho button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 14px 4px 5px;
+  border-radius: 23px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.tgwho button[aria-pressed="true"] {
+  background: var(--lap);
+  color: var(--onpri);
+  border-color: transparent;
+}
+.tgwho .frav {
+  width: 36px;
+  height: 36px;
+}
+.tgwho .frav svg {
+  width: 22px;
+  height: 26px;
+}
+.tgsmall {
+  margin: 8px 0 0;
+}
+.tgurl {
+  display: grid;
+  gap: 8px;
+}
+.tgurl .note {
+  margin: 0;
+}
+.tgurl input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.tgchip .nice::after {
+  display: none;
+}
+.tgchip .netcode {
+  letter-spacing: 0;
+  text-transform: none;
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tgdraft {
+  justify-content: center;
+}
+.status .tgline {
+  color: inherit;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+.dhd .tgline {
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 5px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+#tgbtn {
+  position: relative;
+}
+#tgbtn i,
+#m-shared-n {
+  font: 700 11px/18px var(--ui, system-ui);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  text-align: center;
+  background: #d6304a;
+  color: #fff;
+}
+#tgbtn i {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+}
+#m-shared-n {
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+/* a small header shows it only while a game waits, in the place of the past games */
+@media (max-width: 520px) {
+  #tgbtn:not(.new),
+  #tgbtn.new ~ #past,
+  body.is-online #tgbtn {
+    display: none;
+  }
+  .frow:has([data-fr="send"]) .frb {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

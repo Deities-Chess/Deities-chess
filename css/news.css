@@ -1,0 +1,167 @@
+/* Deities Chess · What's new (js/news.js): the scroll in the corner of the main menu and the sheet it opens */
+#newsb {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border: 2px solid #c9982f;
+  border-radius: 6px;
+  background: linear-gradient(#f8ecd0, #ead5a8);
+  box-shadow: inset 0 0 0 2px #fff6dd, inset 0 0 0 3px #b88a3380, 0 5px 16px #0007;
+  color: #4a2410;
+  font: 700 16px/1.15 "Deity Hand", "Cinzel", serif;
+  text-align: left;
+  cursor: pointer;
+}
+#newsb:hover {
+  filter: brightness(1.06);
+}
+#newsb:focus-visible {
+  outline: 3px solid #ffd65a;
+  outline-offset: 3px;
+}
+#newsb svg {
+  width: 28px;
+  fill: none;
+  stroke: #8a1b2e;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#newsb small {
+  display: block;
+  margin-top: 2px;
+  font: 500 12px/1.2 "Inter", sans-serif;
+  color: #6b4a2a;
+}
+/* not read yet: a wax seal */
+#newsb.fresh::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7b6b, #c01f33 60%, #7d0f20);
+  box-shadow: 0 0 0 2px #ffe6a8, 0 2px 6px #0008;
+}
+/* on a phone the tabs are at the bottom, so the scroll hangs under the header and moves away with the page */
+@media (max-width: 760px) {
+  #newsb {
+    position: absolute;
+    top: 64px;
+    bottom: auto;
+    left: auto;
+    right: 12px;
+    padding: 5px 11px 5px 7px;
+    font-size: 14px;
+  }
+  #newsb svg {
+    width: 20px;
+  }
+  #newsb small {
+    display: none;
+  }
+}
+.nws {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  align-items: end;
+  justify-items: start;
+  padding: 18px;
+  background: #0a0410a6;
+}
+.nwp {
+  display: flex;
+  flex-direction: column;
+  width: min(500px, 100%);
+  max-height: min(760px, calc(100dvh - 36px));
+  border: 3px solid #c9982f;
+  border-radius: 8px;
+  background: linear-gradient(#fbf1da, #efdcb4);
+  box-shadow: inset 0 0 0 3px #fff6dd, inset 0 0 0 4px #b88a3380, 0 18px 50px #000a;
+  color: #3b2415;
+  animation: nwIn 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes nwIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.nwp header {
+  position: relative;
+  padding: 20px 60px 14px 24px;
+  border-bottom: 2px solid #c9982f80;
+}
+.nwp header small {
+  font: 600 13px/1.3 "Inter", sans-serif;
+  color: #f0d9b8;
+}
+.nwp h3 {
+  margin: 3px 0;
+  font: 800 27px/1.15 "Cinzel", serif;
+  color: #ffe2a0;
+}
+.nwp header .npx {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.nwb {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 24px 22px;
+  outline: none;
+  font: 400 15px/1.5 "Inter", sans-serif;
+}
+.nwb h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 17px 0 4px;
+  font: 700 19px/1.2 "Deity Hand", "Cinzel", serif;
+  color: #4a2410;
+}
+.nwb ul {
+  margin: 0;
+  padding-left: 32px;
+}
+.nwb li {
+  margin: 3px 0;
+}
+.nwb li::marker {
+  color: #b88a33;
+}
+.nwf {
+  margin: 18px 0 0;
+  padding: 9px 13px;
+  border-left: 3px solid #a3213a;
+  background: #a3213a14;
+}
+.nwb h5 {
+  margin: 24px 0 6px;
+  padding-top: 15px;
+  border-top: 2px solid #c9982f80;
+  font: 600 13px/1.3 "Inter", sans-serif;
+  color: #7a5230;
+}
+.nwb summary {
+  padding: 7px 0;
+  cursor: pointer;
+}
+.nwb summary:focus-visible {
+  outline: 2px solid #a3213a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nwp {
+    animation: none;
+  }
+}
