@@ -336,6 +336,7 @@ let stCh = 0,
   stTimers = [];
 const stLater = (ms, fn) => stTimers.push(setTimeout(fn, ms));
 function stClear() {
+  voxStop();
   stTimers.forEach(clearTimeout);
   stTimers = [];
 }
@@ -430,6 +431,7 @@ function showPage(i) {
     $("#sbnext").onclick = () => (P.film ? campFilm() : P.end ? closeStory() : (sfx("card"), showPage(i + 1)));
   }
   $("#sbnext").focus({ preventScroll: true });
+  voxPage(t);
   if (P.end && c.ch <= stCh) campSet({ ch: stCh + 1 });
   for (const [ms, k] of P.fx || []) stLater(ms, () => sfx(k));
   // once everything has happened the picture rests, so an open book costs no battery
@@ -519,6 +521,7 @@ function pageBoot() {
   VIEW.boot();
   fullBoot();
   $("#sbx").onclick = closeStory;
+  voxButton($("#sbvox"), $("#sbt"));
   $("#sbprev").onclick = () => {
     sfx("card");
     showPage(stAt - 1);

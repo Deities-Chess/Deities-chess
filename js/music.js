@@ -40,6 +40,7 @@ const SONGS = {
 const MUS = {
   on: true,
   now: null, // the kind of music that should be playing
+  duck: false, // true while somebody in the story speaks: the music steps back
   mood: "", // "dark" during the story's dark scenes
   gid: null, // the battle the boss music belongs to
   fade: 0,
@@ -126,7 +127,7 @@ function musFade() {
     for (const k in MUS.tr) {
       const T = MUS.tr[k];
       if (!T.el || T.el.paused) continue;
-      const to = k === MUS.now ? 1 : 0;
+      const to = k === MUS.now ? (MUS.duck ? 0.45 : 1) : 0;
       T.lv = to > T.lv ? Math.min(to, T.lv + 0.05) : Math.max(to, T.lv - 0.05);
       T.el.volume = T.lv * T.song.vol;
       if (T.lv !== to) busy = true;

@@ -1329,6 +1329,22 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
   display: grid;
   place-items: center;
 }
+.sbx.sbvox {
+  right: 124px;
+}
+.sbvox .voxx {
+  display: none;
+}
+.sbvox.off {
+  opacity: 0.7;
+}
+.sbvox.off .voxx {
+  display: inline;
+}
+/* whoever is speaking right now */
+.sbt .speaks {
+  background: linear-gradient(90deg, rgba(224, 168, 28, 0.26), rgba(224, 168, 28, 0));
+}
 @media (prefers-reduced-motion: reduce) {
   .ml,
   .mshade,
