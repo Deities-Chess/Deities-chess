@@ -4,7 +4,7 @@
 //   Cupid         pull the queen back like a bowstring, away from a pawn in her sight, and let go
 //   Minstrel      an enemy next to him hears his story at once. If he could also take it, the first click only asks:
 //                 then the Minstrel himself is the story, and the same piece again is the capture
-//   Reficul       click a fallen piece that waits as a shadow on its starting square
+//   Reficul       click the last piece you lost: it waits as a shadow on its starting square
 // What each of them can do is painted over the board when the piece is chosen (js/aim-scenes.js; a still picture,
 // aimHTML, with reduced motion), with one line of help (aimTip).
 // The keyboard can't pull a bow, so a square pressed with Enter still opens the old list of choices (clickSq).
@@ -81,7 +81,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* ---------- Reficul's Shadow: the fallen wait on the squares where they began, and a click calls one back ---------- */
+/* ---------- Reficul's Shadow: the last piece lost waits on the square where it began, and a click calls it back ---------- */
 const shadows = () => (S.phase === "play" && !S.pending && !S.drawOffer && canAct() && S.turn === actor() && !(S.lesson && S.lesson.state !== "play") ? cur.filter((m) => m.type === "shadow") : []);
 
 /* ---------- warnings: click one, and the board shows what the other side could do ---------- */

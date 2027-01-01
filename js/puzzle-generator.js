@@ -109,9 +109,10 @@ function genTry(d, rnd, lv) {
       kr = 7 + dr * far;
       kf = f + df * far;
       if (kr < 0 || kf < 0 || kf > 7) return null;
-      fell = [...new Set([t + NAME(I(7, f)), ...Array.from({ length: ri(2) + (lv > 2 ? 1 : 0) }, () => pk(H)).map((x) => x[0] + NAME(I(7, x[1])))])];
+      fell = [t + NAME(I(7, f))];
       for (let k = 1; k < far; k++) P[I(7 + dr * k, f + df * k)] = "x";
-      for (const x of fell) P[SQ(x.slice(1))] = "x";
+      // from level 2 on, one of White's own men mostly stands on that square
+      P[I(7, f)] = rnd() < (lv < 2 ? 0 : 0.8) ? "w" + pk(["n", "b", "r", "n"]) : "x";
     }
     put("b", "k", kr, kf);
     let jland = null;
@@ -296,6 +297,26 @@ function genTry(d, rnd, lv) {
     decoy = tell.length - 1 + all.filter((x) => x.type !== "story" && attacked(apply(T, x).S.board, bk, "w")).length;
     sol = [{ f: NAME(m.from), t: NAME(m.to), k: "story" }, { opp: 1, f: NAME(r[0].from), t: NAME(r[0].to), k: r[0].type }, ((x) => ({ f: NAME(x.from), t: NAME(x.to), mate: 1 }))(gMates(apply(U, r[0], "q").S)[0])];
     L.king = T.board[m.to].t === "k";
+  } else if (d === "reficul") {
+    // two moves: the call and then mate, or a move that clears the square and then the call with mate
+    if (n > 9 + lv || gMates(T).length) return null;
+    const home = SQ(fell[0].slice(1)),
+      all = legal(T, "w"),
+      shut = !!T.board[home],
+      good = all.filter((m) => (shut ? m.from === home : m.type === "shadow")).filter((m) => gForces(T, m));
+    if (good.length !== 1 || all.some((m) => m !== good[0] && gForces(T, m))) return null;
+    const m = good[0],
+      U = apply(T, m, "q").S;
+    if (m.promo) return null;
+    // Black answers with the move that leaves White the fewest ways to win
+    const r = legal(U, "b").map((r) => [r, gMates(apply(U, r, "q").S), U.board[r.to] ? 1 : 0]).sort((a, b) => a[1].length - b[1].length || b[2] - a[2]);
+    // without Reficul it must not work
+    if (shut && !r.some((x) => x[1].every((y) => y.type === "shadow"))) return null;
+    const a = (shut && r.find((x) => x[1].every((y) => y.type === "shadow"))) || r[0],
+      e = a[1][0];
+    decoy = all.filter((x) => x !== m && attacked(apply(T, x, "q").S.board, bk, "w")).length;
+    sol = [{ f: NAME(m.from), t: NAME(m.to), k: m.type }, { opp: 1, f: NAME(a[0].from), t: NAME(a[0].to), k: a[0].type }, { f: NAME(e.from), t: NAME(e.to), mate: 1, ...(e.type === "shadow" ? { k: "shadow" } : {}) }];
+    L.shut = shut;
   } else {
     const mates = [],
       good = [];
@@ -414,12 +435,13 @@ Object.assign(GTXT, {
   },
   reficul: {
     t: "Out of the shadows",
-    goal: "White to move and mate in one, with a deity power.",
-    text: "<p>Some of your pieces have fallen. Reficul can call one of them back as a shadow, on the square where it began. Click a violet shadow on the board to call it.</p>",
-    hint: () => "Which of the shadows would look straight at the king?",
+    goal: "White to move: mate in two.",
+    text: (L) => `<p>The last piece you lost is the ${{ Q: "queen", R: "rook", B: "bishop" }[L.fell[0]]} that began on ${L.fell.slice(1)}. ${L.shut ? "One of your own pieces stands there now, so its shadow can’t come yet." : "Its violet shadow waits there: click it to call it back."}</p>`,
+    hint: (s, L) => (L.shut ? `Clear ${L.fell.slice(1)}, but with the right move. Then the shadow can come.` : "Call the shadow first. It doesn’t have to give check at once."),
   },
 });
 const GAFTER = {
+  reficul: "Mate! A piece that was already lost has decided the game.",
   minstrel: "Mate! Nobody could help a king whose guard, or who himself, was fast asleep.",
   martyr: "Black had to take the bishop, and the Martyr took the capturer down with it.",
   escort: "The king rode to the only safe square.",
@@ -435,8 +457,8 @@ function gDress(L, d) {
     d,
     t: g.t,
     goal: g.goal,
-    text: g.text,
-    hint: g.hint(L.sol[0]),
+    text: typeof g.text === "string" ? g.text : g.text(L),
+    hint: g.hint(L.sol[0], L),
     after: GAFTER[d] || "Mate! Only the deity power does it here: no ordinary move mates.",
   });
 }

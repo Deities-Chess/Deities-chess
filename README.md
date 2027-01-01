@@ -27,7 +27,7 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 | Cupid | Queen | Once: convert the first enemy pawn in any of the queen's lines. |
 | The Jester | Secret pawn | Three uses: strike an enemy piece beside it, or step diagonally forward. |
 | The Minstrel | Chosen pawn | Three uses: an enemy piece next to him, even the king, sleeps for its next three moves. Unlocked by finishing chapter one. |
-| Reficul | Any lost piece | Once: a lost piece returns to its starting square as a shadow and fades after your third move. Unlocked by reading Reficul's side. |
+| Reficul | Last lost piece | Once: the last piece you lost returns to its starting square as a shadow and fades after your third move. Unlocked by reading Reficul's side. |
 
 ## Game modes
 

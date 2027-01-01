@@ -177,8 +177,8 @@ function potList(T, c) {
   if (T.dei[c].includes("minstrel") && pw.minstrel.left > 0 && B.some((p) => p && p.c === c && p.mi))
     out.push(["minstrel", pw.minstrel.left * 30, `${pw.minstrel.left} ${pw.minstrel.left > 1 ? "stories" : "story"}`]);
   if (T.dei[c].includes("reficul") && !pw.reficul) {
-    const f = (T.fallen || {})[c] || [];
-    out.push(["reficul", 50 + Math.max(0, ...f.map((x) => VAL[x.t])) * 0.15, f.length ? "ready" : "nobody has fallen"]);
+    const f = lastLost(T, c);
+    out.push(["reficul", 50 + (f ? VAL[f.t] * 0.15 : 0), f ? "ready" : "nobody has fallen"]);
   }
   if (T.third[c] === "avail") out.push(["third", 110, "third deity unlocked"]);
   return out;

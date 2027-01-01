@@ -156,7 +156,7 @@ function eligible(c, d) {
   return true;
 }
 const assoc = (c, d) =>
-  (d !== "reficul" || !!((S.fallen || {})[c] || []).length) &&
+  (d !== "reficul" || !!lastLost(S, c)) &&
   (!["minstrel", "joker"].includes(d) || S.board.some((p) => canPick(S, c, d, p) || (p && p.c === c && p.id === S.pw[c][d].id && p.t === "p" && !p.conv))) &&
   S.board.some((p) => p && p.c === c && p.t === DEI[d].pt && !(d === "joker" && p.conv)) &&
   (d !== "escort" || S.board.some((p) => p && p.c === c && p.t === "k"));

@@ -53,11 +53,7 @@ function statusLine(c) {
           const s = S.board.find((p) => p && p.c === c && p.sh);
           return s ? `The ${PN[s.t].toLowerCase()} fades in ${s.sh} move${s.sh > 1 ? "s" : ""}` : "Spent";
         })()
-      : ((S.fallen || {})[c] || []).some((x) => !S.board[x.sq])
-        ? '<span class="ok">Ready</span>'
-        : (S.fallen[c] || []).length
-          ? "The starting squares are taken"
-          : "A piece must fall first",
+      : ((x) => (!x ? "A piece must fall first" : S.board[x.sq] ? `The ${PN[x.t].toLowerCase()}’s square ${NAME(x.sq)} is taken` : `<span class="ok">Ready: ${PN[x.t].toLowerCase()} on ${NAME(x.sq)}</span>`))(lastLost(S, c)),
   };
 }
 // Ghost Escort mode: how many glides the king has left

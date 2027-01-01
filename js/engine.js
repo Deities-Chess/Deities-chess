@@ -263,14 +263,10 @@ function gen(S, c) {
           if (!B[s] && R(s) !== far && Math.max(Math.abs(R(s) - r), Math.abs(F(s) - f)) > 1)
             M.push({ from: i, to: s, type: "ghost" });
       }
-      // Reficul's Shadow: a fallen piece returns to its starting square. The king calls it, and stays where he is
+      // Reficul's Shadow: the piece that was lost last returns to its starting square. The king calls it, and stays where he is
       if (has(S, c, "reficul") && !pw.reficul) {
-        const seen = new Set();
-        for (const x of (S.fallen || {})[c] || [])
-          if (!B[x.sq] && !seen.has(x.sq)) {
-            seen.add(x.sq);
-            M.push({ from: i, to: x.sq, type: "shadow", t: x.t });
-          }
+        const x = lastLost(S, c);
+        if (x && !B[x.sq]) M.push({ from: i, to: x.sq, type: "shadow", t: x.t });
       }
       if (has(S, c, "escort") && !pw.escort)
         for (const [a, b] of RK) {

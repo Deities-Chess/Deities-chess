@@ -111,8 +111,8 @@ const DEI = {
   reficul: {
     n: "Reficul",
     s: "Reficul’s Shadow",
-    p: "A fallen piece · once",
-    t: "Call back one of your captured pieces as a shadow, on its own starting square if that is empty. It moves, captures and gives check like the real piece, but has no deity powers. The shadow fades right after your third move. Calling it takes your turn.",
+    p: "The last fallen piece · once",
+    t: "Call back the last piece you lost as a shadow, on its own starting square if that is empty. It moves, captures and gives check like the real piece, but has no deity powers. The shadow fades right after your third move. Calling it takes your turn.",
     pt: "k",
   },
 };
@@ -121,6 +121,8 @@ const KEYS = Object.keys(DEI);
 const SIX = KEYS.slice(0, 6);
 const STORIES = 3, // how many stories the Minstrel can tell
   SLEEP = 3, // for how many moves of its owner a piece sleeps
+  // what Reficul can call back: the last piece a side has lost
+  lastLost = (T, c) => ((T.fallen || {})[c] || []).slice(-1)[0],
   SHADE = 3; // after how many moves of its owner a shadow fades
 
 // how often the boss of chapter three may use the Royal Escort in one battle
