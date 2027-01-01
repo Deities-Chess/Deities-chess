@@ -5,12 +5,12 @@
 // What moves on it (campMapLife) is a handful of small pieces, and they come to rest when nobody moves the map.
 
 // what the window looks at when a stop is shown: the stop and the place it belongs to
-const CAMP_LOOK = [[880, 1790], [1640, 2300], [2760, 2310], [3420, 1330], [2150, 1060], [1010, 1330], [3740, 720], [4010, 2050], [4160, 690]];
+const CAMP_LOOK = [[880, 1790], [1640, 2300], [2540, 2290], [3420, 1330], [2150, 1060], [1010, 1330], [3740, 720], [4010, 2050], [4160, 690]];
 // the eight stops of the road, in order, and the bonus story. A place can be visited twice.
 const CAMP_STOPS = [
   { n: "Hadevlnyia", d: "The kingdom of King and Princess, worn thin by war." },
   { n: "The Fields", d: "Scorched farmland between two kingdoms." },
-  { n: "Placadonis", d: "The neighbouring kingdom, across the river." },
+  { n: "Placadonis", d: "The neighbouring kingdom. Its only gate stands behind the Long Bridge." },
   { n: "Mount Olympus", d: "The mountain of the gods." },
   { n: "The Forest of Love", d: "A forest that is said to know every heart." },
   { n: "Hadevlnyia", d: "Home again, where the Jester is waiting." },
@@ -21,6 +21,10 @@ const CAMP_STOPS = [
 ].map((s, i) => ({ ...s, x: CAMP_XY[i][0], y: CAMP_XY[i][1], look: CAMP_LOOK[i] }));
 // a place on the map as left and top, in percent
 const campAt = (x, y) => `left:${((x / CAMP_W) * 100).toFixed(3)}%;top:${((y / CAMP_H) * 100).toFixed(3)}%`;
+
+// the road to Olympus runs through the Escort's Gate: 1 where the gate hides it, 0 in the open.
+// The same outline is cut out of the drawn road in campaign.css (.mapnow)
+const campBehind = (x, y) => (x < 2335 || x > 2495 ? 0 : Math.max(0, Math.min(1, (2400 - y) / 24, (2495 - x) / 24)));
 
 // the sheet itself: twelve tiles and the lettering
 function campMapArt() {
@@ -60,13 +64,13 @@ function campMapLife() {
   const bird = [[-26, 8], [0, -8], [26, 8]].map(([x, y]) => caP(`M${x - 11} ${y - 4}q7-3 11 4 4-7 11-4`, "none", INK, 2)).join("");
   return (
     CAMP_MILLS.map(([x, y, s]) => at(x, y, 92 * s, 92 * s, `<g transform="scale(${s})">${sail}</g>`, "ml-turn")).join("") +
-    smoke(P.forge[0] + 30, P.forge[1] - 84, "", 3, 50) + smoke(P.ash[0] - 30, P.ash[1] - 20, "", 3, 64) + smoke(P.ash[0] + 54, P.ash[1] + 14, "", 3, 54) +
+    smoke(P.forge[0] + 30, P.forge[1] - 84, "", 3, 50) + smoke(P.ash[0] - 30, P.ash[1] - 20, "", 3, 64) + smoke(P.ash[0] + 54, P.ash[1] + 14, "", 3, 54) + smoke(2232, 2280, "", 3, 54) + smoke(2376, 2500, "", 2, 44) +
     smoke(P.had[0] - 150, P.had[1] + 180, "", 2, 30) + smoke(P.pla[0] + 160, P.pla[1] + 120, "", 2, 30) + smoke(P.pit[0] - 190, P.pit[1] + 190, "#ff8a3a", 3, 90) + smoke(P.pit[0] + 170, P.pit[1] + 200, "#ff8a3a", 3, 90) +
     at(P.pit[0], P.pit[1] + 190, 720, 330, `<ellipse rx="350" ry="150" fill="url(#k-hell)"/>`, "ml-glow", "opacity:.34") +
     at(P.tree[0], P.tree[1] - 190, 460, 400, `<ellipse rx="225" ry="190" fill="url(#k-sun)"/>`, "ml-glow", "opacity:.24") +
     at(P.oly[0], P.oly[1] - 50, 520, 400, `<ellipse rx="255" ry="195" fill="url(#k-sun)"/>`, "ml-glow", "opacity:.3") +
     cloud(3420, 560, 460, 190, 0) + cloud(3900, 960, 520, 200, 1) + cloud(4180, 420, 420, 180, 2) +
-    at(250, 2200, 90, 120, ship, "ml-sail") + at(2760, 2890, 90, 120, ship, "ml-sail") +
+    at(250, 2200, 90, 120, ship, "ml-sail") + at(1380, 2960, 90, 120, ship, "ml-sail") +
     Array.from({ length: 12 }, (_, i) => at(1840 + ((i * 97) % 560), 680 + ((i * 131) % 460), 14, 14, `<ellipse rx="6" ry="3.8" fill="#f2c9c4" stroke="#8f4f5e" stroke-width="1"/>`, "ml-petal", `--i:${i}`)).join("") +
     [[1100, 1500], [2900, 1950], [1500, 700]].map(([x, y], k) => at(x, y, 90, 44, bird, "ml-birds", `--i:${k}`)).join("")
   );

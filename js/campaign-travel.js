@@ -43,6 +43,7 @@ function campTravel(n) {
   let h = "";
   for (let d = 24; d < len - 20; d += 36) {
     const [x, y, a] = on(d);
+    if (campBehind(x, y) > 0.5) continue;
     marks.push(d / len);
     h += `<i class="mstep" style="${campAt(x, y)};rotate:${((a * 180) / Math.PI).toFixed(1)}deg"></i>`;
   }
@@ -86,7 +87,7 @@ function campTravel(n) {
       return a;
     };
   const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2),
-    put = (el, x, y, [dx, dy], flip, hop) => (el.style.cssText = `${campAt(x + dx, y + dy)};transform:translateY(${hop}%) scaleX(${flip})`);
+    put = (el, x, y, [dx, dy], flip, hop, seen) => (el.style.cssText = `${campAt(x + dx, y + dy)};opacity:${seen};transform:translateY(${hop}%) scaleX(${flip})`);
   run(seal, [{ opacity: 0 }, { opacity: 0 }], 1);
   function frame(t) {
     if (over) return;
@@ -98,11 +99,12 @@ function campTravel(n) {
       walking = u > 0 && u < 1,
       left = Math.cos(a) < -0.25;
     // on the way the figures go on the road itself; at both ends they stand beside the seal
-    const off = Math.min(1, e * 9, (1 - e) * 9),
+    const off = Math.min(1, (e * len) / 60, (1 - e) * 9),
+      seen = 1 - campBehind(x, y),
       hop = walking ? -Math.abs(Math.sin(ms / (horse ? 95 : 130))) * 7 : 0,
       near = ([dx, dy], way) => [dx * (1 - off) + way * off, dy * (1 - off) + 8 * off];
-    put(val, x, y, near(CAMP_STAND.val, 0), 1, hop);
-    if (hor) put(hor, x, y, near(CAMP_STAND.horse, left ? 64 : -64), !left && off > 0.5 ? -1 : 1, walking ? -Math.abs(Math.sin(ms / 95 + 0.9)) * 6 : 0);
+    put(val, x, y, near(CAMP_STAND.val, 0), 1, hop, seen);
+    if (hor) put(hor, x, y, near(CAMP_STAND.horse, left ? 64 : -64), !left && off > 0.5 ? -1 : 1, walking ? -Math.abs(Math.sin(ms / 95 + 0.9)) * 6 : 0, seen);
     while (shown < marks.length && marks[shown] <= e) steps[shown++].classList.add("on");
     // the camera rises on the way and comes down again at the end
     const a0 = Math.max(0, 1 - e * 3) ** 2,

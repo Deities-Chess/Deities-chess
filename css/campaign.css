@@ -968,6 +968,11 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
     opacity: 0;
   }
 }
+.mapnow,
+.filml svg {
+  /* the road passes behind the Escort's Gate, only its doorway stays open */
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 46.875% 72.333%, 51.479% 72.333%, 51.479% 79.267%, 49.5% 79.267%, 49.5% 77.5%, 48.771% 77.5%, 48.771% 79.267%, 46.875% 79.267%, 46.875% 72.333%, 0 0);
+}
 #mover,
 .mapart,
 .mapnow,

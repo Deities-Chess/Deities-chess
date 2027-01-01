@@ -25,7 +25,7 @@ wash("#8f8750", ss(0.35, 0.75, v1) * 0.7); wash("#c3b077", ss(0.5, 0.8, v2) * 0.
 wash("#8b8052", ss(1.2, 0.3, el((1100, 620), 900, 480)) * 0.8)                       # the heath in the north
 wash("#bda462", ss(1.25, 0.25, el(HAD, 900, 680)) * 0.85)                            # gold round Hadevlnyia
 wash("#8f9468", ss(1.25, 0.3, el(PLA, 820, 640)) * 0.8)                              # cool green round Placadonis
-wash("#8a6c45", ss(1.15, 0.2, el((1700, 2280), 720, 520)) * 0.85); wash("#5c4632", ss(1.0, 0.15, el((1950, 2350), 440, 380)) * (0.45 + 0.6 * ss(0.4, 0.6, v2)))   # the burnt border
+wash("#8a6c45", ss(1.15, 0.2, el((1700, 2280), 720, 520)) * 0.85); wash("#5c4632", ss(1.0, 0.15, el((1950, 2350), 440, 380)) * (0.45 + 0.6 * ss(0.4, 0.6, v2))); wash("#54402e", ss(1.0, 0.2, el((2290, 2380), 130, 330)) * (0.35 + 0.5 * ss(0.4, 0.6, v2)))   # the burnt border
 wash("#9a7f6c", ss(1.25, 0.45, el(FOR, 900, 640)) * 0.7); wash("#b57f80", ss(1.05, 0.25, el(FOR, 720, 500)) * 0.85); wash("#cf9a9b", ss(0.8, 0.1, el(FOR, 560, 400)) * 0.5)
 wash("#7c7f63", ss(1.25, 0.7, el((3760, 930), 1000, 800)) * 0.85)                    # foothills
 wash("#7d7468", ss(1.45, 0.7, el(PIT, 860, 700)) * 0.75); wash("#54463f", ss(1.15, 0.5, el(PIT, 800, 620)) * 0.9); wash("#352a29", ss(0.9, 0.6, el(PIT, 760, 570)) * 0.85)
@@ -87,7 +87,7 @@ def farmland(c, a, b, n, cols, size=(74, 60), clear=None):
         field(px, py, rnd.uniform(0.8, 1.15) * size[0], rnd.uniform(0.75, 1.1) * size[1], 0.25 * np.sin(px / 210) + 0.2 * np.cos(py / 150), f[0], f[1], rnd.random() < 0.4)
 farmland(HAD, 660, 560, 120, GOLD, clear=(HAD, 470, 360))
 farmland((1560, 2330), 620, 330, 190, lambda px, py: GOLD if px + rnd.normal(0, 190) < 1480 else BURN)
-farmland(PLA, 640, 560, 95, SAGE, clear=(PLA, 430, 330)); farmland((3200, 2640), 300, 130, 26, SAGE)
+farmland(PLA, 640, 560, 95, SAGE, clear=(PLA, 430, 330)); farmland((3100, 2600), 300, 130, 22, SAGE)
 farmland((1180, 760), 560, 300, 34, GOLD[2:] + SAGE[:2]); farmland((2050, 1680), 420, 150, 20, SAGE + GOLD)
 for (cx, cy), a, b, c in [(HAD, 420, 282, "#c0a577"), (PLA, 368, 246, "#aba88f")]:
     for k, o in [(1.22, 0.25), (1.1, 0.4), (1.0, 0.75)]: cv.drawOval(skia.Rect.MakeXYWH(cx - a * k, cy - b * k, 2 * a * k, 2 * b * k), ink(c, a=o, rough=5, fill=True))

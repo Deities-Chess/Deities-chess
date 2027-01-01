@@ -260,11 +260,11 @@ def town(name, x, y, kind, n, side):
     elif kind == "stone": put(y, temple, x, y, 50, 32, 22, STONE, n=5)
     else: put(y + 1, house, x + 9, y, 30, 17, 15, 0.1, c, 15); put(y + 2, tower, x - 9, y + 2, 6.5, 36, c, "cone", 27)
     if port:
-        k = -1 if "red" in kind else 1
+        k = -1
         px, py = x, y + 20
         for _ in range(60):
             if at(D, px, py) < 2: break
-            px += -6 if k < 0 else 0; py += 1 if k < 0 else 6
+            px -= 6; py += 1
         gy = py + 3; put(py + 30, jetty, px, gy, k, 6); put(py - 10, jetty, px + 4 * k, gy - 24, k, 5); put(py + 60, ship, px + k * 105, gy + 26, 0.8, k=k); put(py - 20, ship, px + k * 92, gy - 46, 0.62, k=-k)
 for t in TOWNS: town(*t)
 
@@ -316,10 +316,10 @@ def stakes(x, y, n):
 def banner(x, y, c, h=30): gx, gy = up(x, y); line([(gx, gy), (gx + 2, gy - h)], INK, 1.6); poly([(gx + 2, gy - h), (gx + 15, gy - h + 3), (gx + 10, gy - h + 8), (gx + 14, gy - h + 14), (gx + 2, gy - h + 12)], c, 0.8)
 def tent(x, y, s, c): gx, gy = up(x, y); shade([(gx, gy), (gx + 30 * s, gy + 2), (gx + 14 * s, gy - 10 * s)], 0.3); poly([(gx - 14 * s, gy), (gx, gy - 21 * s), (gx + 3 * s, gy + 3 * s)], c, 0.9); poly([(gx + 3 * s, gy + 3 * s), (gx, gy - 21 * s), (gx + 16 * s, gy - 2 * s)], mix(c, INK, 0.4), 0.9)
 for x, y, s in [(1790, 2290, 1), (1880, 2480, 1.2), (2010, 2310, 0.9), (1700, 2510, 0.8), (1930, 2200, 1.1), (1660, 2230, 0.7), (2070, 2520, 0.8)]: put(y - 20, crater, x, y, s)
-for x, y, k in [(1850, 2160, 1), (2030, 2230, 1), (2100, 2330, 1), (2370, 2330, -1), (2395, 2250, -1)]: put(y, treb, x, y, k, 0.95)
-for x, y, n in [(2085, 2390, 7), (2070, 2490, 7), (2330, 2390, 6), (1970, 2150, 9), (2110, 2270, 5)]: put(y, stakes, x, y, n)
+for x, y, k in [(1850, 2160, 1), (2030, 2230, 1), (2100, 2330, 1), (2412, 2050, -1), (2420, 1950, -1)]: put(y, treb, x, y, k, 0.95)
+for x, y, n in [(2085, 2390, 7), (2070, 2490, 7), (1970, 2150, 9), (2110, 2270, 5)]: put(y, stakes, x, y, n)
 for i in range(7): x, y = 1690 + i * 34 + U(-8, 8), 2130 + (i % 2) * 30; put(y, tent, x, y, U(0.8, 1.15), ["#a6503f", "#d8c295"][i % 2])
-for i in range(5): x, y = 2420 + i * 32, 2390 + (i % 2) * 26 + (i * 2); put(y, tent, x, y, U(0.8, 1.1), ["#4f807a", "#cfcdb2"][i % 2])
+for i in range(4): x, y = 2338 + (i % 2) * 40, 2276 + (i // 2) * 30; put(y, tent, x, y, U(0.8, 1.1), ["#4f807a", "#cfcdb2"][i % 2])
 for i in range(16): x, y = U(1640, 2120), U(2130, 2560); put(y, banner, x, y, "#8f3a34" if U() < 0.6 else "#2f6f6b", U(20, 32))
 def forge(x, y):
     house(x, y, 74, 40, 32, 0.1, STONE[:2] + BURNT[2:], 28, lit="#ffb04a"); house(x - 46, y + 14, 38, 26, 18, 0.1, STRAW, 16); b = z(x, y)
@@ -342,7 +342,30 @@ def along(i, near_, span):   # the two banks where road i meets the water near a
     while e < len(c) - 1 and (at(WAT, *c[e]) or at(DR, *c[e]) < span): e += 1
     return tuple(c[a]), tuple(c[e])
 a, e = along(1, (2235, 2445), 10); put(max(a[1], e[1]) + 6, bridge, a, e, 15, 24, 4, TEAL)
-for p in (a, e): put(p[1] - 8, tower, p[0], p[1] - 9, 10, 54, TEAL, "cone", 30, flag="#2f7f7a"); put(p[1] + 26, tower, p[0], p[1] + 20, 10, 48, TEAL, "cone", 30)
+for p in (a,): put(p[1] - 8, tower, p[0], p[1] - 9, 10, 54, TEAL, "cone", 30, flag="#2f7f7a"); put(p[1] + 26, tower, p[0], p[1] + 20, 10, 48, TEAL, "cone", 30)
+# the border wall of Placadonis and its gate
+def flame(x, y, s=1.0):
+    gx, gy = up(x, y); oval(gx, gy - 6 * s, 22 * s, 15 * s, "#ff8a2a", 0, 0.34, soft=8)
+    for dx, h, c in ((-6, 17, "#b8401a"), (5, 21, "#b8401a"), (0, 27, "#d9621f"), (-3, 14, "#ffab3d"), (3, 11, "#ffe08a")): poly([(gx + (dx - 5) * s, gy), (gx + (dx - 4) * s, gy - h * 0.45 * s), (gx + dx * s, gy - h * s), (gx + (dx + 4) * s, gy - h * 0.4 * s), (gx + (dx + 5) * s, gy)], c, 0.5 if h > 20 else 0, 1, 0.8)
+def great_gate(x, y):
+    c, b = TEAL, z(x, y); gy = y - b
+    for k in (-1, 1): tower(x + k * 62, y - 3, 13, 62, c, "cone", 40, flag="#2f7f7a")
+    house(x, y - 4, 92, 26, 74, 0.0, c, 20, hip=True)
+    for k in np.arange(-44, 45, 8): poly([(x + k - 2.6, gy - 74), (x + k + 2.6, gy - 74), (x + k + 2.6, gy - 81), (x + k - 2.6, gy - 81)], c[0], 0.6, 1, 0)
+    for k in (-1, 1): tower(x + k * 33, y + 4, 17, 96, c, "cone", 52, flag="#2f7f7a")
+    B = skia.PathBuilder(); B.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x - 14, gy - 46, x + 14, gy + 22), 14, 14)); q = B.detach(); cv.save(); cv.clipRect(skia.Rect.MakeLTRB(x - 20, gy - 60, x + 20, gy + 8)); cv.drawPath(q, pen("#120b08", 0, 1, 0)); cv.drawPath(q, pen(c[0], 3.4, 1, 0.3)); cv.drawPath(q, pen(INK, 0.9, 1, 0.3)); cv.restore()
+    for k in range(-2, 3): line([(x + k * 5, gy - 42 + abs(k) * 3), (x + k * 5, gy - 25)], "#8a8272", 1.5, 1, 0)
+    for v in (38, 31): line([(x - 12, gy - v), (x + 12, gy - v)], "#8a8272", 1.2, 1, 0)
+    poly([(x - 9, gy - 68), (x + 9, gy - 68), (x + 9, gy - 56), (x, gy - 49), (x - 9, gy - 56)], "#2f6f6b", 1); line([(x, gy - 66), (x, gy - 52)], "#e6d6b0", 1.8, 1, 0); line([(x - 6, gy - 61), (x + 6, gy - 61)], "#e6d6b0", 1.8, 1, 0)
+for p, q in zip(BORDER[:-1], BORDER[1:]):
+    if p[1] == 2399: continue
+    m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+    for u, v in ((p, m), (m, q)): put((u[1] + v[1]) / 2 - 2, wall, u, v, 38, TEAL, 11)
+for i, p in enumerate(BORDER): put(p[1] + 1, tower, *p, 13, 60, TEAL, "flat" if i % 2 else "cone", 30, None, 1.0, "#2f7f7a" if i % 3 == 0 else None)
+scaled(*GATE, 1.38)(GATE[1] + 4, great_gate, *GATE)
+for dx, dy in ((-46, 30), (46, 30)): put(GATE[1] + dy, flame, GATE[0] + dx, GATE[1] + dy, 0.7)
+for i in range(8): k = 1 if i % 2 else -1; x, y = GATE[0] + k * (22 + (i // 2) * 9), GATE[1] + 18 + (i // 2) * 4; put(y, soul, x, y, "#3d736f", 1.25); put(y + 1, line, [(x + 3, up(x, y)[1] + 1), (x + 3, up(x, y)[1] - 17)], INK, 1.1)
+for x, y, s in [(2100, 2410, 1.1), (2080, 2480, 0.9), (2035, 2290, 1.2), (2120, 2210, 1.0), (1960, 2370, 0.9), (1985, 2510, 1.1), (1850, 2250, 0.9), (2090, 2120, 0.8), (1900, 2590, 0.9), (2020, 2600, 0.8), (1760, 2330, 0.7), (2276, 2200, 0.9), (2232, 2312, 0.9), (2376, 2530, 0.9), (2290, 2030, 0.7)]: put(y, flame, x, y, s)
 for i, q in ((2, (3110, 1440)), (5, (1055, 1120))): a, e = along(i, q, 8); (a, e) = sorted((a, e)); put(max(a[1], e[1]) + 4, bridge, a, e, 12, 12, 2, STONE) if abs(a[0] - e[0]) > 14 else None
 def plank(a, e):
     A, E = up(*a), up(*e); A = (A[0], A[1]); E = (E[0], E[1])
@@ -437,7 +460,7 @@ def ribs(x, y, s):
         line([(gx - 70 * s, gy - 8 * s), (gx, gy - 20 * s), (gx + 66 * s, gy - 8 * s)], c, w)
         for k in range(7): u = gx + (k - 3) * 19 * s; h = (58 - abs(k - 3) * 9) * s; line([(u, gy - 18 * s), (u + 13 * s, gy - 14 * s - h * 0.6), (u + 4 * s, gy - h - 10 * s), (u - 9 * s, gy - h * 0.8 - 8 * s)], c, w * 0.8)
     P = [(66, -14), (82, -30), (106, -26), (118, -8), (104, 0), (84, 2), (70, -2)]; poly([(gx + u * s, gy + v * s) for u, v in P], "#cfc2a8", 1.4); oval(gx + 92 * s, gy - 16 * s, 4.4 * s, 4 * s, INK)
-put(2600, ribs, 3530, 2600, 0.95)
+put(2420, ribs, 4495, 2420, 0.95)
 def grave(x, y): gx, gy = up(x, y); poly([(gx - 3.5, gy), (gx - 3.5, gy - 9), (gx, gy - 12), (gx + 3.5, gy - 9), (gx + 3.5, gy)], "#857a74", 0.9)
 for _ in range(34): x, y = 3800 + U(-120, 120), 2735 + U(-50, 24); (at(D, x, y) > 18 and put(y, grave, x, y))
 
@@ -459,14 +482,14 @@ circle_(930, 640); circle_(3420, 1870)
 def ruin(x, y, c=STONE): tower(x, y, 13, 40, c, "flat"); wall((x + 14, y + 2), (x + 58, y + 7), 17, c); wall((x - 52, y + 9), (x - 16, y + 3), 12, c)
 for p in [(1480, 850), (2460, 1560), (3760, 1900), (2640, 760)]: put(p[1], ruin, *p)
 def light(x, y): tower(x, y, 10, 66, ("#e6dcc2", "#a3977c") + RED[2:], "cone", 18); oval(x, y - z(x, y) - 62, 20, 12, "#ffd98a", 0, 0.5, soft=6)
-put(2495, light, 240, 2492); put(1325, light, 4625, 1322)
-CASTLE_RUIN = (160, 515); put(555, ruin, 215, 552)
+put(2495, light, 240, 2492); put(1325, light, 4620, 1322)
+CASTLE_RUIN = (160, 515); put(432, ruin, 1585, 432)
 
 # ---------- woods: every kind of tree thins out slowly into the next country ----------
 e = lambda C, a, b, x, y: math.hypot((x - C[0]) / a, (y - C[1]) / b)
 n1, n2 = fbm(GW, GH, 70, 201, 4), fbm(GW, GH, 26, 202, 3); STEP = 14.5; n3 = fbm(GW, GH, 120, 203, 3)
 STOPX = [(x, y + 6, 60, 46) for x, y in STOPS]
-BLOCK = [(440, 1805, 95, 205), (HAD[0], HAD[1], 425, 292), (PLA[0], PLA[1], 374, 256), (OX, OY - 20, 262, 130), (3475, 985, 118, 50), (4120, 1075, 124, 52), (3800, 1200, 120, 36), (2100, 1235, 74, 42), (HT[0], HT[1] + 6, 60, 26), (1175, 1215, 150, 75), (1440, 1602, 118, 62), (HEART[0], HEART[1], 150, 92), (2420, 1000, 48, 24), (1900, 1060, 40, 22), (930, 640, 62, 40), (3420, 1870, 62, 40), (3530, 2590, 120, 40), (FALL[0], FALL[1], 160, 100), (1385, 2170, 90, 50), (1800, 2145, 140, 46), (2480, 2400, 90, 40)] + STOPX + [(x, y, (24 + 15 * math.sqrt(n)) * 1.5, (24 + 15 * math.sqrt(n)) * 1.0) for _, x, y, _, n, _ in TOWNS]
+BLOCK = [(440, 1805, 95, 205), (HAD[0], HAD[1], 425, 292), (PLA[0], PLA[1], 374, 256), (OX, OY - 20, 262, 130), (3475, 985, 118, 50), (4120, 1075, 124, 52), (3800, 1200, 120, 36), (2100, 1235, 74, 42), (HT[0], HT[1] + 6, 60, 26), (1175, 1215, 150, 75), (1440, 1602, 118, 62), (HEART[0], HEART[1], 150, 92), (2420, 1000, 48, 24), (1900, 1060, 40, 22), (930, 640, 62, 40), (3420, 1870, 62, 40), (4495, 2410, 110, 40), (FALL[0], FALL[1], 160, 100), (1385, 2170, 90, 50), (1800, 2145, 140, 46), (2370, 2290, 70, 50), (2350, 2380, 110, 60), (2350, 2470, 75, 50)] + [(x, y, 26, 40) for x, y in BORDER] + STOPX + [(x, y, (24 + 15 * math.sqrt(n)) * 1.5, (24 + 15 * math.sqrt(n)) * 1.0) for _, x, y, _, n, _ in TOWNS]
 count = 0
 for gy in np.arange(190, H - 90, STEP * 0.8):
     for gx in np.arange(180, W - 120, STEP):
@@ -493,7 +516,7 @@ for _ in range(1500):
         elif U() < 0.5: put(y - 9, lambda x, y: [line([(up(x, y)[0] + k * 3, up(x, y)[1]), (up(x, y)[0] + k * 4.4, up(x, y)[1] - 5 - (k == 0) * 2)], "#4d4a28", 1, 0.8) for k in (-1, 0, 1)], x, y)
 
 # ---------- the sea ----------
-for x, y, s, k, sail in [(1180, 2845, 1.1, -1, "#e6d6b0"), (2390, 2790, 1.1, 1, "#cfd3c0"), (1660, 250, 1.0, 1, "#e6d6b0"), (4620, 1690, 0.9, -1, "#cfd3c0"), (200, 2330, 0.9, -1, "#e6d6b0")]: put(y, ship, x, y, s, sail, k=k)
+for x, y, s, k, sail in [(1230, 2690, 0.9, -1, "#e6d6b0"), (2190, 2680, 0.85, 1, "#cfd3c0"), (1600, 540, 0.9, 1, "#e6d6b0"), (4420, 1330, 0.8, -1, "#cfd3c0"), (200, 2330, 0.9, -1, "#e6d6b0")]: put(y, ship, x, y, s, sail, k=k)
 def serpent(x, y, s):
     for w, c in ((15, INK), (11.5, "#55716a")):
         for k, (u, h) in enumerate([(-66, 20), (-22, 34), (26, 27)]): B = skia.PathBuilder(); B.moveTo(x + (u - 19) * s, y); B.cubicTo(x + (u - 15) * s, y - h * 1.5 * s, x + (u + 15) * s, y - h * 1.5 * s, x + (u + 19) * s, y); cv.drawPath(B.detach(), pen(c, w * s, 1, 0.6))
@@ -501,7 +524,7 @@ def serpent(x, y, s):
     poly([(x + 82 * s, y - 58 * s), (x + 108 * s, y - 50 * s), (x + 112 * s, y - 43 * s), (x + 84 * s, y - 42 * s)], "#55716a", 1.3); oval(x + 92 * s, y - 52 * s, 2 * s, 2 * s, "#e9c46a")
     for u, h in [(-66, 24), (-22, 41), (26, 33)]: [poly([(x + (u + k * 7 - 3) * s, y - (h - abs(k) * 5) * s), (x + (u + k * 7) * s, y - (h + 8 - abs(k) * 5) * s), (x + (u + k * 7 + 3) * s, y - (h - abs(k) * 5) * s)], "#8f4a3c", 0.7) for k in (-1, 0, 1)]
     for u in (-90, -44, 2, 50, 78): line([(x + (u - 8) * s, y + 2), (x + u * s, y - 2), (x + (u + 12) * s, y + 3)], "#cbd6cb", 1.8, 0.8)
-put(780, serpent, 205, 800, 0.85); put(2850, serpent, 3900, 2880, 0.7)
+put(1560, serpent, 180, 1130, 0.7); put(2850, serpent, 3060, 2908, 0.6)
 
 if __name__ == "__main__":
     for t in sorted(THINGS, key=lambda t: t[0]): t[1](*t[2], **t[3])
