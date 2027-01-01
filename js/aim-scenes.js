@@ -13,6 +13,8 @@ const AIMFX = (() => {
     G = () => X.G;
   let act = null, // the scene that is on
     key = "",
+    near = -1, // the same, also while no piece is chosen
+    nearT = 0,
     over = -1; // the square under the pointer
 
   /* ---------- the ground: the landscape with the whole position on it, so that one can still think ---------- */
@@ -753,7 +755,7 @@ const AIMFX = (() => {
   /* Reficul: where a fallen piece can come back, it waits below the square, upside down in black water */
   function shadowCall(st, t) {
     const g = at(t, 0, 320);
-    night(t, 0.5 * g, "#08040f");
+    night(t, 0.36 * g, "#08040f");
     st.list.forEach((m, n) => {
       const b = xy(m.to),
         on = over === m.to,
@@ -882,16 +884,22 @@ const AIMFX = (() => {
       else if (of("escort").length || of("ghost").length) ((k = "king0"), (st = { moves: of("escort"), ghosts: of("ghost").map((m) => m.to) }));
       else if (of("intercept").length) ((k = "guard0"), (st = { to: of("intercept").map((m) => m.to) }));
       else if (martyrOn(sel) && (S.board[sel].caps > 0 || ms.some((m) => S.board[m.to]))) ((k = "martyr0"), (st = { armed: S.board[sel].caps > 0, caps: ms.filter((m) => S.board[m.to]).map((m) => m.to), quiet: ms.filter((m) => !S.board[m.to]).map((m) => m.to) }));
-      if (calling) ((k = "shadow0"), (st = { list: shadows(), sel: kingSq(S.board, S.turn) }));
+      // the mouse rests on a shadow that waits for its call: it rises
+      const wait = sel == null && !warned && near >= 0 ? shadows().filter((m) => m.to === near) : [];
+      document.querySelectorAll("#board .sq.risen").forEach((q) => q.classList.remove("risen"));
+      if (wait.length) {
+        ((k = "shadow0"), (st = { list: wait, sel: near }));
+        document.querySelector(`#board .sq[data-i="${near}"]`).classList.add("risen");
+      }
       if (warned && S.phase === "play" && scr === "game") {
         st = threatOf(warned);
         k = st ? "threat" : "";
       }
-      const id = warned ? `w|${S.log.length}|${warned.from}|${warned.d}|${warned.tg}` : k && `${k}|${S.gid}|${S.log.length}|${sel}|${A ? A.at : ""}`;
+      const id = warned ? `w|${S.log.length}|${warned.from}|${warned.d}|${warned.tg}` : k && `${k}|${S.gid}|${S.log.length}|${sel}|${A ? A.at : ""}|${wait.length ? near : ""}`;
       if (act && id === key && X.has(act)) return;
       end(st ? 0 : 120);
       if (!k) return;
-      if (!A) over = -1;
+      if (!A) over = wait.length ? near : -1;
       act = begin(k, st);
       key = id;
     },
@@ -910,16 +918,27 @@ const AIMFX = (() => {
     },
     hover(i) {
       over = i;
+      if (RM || i === near) return;
+      const was = near;
+      near = i;
+      clearTimeout(nearT);
+      const q = document.querySelector(`#board .sq[data-i="${i}"]`);
+      // a moment of rest first, so that a mouse passing by wakes nobody
+      if (sel == null && q && q.classList.contains("call")) nearT = setTimeout(AIMFX.sync, 110);
+      else if (was >= 0 && document.querySelector("#board .sq.risen")) AIMFX.sync();
     },
+    // the shadow on square i has risen under the mouse: its scene goes on from there
+    risen: (i) => !!act && !!act.st.up && act.st.up[i] > 0.6,
     // whether the landscape stands open over square i: then the scene of the power goes on from it
     open: (i) => !!act && act.st.lk > 0.5 && act.st.hot === i,
   };
 })();
 const aimSync = () => AIMFX.sync();
+document.addEventListener("pointerleave", () => AIMFX.hover(-1));
 document.addEventListener(
   "pointermove",
   (e) => {
-    if (e.pointerType === "touch" || (sel == null && !calling)) return;
+    if (e.pointerType === "touch" || S.phase !== "play") return;
     const q = e.target.closest && e.target.closest("#board .sq");
     AIMFX.hover(q ? +q.dataset.i : -1);
   },

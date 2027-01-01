@@ -415,7 +415,7 @@ Object.assign(GTXT, {
   reficul: {
     t: "Out of the shadows",
     goal: "White to move and mate in one, with a deity power.",
-    text: "<p>Some of your pieces have fallen. Reficul can call one of them back as a shadow, on the square where it began. Press <b>Call a shadow</b> to see where.</p>",
+    text: "<p>Some of your pieces have fallen. Reficul can call one of them back as a shadow, on the square where it began. Click a violet shadow on the board to call it.</p>",
     hint: () => "Which of the shadows would look straight at the king?",
   },
 });

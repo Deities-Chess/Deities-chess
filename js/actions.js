@@ -307,13 +307,6 @@ function clickSq(i, byKey) {
   if (canPre()) return preClick(i);
   if (S.lesson && S.lesson.state !== "play") return;
   if (S.phase !== "play" || (viewer() && S.turn !== viewer())) return;
-  if (calling) {
-    const m = cur.find((x) => x.type === "shadow" && x.to === i);
-    if (!m) return callShadow(false);
-    aimed(m);
-    sel = aim = null;
-    return play(m);
-  }
   if (sel != null && !byKey && aimClick(i)) return;
   if (sel != null) {
     const ms = movesOf(sel).filter((m) => m.to === i);
@@ -321,6 +314,12 @@ function clickSq(i, byKey) {
       sel = null;
       return pick(ms);
     }
+  }
+  const back = shadows().find((m) => m.to === i); // a shadow that waits on its square
+  if (back) {
+    aimed(back);
+    sel = aim = null;
+    return play(back);
   }
   const p = S.board[i];
   sel = p && p.c === S.turn && sel !== i ? i : null;
@@ -393,7 +392,7 @@ function dragStart(e) {
   if (!t) return;
   const i = +t.dataset.i;
   // with the Minstrel's aim on a piece, a click on himself is an answer and lifts nothing
-  if (warned || calling || e.target.closest(".thr") || !dragEligible(i) || (aimNow() && aim.k === "story" && i === sel)) return;
+  if (warned || e.target.closest(".thr") || !dragEligible(i) || (aimNow() && aim.k === "story" && i === sel)) return;
   if (drag) dragEnd(true, true);
   const oldBoard = t.closest("#board");
   const preMode = canPre();

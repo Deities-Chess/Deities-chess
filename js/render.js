@@ -102,7 +102,7 @@ function capHTML(c) {
 function railHTML(c) {
   const me =
     viewer() === c ? " · you" : S.bot && S.bot.c === c ? ` · ${botName()} · ${botElo(S.bot)} Elo` : "";
-  return `<div class="rail${S.dei[c].length > 3 ? " many" : ""}" aria-label="${CN[c]}'s deities"><span class="rn">${CN[c]}${me}${capHTML(c)}</span>${clkHTML(c)}${S.dei[c].length ? S.dei[c].map((d) => `<div class="fig${spent(c, d) ? " spent" : ""}${d === "horse" && !S.pw[c].horse.act ? " sleep" : ""}${d === "reficul" && c === S.turn && (calling || shadows().length) ? " call" : ""}" data-c="${c}" data-k="${d}" title="${DEI[d].n}${spent(c, d) ? " (spent)" : ""}">${figSvg(d)}<span>${SHORT[d]}</span><i class="pc ${c}">${G(FIGPC[d])}</i></div>`).join("") : '<span class="note">No deities</span>'}</div>`;
+  return `<div class="rail${S.dei[c].length > 3 ? " many" : ""}" aria-label="${CN[c]}'s deities"><span class="rn">${CN[c]}${me}${capHTML(c)}</span>${clkHTML(c)}${S.dei[c].length ? S.dei[c].map((d) => `<div class="fig${spent(c, d) ? " spent" : ""}${d === "horse" && !S.pw[c].horse.act ? " sleep" : ""}${d === "reficul" && c === S.turn && shadows().length ? " call" : ""}" data-c="${c}" data-k="${d}" title="${DEI[d].n}${spent(c, d) ? " (spent)" : ""}">${figSvg(d)}<span>${SHORT[d]}</span><i class="pc ${c}">${G(FIGPC[d])}</i></div>`).join("") : '<span class="note">No deities</span>'}</div>`;
 }
 function boardHTML() {
   const B = S.board,
@@ -117,7 +117,7 @@ function boardHTML() {
         if (!["normal", "castle", "ep"].includes(m.type)) k.sp = true;
         if (B[m.to] || m.type === "ep") k.cap = true;
       }
-  const back = calling ? Object.fromEntries(shadows().map((m) => [m.to, m.t])) : {};
+  const back = Object.fromEntries(shadows().map((m) => [m.to, m.t])); // who can be called back waits on its square
   const ck = S.phase !== "draft" && inCheck() ? kingSq(B, S.turn) : -1;
   let h = "";
   for (const r of order)
@@ -182,9 +182,9 @@ function boardHTML() {
           inner += '<span class="bd j" title="Jester">J</span>';
         }
       }
-      if (back[i]) {
+      if (back[i] && !(sel != null && movesOf(sel).some((m) => m.to === i))) {
         cls.push("call");
-        if (RM) inner = `<span class="pc ${S.turn} shd">${G(back[i])}</span>`; // else js/aim-scenes.js paints it
+        inner += `<span class="pool" aria-hidden="true"></span><span class="pc ${S.turn} shd" title="Call the ${PN[back[i]].toLowerCase()} back as a shadow">${G(back[i])}</span>`;
         lab += `, call the ${PN[back[i]].toLowerCase()} back as a shadow`;
       }
       if (showWarn() && p) {
@@ -313,7 +313,6 @@ function panelHTML() {
     ${ico("wrn", warnOn ? "Warnings: on" : "Warnings: off", warnOn, warnOn ? '<path d="M12 3 2 20h20zM12 10v4m0 3v.5"/>' : '<path d="M12 3 2 20h20zM12 10v4m0 3v.5M3 3l18 18"/>')}</div>`;
   const acts = [
     canClaim ? '<button class="btn pri" id="claim">Third deity</button>' : "",
-    shadows().length ? `<button class="btn${calling ? "" : " pri"}" id="shade">${calling ? "Not now" : "Call a shadow"}</button>` : "",
     jk ? '<button class="btn" id="peek">Hold to see my Jester</button>' : "",
     S.phase === "over" && S.log.some((l) => l.fen)
       ? '<button class="btn pri" id="review">Game review</button>'
@@ -451,7 +450,6 @@ function render() {
   on0("again", again);
   on0("ease", campEasier);
   on0("skipb", campSkip);
-  on0("shade", () => callShadow(!calling));
   const u = $("#undo");
   if (u) u.onclick = undo;
   wireOnline();

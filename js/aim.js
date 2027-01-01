@@ -4,13 +4,12 @@
 //   Cupid         pull the queen back like a bowstring, away from a pawn in her sight, and let go
 //   Minstrel      an enemy next to him hears his story at once. If he could also take it, the first click only asks:
 //                 then the Minstrel himself is the story, and the same piece again is the capture
-//   Reficul       "Call a shadow" (or his figure beside the board), then the square where the fallen piece returns
+//   Reficul       click a fallen piece that waits as a shadow on its starting square
 // What each of them can do is painted over the board when the piece is chosen (js/aim-scenes.js; a still picture,
 // aimHTML, with reduced motion), with one line of help (aimTip).
 // The keyboard can't pull a bow, so a square pressed with Enter still opens the old list of choices (clickSq).
 /* ---------- what a click means ---------- */
 let aim = null; // the first of two clicks: { from, at, k: "horse" | "joker" | "story" }
-let calling = false; // Reficul is asked for a shadow
 const aimNow = () => (aim && aim.from === sel ? aim : null);
 const movesOf = (from) => cur.filter((m) => m.from === from && m.type !== "shadow");
 // { play: moves } a move, { aim } the first click of two, { back: 1 } the aim is dropped, { nudge: 1 } the help line is shown again
@@ -51,7 +50,7 @@ function aimAct(from, i) {
 }
 // the scene of the power goes on from the picture of the aiming (playFx in js/animations.js)
 const aimed = (m) => {
-  if (["horse", "joker", "cupid", "story", "shadow"].includes(m.type) || (!RM && ["assassin", "escort"].includes(m.type) && AIMFX.open(m.to))) FXS.aimed = { k: m.type, to: m.to, at: performance.now() };
+  if (["horse", "joker", "cupid", "story"].includes(m.type) || (m.type === "shadow" && AIMFX.risen(m.to)) || (!RM && ["assassin", "escort"].includes(m.type) && AIMFX.open(m.to))) FXS.aimed = { k: m.type, to: m.to, at: performance.now() };
 };
 // true when the click has been dealt with
 function aimClick(i) {
@@ -76,26 +75,14 @@ function aimNudge() {
     t.animate(RM ? [{ opacity: 0.3 }, { opacity: 1 }] : [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 380);
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && calling) callShadow(false);
-  else if (e.key === "Escape" && (aimNow() || warned) && !drag) {
+  if (e.key === "Escape" && (aimNow() || warned) && !drag) {
     aim = warned = null;
     render();
   }
 });
 
-/* ---------- Reficul's Shadow: first he is called, then the square is chosen ---------- */
+/* ---------- Reficul's Shadow: the fallen wait on the squares where they began, and a click calls one back ---------- */
 const shadows = () => (S.phase === "play" && !S.pending && !S.drawOffer && canAct() && S.turn === actor() && !(S.lesson && S.lesson.state !== "play") ? cur.filter((m) => m.type === "shadow") : []);
-function callShadow(on) {
-  if (on && !shadows().length) return;
-  calling = on;
-  sel = aim = warned = null;
-  sfx(on ? "dread" : "card");
-  render();
-}
-document.addEventListener("click", (e) => {
-  const f = e.target.closest && e.target.closest('.rail .fig[data-k="reficul"]');
-  if (f && f.dataset.c === S.turn && (calling || shadows().length)) callShadow(!calling);
-});
 
 /* ---------- warnings: click one, and the board shows what the other side could do ---------- */
 let warned = null; // one of the threats of js/state.js
@@ -173,11 +160,6 @@ function aimHTML() {
     aimKey = "";
     return `<svg class="aimg still" viewBox="0 0 8 8" style="--c:${DCOL[warned.d]}" aria-hidden="true">${shade([f, ...warned.tg])}${corners(f)}${warned.tg.map((i) => aimArrow(f, i) + scope(i)).join("")}</svg>`;
   }
-  if (RM && calling) {
-    aimKey = "";
-    const to = shadows();
-    return `<svg class="aimg still" viewBox="0 0 8 8" style="--c:${AIM.reficul}" aria-hidden="true">${shade(to.map((m) => m.to))}${to.map((m) => corners(m.to)).join("")}</svg>`;
-  }
   if (!RM || sel == null || S.phase !== "play") {
     aimKey = "";
     return "";
@@ -254,10 +236,6 @@ const cupidSight = (a, b, lit) => {
 };
 function aimTip() {
   if (warned) return aimTipBox(warned.d, `${warned.txt}. <b>${matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"} the board to close.</b>`);
-  if (calling) {
-    const k = shadows().length;
-    return aimTipBox("reficul", `${matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"} ${k > 1 ? "one of the shadows" : "the shadow"} to call it back. It stays for ${SHADE} of your moves. Anywhere else: not now.`);
-  }
   if (sel == null || S.phase !== "play") return "";
   const ms = movesOf(sel),
     A = aimNow(),

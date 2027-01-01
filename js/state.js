@@ -24,7 +24,6 @@ function snap() {
 let slept = null; // what a turn that was slept through has changed
 function settle() {
   sel = aim = warned = null;
-  calling = false;
   cur = S.phase === "play" ? legal(S, S.turn) : [];
   // who can't move only because of a sleeper is not stalemated: the turn is slept through
   slept = null;

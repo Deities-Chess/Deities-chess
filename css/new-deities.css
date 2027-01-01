@@ -106,24 +106,42 @@
     0 -1px 0 #c3a6ff,
     0 0 1.6cqw #7b4fe0;
 }
+/* who can be called back waits on the square where it began: pale, half sunk in black water */
 .sq.call {
   cursor: pointer;
 }
-.sq.call .pc {
-  animation: callpc 1.1s ease-in-out infinite alternate;
+.sq.call .pc.shd {
+  --low: 0.5;
+  opacity: var(--low);
+  animation: callpc 1.8s ease-in-out infinite alternate;
+}
+.sq.call .pool {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 7%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #1a0c33e6 35%, #5b36a8b0 68%, #a77bff00);
+}
+.sq.call:focus-visible .pc.shd,
+.sq.call:hover .pc.shd {
+  --low: 1;
+}
+.sq.call.risen .pc,
+.sq.call.risen .pool {
+  visibility: hidden;
 }
 @keyframes callpc {
   from {
-    opacity: 0.45;
+    opacity: var(--low);
   }
   to {
-    opacity: 0.95;
+    opacity: 0.85;
+    transform: translateY(-4%);
   }
 }
-/* Reficul can be called: his figure beside the board is a button then */
-.rail .fig.call {
-  cursor: pointer;
-}
+/* Reficul can be called: his figure beside the board glows */
 .rail .fig.call .fg {
   filter: drop-shadow(0 0 3px #b79bff) drop-shadow(0 0 6px #7b4fe0);
 }

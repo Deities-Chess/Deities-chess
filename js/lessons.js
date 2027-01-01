@@ -100,7 +100,7 @@ const TUT = [
     pcs: "bKc8 bPd7 wPc5 wBg4 wRb2 wKc1",
     fell: "Qd1",
     dei: { w: ["reficul"] },
-    text: "<p>Once per game, Reficul calls one of your captured pieces back as a shadow. It appears on the square where it began the game, if that square is empty, and that is your whole turn.</p><p>The shadow moves, captures and gives check like the real piece. Right after your third move with it on the board it fades, whatever you moved.</p><p><b>How to do it:</b> press <b>Call a shadow</b>, or Reficul beside the board, and choose the queen on d1. Then finish it.</p>",
+    text: "<p>Once per game, Reficul calls one of your captured pieces back as a shadow. It appears on the square where it began the game, if that square is empty, and that is your whole turn.</p><p>The shadow moves, captures and gives check like the real piece. Right after your third move with it on the board it fades, whatever you moved.</p><p><b>How to do it:</b> your queen already waits on d1, pale and violet. Click her to call her back. Then finish it.</p>",
     sol: [
       { f: "c1", t: "d1", k: "shadow" },
       { opp: 1, f: "c8", t: "d8" },
@@ -314,7 +314,7 @@ const PUZ = [
     fell: "Rh1",
     dei: { w: ["reficul"] },
     text: "<p>Your rook fell long ago. It began the game on h1.</p>",
-    hint: "Press Call a shadow, and look up the h-file.",
+    hint: "Look at the shadow on h1, and then up the h-file.",
     sol: [{ f: "d1", t: "h1", k: "shadow" }],
     after: "The shadow appeared and gave mate in the same breath. Your bishop covers g5 and h6, and Black’s own pawns do the rest.",
   },
@@ -606,7 +606,7 @@ function lessonHTML(pcol) {
   const hint = Ls.hint && !tut && L.hint ? `<p class="lhint">Hint: ${L.hint}</p>` : "";
   return `<div class="lesson" style="--col:${DCOL[L.d]}"><div class="lhd"><span class="lfig">${figSvg(L.d)}</span><div><span class="note">${gn ? `Random puzzle · ${DEI[L.d].n} · level ${L.lv || 1}` : `${tut ? "Tutorial" : "Puzzle"} ${Ls.i + 1} of ${list.length}`}</span><h2>${L.t}</h2></div></div>
     <div class="ltext">${L.text}</div><div class="lgoal"><b>Goal:</b> ${L.goal}</div>${hint}${res}
-    <div class="btns">${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 && DSKINS.some((x) => x.d === L.d) ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" && shadows().length ? `<button class="btn${calling ? "" : " pri"}" id="shade">${calling ? "Not now" : "Call a shadow"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
+    <div class="btns">${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 && DSKINS.some((x) => x.d === L.d) ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
     ${Ls.state === "done" && last && !gn ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge Reficul." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
     <div class="pl dei2">${pcol("w")}${pcol("b")}</div>`;
 }
