@@ -202,7 +202,7 @@ function pick(m) {
 let pre = null,
   psel = null;
 const canPre = () =>
-  !!viewer() && S.phase === "play" && !S.pending && S.turn !== viewer() && canAct() && !S.lesson;
+  !!viewer() && !(net && net.tg) && S.phase === "play" && !S.pending && S.turn !== viewer() && canAct() && !S.lesson;
 function preClick(i) {
   const v = viewer(),
     p = S.board[i],
@@ -603,16 +603,21 @@ function trapGo() {
   settle();
   commit();
 }
+// Chaos mode skips the draft: both players get all six deities
+function chaosSetup(T) {
+  T.dei = { w: [...KEYS], b: [...KEYS] };
+  T.chaos = true;
+  if (T.modes) T.modes.trap = false;
+  T.step = 4;
+  T.phase = "play";
+  T.pending = { queue: ["w", "b"] };
+  T.fx = { n: rid(), k: "chaos" };
+  return T;
+}
 function chaos() {
   if (!canAct() || (net && net.me !== "w") || S.phase !== "draft" || S.step !== 0) return;
   snap();
-  S.dei = { w: [...KEYS], b: [...KEYS] };
-  S.chaos = true;
-  if (S.modes) S.modes.trap = false;
-  S.step = 4;
-  S.phase = "play";
-  S.pending = { queue: ["w", "b"] };
-  S.fx = { n: rid(), k: "chaos" };
+  chaosSetup(S);
   settle();
   commit();
 }

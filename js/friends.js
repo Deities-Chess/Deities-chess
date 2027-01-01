@@ -20,7 +20,7 @@ let fr = {
 const frRpc = (fn, body = {}) => sbReq("/rest/v1/rpc/" + fn, { method: "POST", body, auth: true });
 const frBy = (id) => (fr.list || []).find((f) => f.id === id);
 const frCount = () => (fr.list || []).filter((f) => f.state === "in" || f.invite).length;
-const frPlaying = () => !!(net && net.ok && scr === "game" && S.phase !== "over");
+const frPlaying = () => !!(net && net.ok && !net.tg && scr === "game" && S.phase !== "over");
 const frSs = (k, v) => {
   try {
     if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null");
@@ -60,6 +60,7 @@ async function frSync() {
     else fr.err = e.message;
   }
   frPaint();
+  tgPaint(); // the friends a shared game can be sent to
   frPlan();
 }
 document.addEventListener("visibilitychange", () => {
@@ -89,6 +90,7 @@ function frHook() {
     }, 0);
   }
   frPaint();
+  tgHook();
 }
 
 /* ---------- requests ---------- */
@@ -227,6 +229,7 @@ function frRow(f) {
               : f.presence === "online"
                 ? b("inv", "Invite", "pri")
                 : "") +
+            (f.invite || tg.need ? "" : b("send", "Send a game")) +
             `<button class="frx" type="button" data-fr="del" data-id="${hx(f.id)}" title="Remove friend" aria-label="Remove ${hx(f.username)} from your friends"${dis}>×</button>`;
   return `<li class="frow ${f.state === "friend" ? f.presence : ""}">
     <span class="frav">${lbFace(f)}${f.state === "friend" ? "<i></i>" : ""}</span>
@@ -336,6 +339,7 @@ function frClick(act, id) {
   const f = frBy(id);
   if (!f) return;
   if (act === "yes" || act === "no") return frAnswer(id, act === "yes");
+  if (act === "send") return go("shared", "?to=" + id);
   if (act === "inv") return frInvite(id, f.username);
   if (act === "join") return frAccept(id);
   if (act === "nojoin") return frDecline(id);
@@ -343,9 +347,10 @@ function frClick(act, id) {
   modal(`Remove ${f.username} from your friends?`, [["Remove", () => frRemove(id)]]);
 }
 /* ---------- the note at the bottom of the screen: an invitation, or a short message ---------- */
-function frToast(t) {
+function frToast(t, link = "") {
   clearTimeout(frToast.t);
   fr.toast = t;
+  fr.link = link;
   if (t) frToast.t = setTimeout(() => frToast(""), 9000);
   frToastPaint();
 }
@@ -374,7 +379,7 @@ function frToastPaint() {
     el,
     f
       ? `<span><b>${hx(f.username)}</b> invites you to a game.</span><span class="frb"><button class="btn pri" type="button" data-fr="join" data-id="${hx(f.id)}">Join</button><button class="btn" type="button" data-fr="nojoin" data-id="${hx(f.id)}">Not now</button></span>`
-      : `<span>${hx(fr.toast)}</span><button class="frx" type="button" aria-label="Close">×</button>`,
+      : `<span>${hx(fr.toast)}</span>${fr.link ? `<a class="btn pri" href="${hx(fr.link)}">Open</a>` : ""}<button class="frx" type="button" aria-label="Close">×</button>`,
   );
   if (f && (ch || was)) sfx("chime");
 }
