@@ -1531,6 +1531,51 @@ body[data-page="campaign"] > header .hbtns #themes[class] {
     transform: scale(0.8);
   }
 }
+/* the Minstrel's gift: the forest pales, the notes travel to the light, and the light glows */
+.s-minstrel[data-beat="2"] .a-dream {
+  opacity: 0.3;
+  animation: none;
+}
+.pic[data-beat="2"] .a-giftnote {
+  animation: aGiftNote 3.6s calc(var(--i) * 0.9s) linear infinite both;
+}
+@keyframes aGiftNote {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(300%, 20%) rotate(8deg);
+  }
+  65% {
+    transform: translate(580%, 30%) rotate(-8deg);
+  }
+  88% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(830%, -30%) scale(0.5);
+  }
+}
+.pic[data-beat="2"] .a-gift {
+  transform-origin: 50% 50%;
+  animation: aGift 1.1s 0.5s cubic-bezier(0.2, 1.5, 0.5, 1) both, aGiftGlow 2.6s 1.6s ease-in-out infinite alternate;
+}
+@keyframes aGift {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes aGiftGlow {
+  to {
+    transform: translateY(-5%) scale(1.06);
+  }
+}
 .a-walk {
   transform-origin: 50% 100%;
   animation: aWalk 14s ease-out both;
