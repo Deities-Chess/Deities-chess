@@ -398,7 +398,7 @@ function render() {
     if (g) g.classList.toggle("drafting", S.phase === "draft");
   }
   $("#panel").innerHTML = panelHTML();
-  aimSync();
+  if (typeof aimSync === "function") aimSync();
   const lg = $(".log");
   if (lg) lg.scrollTop = lg.scrollHeight;
   const b = $("#board");
