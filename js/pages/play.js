@@ -5,6 +5,7 @@
 //   play.html?battle=1    a battle of the campaign, by chapter (js/campaign.js)
 //   play.html?rush=1      the Boss Rush: the battle in progress or the next one (js/boss-rush.js)
 //   play.html?lesson=tut&i=2, ?lesson=puz&i=4, ?lesson=gen   a lesson, puzzle or random puzzle
+//   play.html?lesson=day&d=2027-01-01   the daily puzzle of that day (js/daily.js)
 function pageBoot() {
   const q = new URLSearchParams(location.search),
     clean = () => {
@@ -34,6 +35,8 @@ function pageBoot() {
   } else if (q.get("rush")) {
     clean();
     rushPlay();
+  } else if (q.get("lesson") === "day") {
+    startDaily(q.get("d"));
   } else if (q.get("lesson") === "gen") {
     let L = null;
     try {

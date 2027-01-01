@@ -15,6 +15,12 @@ function pageRender() {
     L = tut ? TUT : PUZ,
     done = puzDone();
   if (!tut) {
+    const dy = $("#daily");
+    if (dy.dataset.k !== dailyState()) {
+      dy.dataset.k = dailyState();
+      dy.innerHTML = dailyCardHTML();
+      dailyWire(dy);
+    }
     $("#puzcount").textContent =
       `${Object.keys(done).filter((k) => PUZ.some((p) => p.id === k)).length} of ${PUZ.length} solved.`;
     $("#gmax").textContent = GMAX;

@@ -308,7 +308,7 @@ const TYPE2D = {
 let thr = { w: [], b: [] },
   warnOn = true;
 // in puzzles the threat markers would give the answer away
-const showWarn = () => warnOn && !(S.lesson && (S.lesson.kind === "gen" || S.lesson.kind === "puz"));
+const showWarn = () => warnOn && !(S.lesson && S.lesson.kind !== "tut");
 try {
   warnOn = localStorage.getItem("dc-warn") !== "0";
 } catch (e) {}

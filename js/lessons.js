@@ -261,9 +261,11 @@ function mkPos(L) {
 }
 const lessonDef = () =>
   S.lesson
-    ? S.lesson.kind === "gen"
-      ? S.lesson.spec
-      : (S.lesson.kind === "tut" ? TUT : PUZ)[S.lesson.i]
+    ? S.lesson.kind === "day"
+      ? dailySpec(S.lesson.day)
+      : S.lesson.kind === "gen"
+        ? S.lesson.spec
+        : (S.lesson.kind === "tut" ? TUT : PUZ)[S.lesson.i]
     : null;
 const lessonOk = (m, e) =>
   m.from === SQ(e.f) &&
@@ -370,11 +372,13 @@ function startLesson(kind, i) {
   goGame();
 }
 // called by play(): false lets the move through; a wrong move is refused
-function lessonGate(m) {
+function lessonGate(m, promo) {
   const Ls = S.lesson;
   if (!Ls || Ls.state !== "play" || S.turn !== Ls.side) return false;
-  const e = lessonDef().sol[Ls.step];
-  if (e && lessonOk(m, e)) return false;
+  const e = lessonDef().sol[Ls.step],
+    day = Ls.kind === "day";
+  if (e && (day ? dailyOk(m, promo) : lessonOk(m, e))) return false;
+  if (day) dailyNote("t");
   Ls.msg = "wrong";
   Ls.tries = (Ls.tries || 0) + 1;
   sfx("check");
@@ -397,6 +401,7 @@ function lessonAfter() {
         t[L.id || S.lesson.i] = true;
         localStorage.setItem("dc-tut", JSON.stringify(t));
       } catch (e) {}
+    if (Ls.kind === "day") dailyNote("s");
     if (Ls.kind === "puz" || Ls.kind === "gen") {
       const d = puzDone();
       if (Ls.kind === "gen") {
@@ -452,8 +457,9 @@ function lessonHTML(pcol) {
   const Ls = S.lesson,
     L = lessonDef(),
     gn = Ls.kind === "gen",
+    day = Ls.kind === "day",
     list = Ls.kind === "tut" ? TUT : PUZ,
-    last = gn || Ls.i >= list.length - 1,
+    last = gn || day || Ls.i >= list.length - 1,
     tut = Ls.kind === "tut";
   const res =
     Ls.state === "done"
@@ -463,11 +469,12 @@ function lessonHTML(pcol) {
         : Ls.state === "wait"
           ? '<div class="note">Your opponent replies…</div>'
           : "";
-  const hint = Ls.hint && !tut && L.hint ? `<p class="lhint">Hint: ${L.hint}</p>` : "";
-  return `<div class="lesson" style="--col:${DCOL[L.d]}"><div class="lhd"><span class="lfig">${figSvg(L.d)}</span><div><span class="note">${gn ? `Random puzzle · ${DEI[L.d].n} · level ${L.lv || 1}` : `${tut ? "Tutorial" : "Puzzle"} ${Ls.i + 1} of ${list.length}`}</span><h2>${L.t}</h2></div></div>
-    <div class="ltext">${L.text}</div><div class="lgoal"><b>Goal:</b> ${L.goal}</div>${hint}${res}
-    <div class="btns">${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
-    ${Ls.state === "done" && last && !gn ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge Reficul." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
+  const ht = day ? L.hints[Ls.step] : L.hint,
+    hint = Ls.hint && !tut && ht ? `<p class="lhint">Hint: ${ht}</p>` : "";
+  return `<div class="lesson" style="--col:${DCOL[L.d]}"><div class="lhd"><span class="lfig">${figSvg(L.d)}</span><div><span class="note">${day ? `Daily puzzle · ${dayText(Ls.day, { weekday: "long", day: "numeric", month: "long" })}` : gn ? `Random puzzle · ${DEI[L.d].n} · level ${L.lv || 1}` : `${tut ? "Tutorial" : "Puzzle"} ${Ls.i + 1} of ${list.length}`}</span><h2>${L.t}</h2></div></div>
+    <div class="ltext">${L.text}</div><div class="lgoal"><b>Goal:</b> ${L.goal}</div>${hint}${res}${day && Ls.state === "done" ? dailyDoneHTML(Ls) : ""}
+    <div class="btns">${day && Ls.state === "done" ? (dailyStats().today ? '<button class="btn pri" id="lany">Random puzzle</button>' : '<button class="btn pri" id="ltoday">Today\'s puzzle</button>') : ""}${gn && Ls.state === "done" ? `<p class="note" style="flex-basis:100%;margin:0">${Ls.lvUp ? `Level up! The next ${SHORT[L.d]} puzzle is level ${gLevels()[L.d]}.${gLevels()[L.d] === 5 ? ` <b>New theme unlocked: ${(DSKINS.find((x) => x.d === L.d) || {}).n}!</b> Find it in Themes.` : ""}` : Ls.usedHint ? "Solved with a hint: the level stays the same." : ""}</p><button class="btn pri" id="lgen">Next ${SHORT[L.d]} puzzle</button>` : ""}${Ls.state === "done" && !last ? `<button class="btn pri" id="lnext">Next ${tut ? "lesson" : "puzzle"}</button>` : ""}${Ls.state === "play" ? `<button class="btn" id="lhint">${tut ? "Show me" : "Hint"}</button>` : ""}<button class="btn" id="lreset">Start over</button><button class="btn" id="llist">All ${tut ? "lessons" : "puzzles"}</button></div>
+    ${Ls.state === "done" && last && !gn && !day ? `<p class="note">${tut ? "That was the last lesson. Try the puzzles next, or challenge Reficul." : "That was the last puzzle. Well done!"}</p>` : ""}</div>
     <div class="pl dei2">${pcol("w")}${pcol("b")}</div>`;
 }
 function wireLesson() {
@@ -478,10 +485,14 @@ function wireLesson() {
     if (e) e.onclick = fn;
   };
   on("lnext", () => startLesson(Ls.kind, Ls.i + 1));
-  on("lreset", () => (Ls.kind === "gen" ? startGen(Ls.spec) : startLesson(Ls.kind, Ls.i)));
+  on("lreset", () => (Ls.kind === "day" ? startDaily(Ls.day) : Ls.kind === "gen" ? startGen(Ls.spec) : startLesson(Ls.kind, Ls.i)));
+  if (Ls.kind === "day") dailyWire($("#panel"));
+  on("lany", () => go("puz", "?gen=any"));
+  on("ltoday", () => startDaily());
   on("lgen", () => go("puz", "?gen=" + Ls.spec.d));
   on("llist", () => go(Ls.kind === "tut" ? "tut" : "puz"));
   on("lhint", () => {
+    if (Ls.kind === "day" && !Ls.hint) dailyNote("h");
     Ls.hint = true;
     Ls.usedHint = true;
     render();

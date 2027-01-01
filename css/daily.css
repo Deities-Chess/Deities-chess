@@ -1,0 +1,175 @@
+/* Deities Chess · The daily puzzle (js/daily.js): its card on the menu and the Puzzles page, and the week of flames */
+.daily {
+  display: grid;
+  grid-template-columns: minmax(150px, 250px) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 26px);
+  align-items: center;
+  padding: clamp(14px, 2.4vw, 22px);
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, var(--line));
+  background:
+    radial-gradient(70% 110% at 0 0, color-mix(in srgb, var(--col) 26%, transparent), transparent 70%), var(--card);
+  color: var(--ink);
+  text-align: left;
+  margin-bottom: 14px;
+}
+.dpic {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dbd {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border: 4px solid var(--frame);
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--trim);
+  overflow: hidden;
+}
+.dbd i {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  font-style: normal;
+  background: var(--lt);
+}
+.dbd i.d {
+  background: var(--dk);
+}
+.dtx {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.dkick {
+  color: var(--mute);
+  font-weight: 600;
+}
+.dtx h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  font: 800 clamp(21px, 3vw, 28px) / 1.15 var(--tf);
+}
+.dfigs {
+  display: inline-flex;
+}
+.dfigs .fg {
+  width: 34px;
+  height: 42px;
+}
+.dtx p {
+  margin: 0;
+}
+.dstreak {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dstreak b {
+  font-size: 18px;
+}
+.dflame {
+  width: 18px;
+  height: 22px;
+}
+.dstreak.cold .dflame {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.dweek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 44px));
+  gap: 5px;
+  width: 100%;
+}
+.dday {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 4%, var(--card));
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.dday small {
+  font-size: 11px;
+  color: var(--mute);
+}
+.dday i {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  font-style: normal;
+  font-weight: 700;
+}
+.dday.miss i {
+  font-weight: 400;
+  color: var(--mute);
+}
+.dday.on {
+  border-color: #ff8a1f;
+  background: color-mix(in srgb, #ff8a1f 16%, var(--card));
+}
+.dday.late i {
+  color: #1f9d55;
+}
+.dday.now {
+  border: 2px solid var(--gold);
+}
+.dday:hover {
+  border-color: var(--gold);
+}
+.dgo {
+  margin-top: 2px;
+}
+.ddone {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.ddone p {
+  margin: 0;
+}
+.dclean {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 24%, var(--card));
+  font-size: 13px;
+  font-weight: 600;
+}
+/* the button on the Play screen of the menu */
+.rmenu .mbtn.day .mic {
+  display: grid;
+  place-items: center;
+}
+.rmenu .mbtn.day .dflame {
+  width: 26px;
+  height: 32px;
+}
+.mbtn.day:not(.lit) .dflame {
+  filter: grayscale(0.85);
+}
+@media (max-width: 560px) {
+  .daily {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dpic {
+    width: min(100%, 250px);
+    justify-self: center;
+  }
+  .dgo {
+    width: 100%;
+  }
+}
