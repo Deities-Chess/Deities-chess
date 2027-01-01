@@ -73,6 +73,7 @@ function pageBoot() {
     sessionStorage.setItem("dc-opened", "1");
   } catch (e) {}
   lobbyBoot();
+  newsBoot();
   menuFilm(sc);
   // for those who had read that far before the two new deities existed
   setTimeout(deityNews, document.body.classList.contains("mopen") ? 5000 : 1200);
