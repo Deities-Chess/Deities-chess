@@ -175,7 +175,7 @@ function potList(T, c) {
       ]);
   }
   if (T.dei[c].includes("minstrel") && pw.minstrel.left > 0 && B.some((p) => p && p.c === c && p.mi))
-    out.push(["minstrel", pw.minstrel.left * 30, `${pw.minstrel.left} ${pw.minstrel.left > 1 ? "stories" : "story"}`]);
+    out.push(["minstrel", 60, "ready"]);
   if (T.dei[c].includes("reficul") && !pw.reficul) {
     const f = lastLost(T, c);
     out.push(["reficul", 50 + (f ? VAL[f.t] * 0.15 : 0), f ? "ready" : "nobody has fallen"]);

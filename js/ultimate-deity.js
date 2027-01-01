@@ -430,7 +430,7 @@ async function botVal(T, c, w) {
   return v - w * deityRisk(T, c) + 0.35 * w * deityRisk(T, o, true);
 }
 // draft: stronger powers first; weaker bots choose more loosely
-const DSTR = { cupid: 5, assassin: 5, joker: 4.2, reficul: 3.8, martyr: 3.4, minstrel: 3.2, horse: 2.6, escort: 2.2 };
+const DSTR = { cupid: 5, assassin: 5, joker: 4.2, reficul: 3.8, martyr: 3.4, minstrel: 3, horse: 2.6, escort: 2.2 };
 // in Jester's Trap the Jester cannot be killed, so it is worth drafting higher
 const dstr = (d) => (d === "joker" && S.modes && S.modes.trap ? 5.4 : DSTR[d]);
 function botDraft(c) {

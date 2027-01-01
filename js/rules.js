@@ -104,8 +104,8 @@ const DEI = {
   minstrel: {
     n: "The Minstrel",
     s: "The Minstrel’s Story",
-    p: "Chosen pawn · 3 stories",
-    t: "Choose one of your pawns: it takes the shape of the Minstrel, for all to see. Three times, he may tell a story to an enemy piece on any square next to him, even to the king. It sleeps for your opponent’s next three moves: it can’t move, capture or give check, but it can be captured. A sleeping king can’t flee: if nothing stops the check, it is mate. A story takes your turn.",
+    p: "Chosen pawn · once",
+    t: "Choose one of your pawns: it takes the shape of the Minstrel, for all to see. Once per game, he may tell a story to an enemy piece on any square next to him, even to the king. It sleeps for your opponent’s next three moves: it can’t move, capture or give check, but it can be captured. A sleeping king can’t flee: if nothing stops the check, it is mate. The story takes your turn.",
     pt: "p",
   },
   reficul: {
@@ -119,7 +119,7 @@ const DEI = {
 const KEYS = Object.keys(DEI);
 // the six deities of the story; the other two are won by reading it (deityOpen in js/campaign.js)
 const SIX = KEYS.slice(0, 6);
-const STORIES = 3, // how many stories the Minstrel can tell
+const STORIES = 1, // how many stories the Minstrel can tell
   SLEEP = 3, // for how many moves of its owner a piece sleeps
   // what Reficul can call back: the last piece a side has lost
   lastLost = (T, c) => ((T.fallen || {})[c] || []).slice(-1)[0],

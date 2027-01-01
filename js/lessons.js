@@ -84,14 +84,14 @@ const TUT = [
     pcs: "bKf8 bPd7 wPf7 wRb7 wBh3 wKa1",
     mi: "f7",
     dei: { w: ["minstrel"] },
-    text: "<p>Before the game you choose one of your pawns to be the Minstrel, for all to see. He moves like a pawn, and three times he can tell a story to an enemy piece on any square next to him. It sleeps for its next three moves: it can’t move, capture or give check.</p><p>Even the king can’t resist. A sleeping king can’t run, so the next check may be the last.</p><p><b>How to do it:</b> choose the Minstrel on f7, then the king. (A piece that he could also capture asks back: click the Minstrel for the story, or the piece again to take it.)</p>",
+    text: "<p>Before the game you choose one of your pawns to be the Minstrel, for all to see. He moves like a pawn, and once per game he can tell a story to an enemy piece on any square next to him. It sleeps for its next three moves: it can’t move, capture or give check.</p><p>Even the king can’t resist. A sleeping king can’t run, so the next check may be the last.</p><p><b>How to do it:</b> choose the Minstrel on f7, then the king. (A piece that he could also capture asks back: click the Minstrel for the story, or the piece again to take it.)</p>",
     sol: [
       { f: "f7", t: "f8", k: "story" },
       { opp: 1, f: "d7", t: "d6" },
       { f: "b7", t: "b8", mate: 1 },
     ],
     after:
-      "Checkmate! Awake, the king would have walked away. A story takes your turn, and the Minstrel can be captured, so keep him close to friends until he has found his listener.",
+      "Checkmate! Awake, the king would have walked away. He has only one story, it takes your turn, and he can be captured before he tells it. So keep him close to friends until he has found the right listener.",
   },
   {
     d: "reficul",
@@ -297,7 +297,7 @@ const PUZ = [
     mi: "e7",
     dei: { w: ["minstrel"] },
     text: "<p>Many checks, many captures, and the king always seems to slip out.</p>",
-    hint: "Three stories are left, and the right listener stands directly in front of the Minstrel.",
+    hint: "He has only one story, and the right listener stands directly in front of the Minstrel.",
     sol: [
       { f: "e7", t: "e8", k: "story" },
       { opp: 1, f: "d7", t: "c6" },

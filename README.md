@@ -26,7 +26,7 @@ Play in your browser at **https://deities-chess.github.io/Deities-chess/** (once
 | The Royal Escort | King and rook | Once: the king rides with a friendly rook and lands behind it or in front of it. Can escape check. |
 | Cupid | Queen | Once: convert the first enemy pawn in any of the queen's lines. |
 | The Jester | Secret pawn | Three uses: strike an enemy piece beside it, or step diagonally forward. |
-| The Minstrel | Chosen pawn | Three uses: an enemy piece next to him, even the king, sleeps for its next three moves. Unlocked by finishing chapter one. |
+| The Minstrel | Chosen pawn | Once: an enemy piece next to him, even the king, sleeps for its next three moves. Unlocked by finishing chapter one. |
 | Reficul | Last lost piece | Once: the last piece you lost returns to its starting square as a shadow and fades after your third move. Unlocked by reading Reficul's side. |
 
 ## Game modes

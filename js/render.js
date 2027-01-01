@@ -46,8 +46,8 @@ function statusLine(c) {
         : minstrelAt(c) < 0
           ? "Silenced (he has fallen)"
           : pw.minstrel.left
-            ? `<span class="ok">${pw.minstrel.left}/${STORIES} stories left</span>`
-            : "All stories told",
+            ? `<span class="ok">Ready</span>`
+            : "Story told",
     reficul: pw.reficul
       ? (() => {
           const s = S.board.find((p) => p && p.c === c && p.sh);
