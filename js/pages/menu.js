@@ -82,6 +82,14 @@ function pageRender() {
     $("#m-cont-d").textContent =
       `${S.rush ? "Boss Rush, " : ""}${S.bot ? `against ${botName()}` : "on this device"} · move ${S.moveNo}`;
   $("#m-battle").hidden = !(resumable() && S.camp && !S.rush);
+  const dy = dailyStats();
+  $("#m-day").classList.toggle("lit", dy.streak > 0);
+  $("#m-day-i").innerHTML = FLAME;
+  $("#m-day-d").textContent = dy.today
+    ? `Solved today · ${days(dy.streak)} in a row`
+    : dy.streak
+      ? `Keep your streak of ${days(dy.streak)}`
+      : "A new one every day";
   const rush = rushGet();
   $("#m-rush2").hidden = !rushOpen();
   $("#m-rush-d").textContent = !rushOpen()

@@ -112,7 +112,7 @@ function setTC(k) {
   } else render();
 }
 function play(m, promo) {
-  if (S.lesson && lessonGate(m)) return;
+  if (S.lesson && lessonGate(m, promo)) return;
   if (net && clkFlag()) return;
   if (!net && clkRun() && clkLeft(S.turn) <= 0) {
     clkFlag();
